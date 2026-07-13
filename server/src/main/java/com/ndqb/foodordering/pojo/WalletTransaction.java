@@ -36,8 +36,7 @@ public class WalletTransaction {
     @Column(name = "balance_before", nullable = false, precision = 15)
     private BigDecimal balanceBefore;
 
-    @Column(name = "balance", nullable = false, precision = 15)
+    @Column(name = "balance_after", nullable = false, precision = 15)
     private BigDecimal balance;
-
 
 }

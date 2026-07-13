@@ -1,5 +1,7 @@
 package com.ndqb.foodordering.pojo;
 
+import com.ndqb.foodordering.enums.PaymentMethod;
+import com.ndqb.foodordering.enums.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,12 +29,13 @@ public class Invoice {
     @Column(name = "created_at", nullable = false)
     private OffsetTime createdAt;
 
-    @Column(name = "payment_method", columnDefinition = "payment_method")
-    private Object paymentMethod;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method")
+    private PaymentMethod paymentMethod;
 
-    @ColumnDefault("'UNPAID'")
-    @Column(name = "payment_status", columnDefinition = "payment_status not null")
-    private Object paymentStatus;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_status", nullable = false)
+    private PaymentStatus paymentStatus;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id")

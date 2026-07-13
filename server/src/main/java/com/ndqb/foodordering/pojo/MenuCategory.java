@@ -27,5 +27,4 @@ public class MenuCategory {
     @OneToMany(mappedBy = "category")
     private Set<MenuItem> menuItems = new LinkedHashSet<>();
 
-
 }
