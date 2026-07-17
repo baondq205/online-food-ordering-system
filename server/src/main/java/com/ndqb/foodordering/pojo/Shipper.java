@@ -1,23 +1,30 @@
 package com.ndqb.foodordering.pojo;
 
+import com.ndqb.foodordering.enums.ApprovalStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Getter
 @Setter
 @Entity
-@Table(name = "shipper", schema = "public")
+@Table(name = "shipper")
 public class Shipper {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
-    @Column(name = "name", nullable = false, length = Integer.MAX_VALUE)
+    @MapsId
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id", nullable = false)
+    private User user;
+
+    @Column(name = "name", length = Integer.MAX_VALUE)
     private String name;
 
-    @Column(name = "cccd", nullable = false, length = 12)
+    @Column(name = "cccd", length = 12)
     private String cccd;
 
     @Column(name = "street", length = Integer.MAX_VALUE)
@@ -29,12 +36,12 @@ public class Shipper {
     @Column(name = "city", length = 50)
     private String city;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
-
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", columnDefinition = "shipper_status")
-    private Object status;
+    private ApprovalStatus approvalStatus;
+
+    @Column(name = "dob")
+    private LocalDate dob;
 
 
 }

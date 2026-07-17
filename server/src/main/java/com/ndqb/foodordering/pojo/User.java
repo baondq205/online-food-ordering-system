@@ -3,14 +3,15 @@ package com.ndqb.foodordering.pojo;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
-import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.Set;
 
 @Getter
 @Setter
 @Entity
-@Table(name = "\"user\"", schema = "public")
+@Table(name = "\"user\"")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,7 +21,7 @@ public class User {
     @Column(name = "username", nullable = false, length = 50)
     private String username;
 
-    @Column(name = "password", nullable = false, length = 20)
+    @Column(name = "password", nullable = false, length = 100)
     private String password;
 
     @Column(name = "email", length = 50)
@@ -29,24 +30,16 @@ public class User {
     @Column(name = "phone", length = 50)
     private String phone;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "role_id", nullable = false)
-    private Role role;
-
+    @ColumnDefault("true")
     @Column(name = "is_active", nullable = false)
-    private Boolean isActive;
+    private Boolean isActive = true;
 
-    @OneToMany(mappedBy = "user")
-    private Set<Customer> customers = new LinkedHashSet<>();
+    @ManyToMany
+    @JoinTable(
+            name = "user_role",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
 
-    @OneToMany(mappedBy = "user")
-    private Set<Merchant> merchants = new LinkedHashSet<>();
-
-    @OneToMany(mappedBy = "user")
-    private Set<Shipper> shippers = new LinkedHashSet<>();
-
-    @OneToMany(mappedBy = "user")
-    private Set<Wallet> wallets = new LinkedHashSet<>();
-
-
+    private Set<Role> roles = new HashSet<>();
 }

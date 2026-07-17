@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Entity
-@Table(name = "delivery_address", schema = "public")
+@Table(name = "delivery_address")
 public class DeliveryAddress {
     @Id
     @Column(name = "id", nullable = false)

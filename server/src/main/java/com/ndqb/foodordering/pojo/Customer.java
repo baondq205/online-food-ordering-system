@@ -4,31 +4,27 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.time.LocalDate;
 
 @Getter
 @Setter
 @Entity
-@Table(name = "customer", schema = "public")
+@Table(name = "customer")
 public class Customer {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
-    @Column(name = "name", nullable = false, length = 100)
-    private String name;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+    @MapsId
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id", nullable = false)
     private User user;
 
-    @OneToMany(mappedBy = "customer")
-    private Set<DeliveryAddress> deliveryAddresses = new LinkedHashSet<>();
+    @Column(name = "name", length = 100)
+    private String name;
 
-    @OneToMany(mappedBy = "customer")
-    private Set<Order> orders = new LinkedHashSet<>();
+    @Column(name = "dob")
+    private LocalDate dob;
 
 
 }

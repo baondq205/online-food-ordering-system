@@ -8,15 +8,15 @@ import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.OffsetTime;
 
 @Getter
 @Setter
 @Entity
-@Table(name = "invoice", schema = "public")
+@Table(name = "invoice")
 public class Invoice {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
@@ -24,17 +24,19 @@ public class Invoice {
     private BigDecimal totalAmount;
 
     @Column(name = "paid_at")
-    private OffsetTime paidAt;
+    private LocalDateTime paidAt;
 
+    @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at", nullable = false)
-    private OffsetTime createdAt;
+    private LocalDateTime createdAt;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "payment_method")
+    @Column(name = "payment_method", columnDefinition = "payment_method")
     private PaymentMethod paymentMethod;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "payment_status", nullable = false)
+    @ColumnDefault("'UNPAID'")
+    @Column(name = "payment_status", columnDefinition = "payment_status not null")
     private PaymentStatus paymentStatus;
 
     @ManyToOne(fetch = FetchType.LAZY)

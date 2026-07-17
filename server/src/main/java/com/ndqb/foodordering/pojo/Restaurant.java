@@ -1,20 +1,17 @@
 package com.ndqb.foodordering.pojo;
 
+import com.ndqb.foodordering.enums.ApprovalStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
-import java.util.LinkedHashSet;
-import java.util.Set;
-
 @Getter
 @Setter
 @Entity
-@Table(name = "restaurant", schema = "public")
+@Table(name = "restaurant")
 public class Restaurant {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
@@ -34,12 +31,10 @@ public class Restaurant {
     @JoinColumn(name = "owner_id", nullable = false)
     private Merchant owner;
 
-    @ColumnDefault("'pending'")
+    @Enumerated(EnumType.STRING)
+    @ColumnDefault("'PENDING'")
     @Column(name = "approval_status", columnDefinition = "approval_state not null")
-    private Object approvalStatus;
-
-    @OneToMany(mappedBy = "restaurant")
-    private Set<MenuCategory> menuCategories = new LinkedHashSet<>();
+    private ApprovalStatus approvalStatus;
 
 
 }

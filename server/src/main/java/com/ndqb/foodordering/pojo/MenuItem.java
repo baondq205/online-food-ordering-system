@@ -3,18 +3,18 @@ package com.ndqb.foodordering.pojo;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
 @Entity
-@Table(name = "menu_item", schema = "public")
+@Table(name = "menu_item")
 public class MenuItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,17 +38,13 @@ public class MenuItem {
     @Column(name = "image_url", length = Integer.MAX_VALUE)
     private String imageUrl;
 
+    @ColumnDefault("true")
     @Column(name = "is_available")
     private Boolean isAvailable;
 
+    @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at")
-    private Instant createdAt;
-
-    @OneToMany(mappedBy = "menuItem")
-    private Set<FoodReview> foodReviews = new LinkedHashSet<>();
-
-    @OneToMany(mappedBy = "menuItem")
-    private Set<OrderDetail> orderDetails = new LinkedHashSet<>();
+    private LocalDateTime createdAt;
 
 
 }

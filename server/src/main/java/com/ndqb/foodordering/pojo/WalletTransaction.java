@@ -1,16 +1,20 @@
 package com.ndqb.foodordering.pojo;
 
+import com.ndqb.foodordering.enums.TransactionStatus;
+import com.ndqb.foodordering.enums.TransactionType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.OffsetTime;
 
 @Getter
 @Setter
 @Entity
-@Table(name = "wallet_transaction", schema = "public")
+@Table(name = "wallet_transaction")
 public class WalletTransaction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,14 +25,17 @@ public class WalletTransaction {
     @JoinColumn(name = "wallet_id", nullable = false)
     private Wallet wallet;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "type", columnDefinition = "transaction_type not null")
-    private Object type;
+    private TransactionType type;
 
+    @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at", nullable = false)
-    private OffsetTime createdAt;
+    private LocalDateTime createdAt;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", columnDefinition = "transaction_status not null")
-    private Object status;
+    private TransactionStatus status;
 
     @Column(name = "amount", nullable = false, precision = 15)
     private BigDecimal amount;
@@ -37,6 +44,7 @@ public class WalletTransaction {
     private BigDecimal balanceBefore;
 
     @Column(name = "balance_after", nullable = false, precision = 15)
-    private BigDecimal balance;
+    private BigDecimal balanceAfter;
+
 
 }
