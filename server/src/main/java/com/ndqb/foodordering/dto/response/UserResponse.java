@@ -11,6 +11,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UserResponse {
     private Integer id;
+    private String fullName;
     private String username;
     private String password;
     private String email;

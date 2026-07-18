@@ -18,6 +18,9 @@ public class User {
     @Column(name = "id", nullable = false)
     private Integer id;
 
+    @Column(name = "full_name", nullable = false)
+    private String fullName;
+
     @Column(name = "username", nullable = false, length = 50)
     private String username;
 

@@ -8,4 +8,5 @@ public interface UserService {
     User getUserById(Integer id);
     User getUserByUsername(String username);
     UserResponse createUser(UserRequest rq);
+
 }

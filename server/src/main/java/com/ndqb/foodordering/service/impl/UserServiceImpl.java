@@ -2,6 +2,7 @@ package com.ndqb.foodordering.service.impl;
 
 import com.ndqb.foodordering.dto.request.UserRequest;
 import com.ndqb.foodordering.dto.response.UserResponse;
+import com.ndqb.foodordering.exception.DuplicateResourceException;
 import com.ndqb.foodordering.mapper.UserMapper;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.repository.UserRepository;
@@ -37,6 +38,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponse createUser(UserRequest rq) {
         User user = new User();
+        if (userRepo.existsByUsername(rq.getUsername())) {
+            throw new DuplicateResourceException("Username existed");
+        }
+        user.setFullName(rq.getFullName());
         user.setUsername(rq.getUsername());
         user.setPassword(passwordEncoder.encode(rq.getPassword()));
         user.setEmail(rq.getEmail());
