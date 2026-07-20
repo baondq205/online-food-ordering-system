@@ -1,7 +1,7 @@
 package com.ndqb.foodordering.controller;
 
 import com.ndqb.foodordering.dto.request.LoginRequest;
-import com.ndqb.foodordering.dto.response.LoginResponse;
+import com.ndqb.foodordering.dto.response.AuthResponse;
 import com.ndqb.foodordering.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,8 +18,8 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest rq) {
-        LoginResponse res = authService.authenticate(rq);
+    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest rq) {
+        AuthResponse res = authService.authenticate(rq);
         return ResponseEntity.ok(res);
     }
 }
