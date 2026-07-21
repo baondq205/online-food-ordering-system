@@ -3,24 +3,35 @@ package com.ndqb.foodordering.service.impl;
 import com.ndqb.foodordering.dto.request.UserRequest;
 import com.ndqb.foodordering.dto.response.UserResponse;
 import com.ndqb.foodordering.exception.DuplicateResourceException;
+import com.ndqb.foodordering.exception.NotFoundException;
 import com.ndqb.foodordering.mapper.UserMapper;
+import com.ndqb.foodordering.pojo.Role;
 import com.ndqb.foodordering.pojo.User;
+import com.ndqb.foodordering.repository.RoleRepository;
 import com.ndqb.foodordering.repository.UserRepository;
 import com.ndqb.foodordering.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepo;
-
     private final UserMapper userMapper;
-
     private final PasswordEncoder passwordEncoder;
+    private final RoleRepository roleRepository;
+
 
     @Override
     public User getUserById(Integer id) {
@@ -31,7 +42,7 @@ public class UserServiceImpl implements UserService {
     public User getUserByUsername(String username) {
         User user = userRepo.findByUsername(username)
                 .orElseThrow(() ->
-                        new RuntimeException("Không tìm thấy user: " + username));
+                        new RuntimeException("User not found"));
         return user;
     }
 
@@ -51,5 +62,105 @@ public class UserServiceImpl implements UserService {
         return userMapper.toResponse(savedUser);
     }
 
+    @Override
+    public UserResponse updateUser(Integer userId, UserRequest rq) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        if (rq.getFullName() != null) {
+            user.setFullName(rq.getFullName());
+        }
+        if (rq.getEmail() != null) {
+            user.setEmail(rq.getEmail());
+        }
+        if (rq.getPhone() != null) {
+            user.setPhone(rq.getPhone());
+        }
+
+        Set<Role> roles = new HashSet<>();
+        roles.add(roleRepository.findByRoleName("CUSTOMER")
+                .orElseThrow(() ->new NotFoundException("Role not exist")));
+        user.setRoles(roles);
+
+        User savedUser = userRepo.save(user);
+        return userMapper.toResponse(savedUser);
+    }
+
+    @Override
+    public List<UserResponse> getAllUser(@RequestParam Map<String, String> params) {
+        String fullNameValue = params.get("fullName");
+        String roleValue = params.get("roleId");
+        String isActiveValue = params.get("isActive");
+
+        String fullName = fullNameValue == null || fullNameValue.isBlank()
+                ? null
+                : fullNameValue.trim();
+
+        Integer roleId = roleValue == null || roleValue.isBlank()
+                ? null
+                : Integer.parseInt(roleValue);
+
+        Boolean isActive = isActiveValue == null || isActiveValue.isBlank()
+                ? null
+                : Boolean.parseBoolean(isActiveValue);
+
+        List<User> users = userRepo.searchUsers(
+                fullName,
+                isActive,
+                roleId
+        );
+
+        return users.stream()
+                .map(userMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public void setUserRole(Integer userId, Set<Integer> roleIds) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        Set<Role> roleExisted = new HashSet<>(user.getRoles());
+
+        Set<Role> newRoles = new HashSet<>();
+        for (Integer roleId : roleIds) {
+            Role role = roleRepository.findById(roleId)
+                    .orElseThrow(() -> new NotFoundException("Role not exist"));
+            newRoles.add(role);
+        }
+
+        newRoles.removeAll(roleExisted);
+
+        if (!newRoles.isEmpty()) {
+            user.getRoles().addAll(newRoles);
+        }
+        userRepo.save(user);
+    }
+
+    @Override
+    public void removeUserRole(Integer userId, Set<Integer> roleIds) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        Set<Role> userRoles = new HashSet<>(user.getRoles());
+
+        Set<Role> roles = new HashSet<>();
+        for (Integer roleId : roleIds) {
+            Role role = roleRepository.findById(roleId)
+                    .orElseThrow(() -> new NotFoundException("Role does not exist"));
+            roles.add(role);
+        }
+        roles.removeAll(userRoles);
+
+        if (!roles.isEmpty()) {
+            throw new NotFoundException("The user does not have these roles");
+        }
+
+        user.getRoles().removeIf(
+                role -> roleIds.contains(role.getId())
+        );
+
+        userRepo.save(user);
+    }
 
 }

@@ -29,7 +29,7 @@ public class AuthController {
         return ResponseEntity.ok(res);
     }
 
-    @PostMapping("/auth/refresh-token")
+    @PostMapping("secure/refresh-token")
     public ResponseEntity<?> refreshToken(@Valid @RequestBody RefreshTokenRequest rq) {
         String accessToken = refreshTokenService.refreshToken(rq.getToken());
         return ResponseEntity.ok(Map.of("accessToken", accessToken));

@@ -1,11 +1,14 @@
 package com.ndqb.foodordering.dto.request;
 
+import com.ndqb.foodordering.pojo.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Set;
 
 @Getter
 @Setter
@@ -23,4 +26,5 @@ public class UserRequest {
     @Pattern(regexp = "^0\\d{9}$",
             message = "Invalid phone number")
     private String phone;
+
 }
