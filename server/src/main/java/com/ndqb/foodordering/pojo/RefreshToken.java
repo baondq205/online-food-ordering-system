@@ -15,6 +15,7 @@ import java.time.Instant;
 @Table(name = "refresh_token")
 public class RefreshToken {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
