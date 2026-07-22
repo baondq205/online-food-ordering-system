@@ -1,6 +1,6 @@
 package com.ndqb.foodordering.service.impl;
 
-import com.ndqb.foodordering.exception.NotFoundException;
+import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.pojo.RefreshToken;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.repository.RefreshTokenRepository;
@@ -49,17 +49,17 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     public RefreshToken verifyExpiration(RefreshToken refreshToken) {
         if (refreshToken.getExpiryDate().compareTo(Instant.now()) < 0) {
             refreshToken.setRevoked(true);
-            throw new RuntimeException("Refresh token expiry");
+            throw new RuntimeException("Refresh token đã hết hạn!");
         }
         return refreshToken;
     }
 
     public String refreshToken(String token) {
         RefreshToken refreshToken = refreshTokenRepository.findByToken(token)
-                .orElseThrow(() -> new NotFoundException("Refresh token not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Refresh token không tồn tại!"));
 
         if (refreshToken.getRevoked()) {
-            throw new RuntimeException("Refresh token revoked");
+            throw new RuntimeException("Refresh token đã thu hồi");
         }
 
         RefreshToken verifiedToken = this.verifyExpiration(refreshToken);

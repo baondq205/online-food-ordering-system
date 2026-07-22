@@ -26,7 +26,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userService.getUserByUsername(rq.getUsername());
         if (!passwordEncoder.matches(rq.getPassword(), user.getPassword())) {
             throw new BadCredentialsException(
-                    "Username or password wrong"
+                    "Tên đăng nhập hoặc mật khẩu không đúng!"
             );
         }
 
