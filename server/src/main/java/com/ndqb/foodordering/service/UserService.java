@@ -16,6 +16,6 @@ public interface UserService {
     UserResponse createUser(UserRequest rq);
     UserResponse updateUser(Integer userId,UserRequest rq);
     List<UserResponse> getAllUser(Map<String, String> params);
-    void setUserRole(Integer userId, Set<Integer> roleIds);
-    void removeUserRole(Integer userId, Set<Integer> roleIds);
+    UserResponse setUserRole(Integer userId, Set<Integer> roleIds);
+    UserResponse removeUserRole(Integer userId, Set<Integer> roleIds);
 }
