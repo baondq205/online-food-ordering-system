@@ -13,7 +13,8 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RoleResponse {
+    private Integer id;
     private String roleName;
-    private Set<Permission> permissions;
-
+    private String updatedAt;
+    private Set<PermissionResponse> permissions;
 }
