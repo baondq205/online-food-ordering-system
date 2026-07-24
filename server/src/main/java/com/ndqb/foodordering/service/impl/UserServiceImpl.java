@@ -3,7 +3,7 @@ package com.ndqb.foodordering.service.impl;
 import com.ndqb.foodordering.dto.request.UserRequest;
 import com.ndqb.foodordering.dto.response.UserResponse;
 import com.ndqb.foodordering.exception.DuplicateResourceException;
-import com.ndqb.foodordering.exception.NotFoundException;
+import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.UserMapper;
 import com.ndqb.foodordering.pojo.Role;
 import com.ndqb.foodordering.pojo.User;
@@ -11,17 +11,14 @@ import com.ndqb.foodordering.repository.RoleRepository;
 import com.ndqb.foodordering.repository.UserRepository;
 import com.ndqb.foodordering.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -65,7 +62,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponse updateUser(Integer userId, UserRequest rq) {
         User user = userRepo.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại!"));
 
         if (rq.getFullName() != null) {
             user.setFullName(rq.getFullName());
@@ -79,7 +76,7 @@ public class UserServiceImpl implements UserService {
 
         Set<Role> roles = new HashSet<>();
         roles.add(roleRepository.findByRoleName("CUSTOMER")
-                .orElseThrow(() ->new NotFoundException("Role not exist")));
+                .orElseThrow(() ->new ResourceNotFoundException("Vai trò không tồn tại")));
         user.setRoles(roles);
 
         User savedUser = userRepo.save(user);
@@ -116,16 +113,16 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void setUserRole(Integer userId, Set<Integer> roleIds) {
+    public UserResponse setUserRole(Integer userId, Set<Integer> roleIds) {
         User user = userRepo.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại!"));
 
         Set<Role> roleExisted = new HashSet<>(user.getRoles());
 
         Set<Role> newRoles = new HashSet<>();
         for (Integer roleId : roleIds) {
             Role role = roleRepository.findById(roleId)
-                    .orElseThrow(() -> new NotFoundException("Role not exist"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại!"));
             newRoles.add(role);
         }
 
@@ -134,33 +131,36 @@ public class UserServiceImpl implements UserService {
         if (!newRoles.isEmpty()) {
             user.getRoles().addAll(newRoles);
         }
-        userRepo.save(user);
+        User savedUser =  userRepo.save(user);
+        return  userMapper.toResponse(savedUser);
     }
 
     @Override
-    public void removeUserRole(Integer userId, Set<Integer> roleIds) {
+    public UserResponse removeUserRole(Integer userId, Set<Integer> roleIds) {
         User user = userRepo.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại"));
 
         Set<Role> userRoles = new HashSet<>(user.getRoles());
 
         Set<Role> roles = new HashSet<>();
         for (Integer roleId : roleIds) {
             Role role = roleRepository.findById(roleId)
-                    .orElseThrow(() -> new NotFoundException("Role does not exist"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại!"));
             roles.add(role);
         }
+
         roles.removeAll(userRoles);
 
         if (!roles.isEmpty()) {
-            throw new NotFoundException("The user does not have these roles");
+            throw new ResourceNotFoundException("Người dùng không có vai trò này!");
         }
 
         user.getRoles().removeIf(
                 role -> roleIds.contains(role.getId())
         );
 
-        userRepo.save(user);
+        User savedUser =  userRepo.save(user);
+        return  userMapper.toResponse(savedUser);
     }
 
 }
