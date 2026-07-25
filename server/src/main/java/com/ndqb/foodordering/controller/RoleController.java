@@ -19,6 +19,12 @@ public class RoleController {
 
     private final RoleService roleService;
 
+    @GetMapping("/secure/roles")
+    public ApiResponse<List<RoleResponse>> list(){
+        List<RoleResponse> roles = roleService.getRoles();
+        return ApiResponse.success(roles);
+    }
+
     @PostMapping("/secure/roles/create")
     public ApiResponse<RoleResponse> create(@Valid @RequestBody RoleRequest request) {
         return ApiResponse.created("Tạo role thành công",
