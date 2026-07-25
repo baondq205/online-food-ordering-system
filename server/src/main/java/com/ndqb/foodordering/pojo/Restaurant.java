@@ -5,6 +5,10 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -12,6 +16,7 @@ import org.hibernate.annotations.ColumnDefault;
 @Table(name = "restaurant")
 public class Restaurant {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
@@ -32,9 +37,19 @@ public class Restaurant {
     private Merchant owner;
 
     @Enumerated(EnumType.STRING)
-    @ColumnDefault("'PENDING'")
-    @Column(name = "approval_status", columnDefinition = "approval_state not null")
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(
+            name = "approval_status",
+            nullable = false,
+            columnDefinition = "approval_state"
+    )
     private ApprovalStatus approvalStatus;
+
+    @Column(name = "is_open")
+    private Boolean isOpen;
+
+    @Column(name = "created_at")
+    private LocalDate createdAt;
 
 
 }

@@ -1,0 +1,49 @@
+package com.ndqb.foodordering.service.impl;
+
+import com.ndqb.foodordering.dto.request.MenuCategoryRequest;
+import com.ndqb.foodordering.dto.response.MenuCategoryResponse;
+import com.ndqb.foodordering.exception.ResourceNotFoundException;
+import com.ndqb.foodordering.mapper.MenuCategoryMapper;
+import com.ndqb.foodordering.pojo.MenuCategory;
+import com.ndqb.foodordering.pojo.Restaurant;
+import com.ndqb.foodordering.repository.MenuCategoryRepository;
+import com.ndqb.foodordering.service.MenuCategoryService;
+import com.ndqb.foodordering.service.RestaurantService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.awt.*;
+
+@Service
+@RequiredArgsConstructor
+public class MenuCategoryServiceImpl implements MenuCategoryService {
+
+    private final RestaurantService restaurantService;
+    private final MenuCategoryRepository menuCategoryRepository;
+    private final MenuCategoryMapper menuCategoryMapper;
+
+    @Override
+    public MenuCategoryResponse createCategory(MenuCategoryRequest request) {
+        Restaurant restaurant = restaurantService.getRestaurantById(request.getRestaurantId());
+
+        MenuCategory category = new MenuCategory();
+        category.setName(request.getName());
+        category.setRestaurant(restaurant);
+
+        MenuCategory savedCate = menuCategoryRepository.save(category);
+        return menuCategoryMapper.toResponse(savedCate);
+    }
+
+    @Override
+    public void deleteCategory(Integer cateId) {
+        MenuCategory cate = menuCategoryRepository.findById(cateId)
+                .orElseThrow(() -> new ResourceNotFoundException("Danh mục không tồn tại"));
+        menuCategoryRepository.delete(cate);
+    }
+
+    @Override
+    public MenuCategory getCategoryById(Integer cateId) {
+        return menuCategoryRepository.findById(cateId)
+                .orElseThrow(()->new ResourceNotFoundException("Danh mục không tồn tại"));
+    }
+}

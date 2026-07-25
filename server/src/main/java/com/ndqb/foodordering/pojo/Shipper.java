@@ -2,6 +2,7 @@ package com.ndqb.foodordering.pojo;
 
 import com.ndqb.foodordering.enums.ApprovalStatus;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -21,9 +22,6 @@ public class Shipper {
     @JoinColumn(name = "id", nullable = false)
     private User user;
 
-    @Column(name = "name", length = Integer.MAX_VALUE)
-    private String name;
-
     @Column(name = "cccd", length = 12)
     private String cccd;
 
@@ -36,12 +34,12 @@ public class Shipper {
     @Column(name = "city", length = 50)
     private String city;
 
+    @NotNull
+    @Column(name = "\"plateNumber\"", nullable = false, length = Integer.MAX_VALUE)
+    private String plateNumber;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", columnDefinition = "shipper_status")
     private ApprovalStatus approvalStatus;
-
-    @Column(name = "dob")
-    private LocalDate dob;
-
 
 }
