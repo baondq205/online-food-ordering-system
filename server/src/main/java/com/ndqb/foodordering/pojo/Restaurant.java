@@ -8,6 +8,8 @@ import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.time.LocalDate;
+
 @Getter
 @Setter
 @Entity
@@ -42,6 +44,12 @@ public class Restaurant {
             columnDefinition = "approval_state"
     )
     private ApprovalStatus approvalStatus;
+
+    @Column(name = "is_open")
+    private Boolean isOpen;
+
+    @Column(name = "created_at")
+    private LocalDate createdAt;
 
 
 }

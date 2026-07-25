@@ -19,12 +19,4 @@ public class Customer {
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id", nullable = false)
     private User user;
-
-    @Column(name = "name", length = 100)
-    private String name;
-
-    @Column(name = "dob")
-    private LocalDate dob;
-
-
 }
