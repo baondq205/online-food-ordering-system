@@ -1,10 +1,12 @@
 package com.ndqb.foodordering.pojo;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -32,6 +34,13 @@ public class User {
 
     @Column(name = "phone", length = 50)
     private String phone;
+
+    @Size(max = 10)
+    @Column(name = "gender", length = 10)
+    private String gender;
+
+    @Column(name = "dob")
+    private LocalDate dob;
 
     @ColumnDefault("true")
     @Column(name = "is_active", nullable = false)

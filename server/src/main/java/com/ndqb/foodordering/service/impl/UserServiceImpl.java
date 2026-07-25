@@ -5,20 +5,20 @@ import com.ndqb.foodordering.dto.response.UserResponse;
 import com.ndqb.foodordering.exception.DuplicateResourceException;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.UserMapper;
+import com.ndqb.foodordering.pojo.Customer;
 import com.ndqb.foodordering.pojo.Role;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.repository.RoleRepository;
 import com.ndqb.foodordering.repository.UserRepository;
+import com.ndqb.foodordering.service.CustomerService;
 import com.ndqb.foodordering.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -28,34 +28,43 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
-
+    private final CustomerService customerService;
 
     @Override
     public User getUserById(Integer id) {
-        return userRepo.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        return userRepo.findById(id).orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
     }
 
     @Override
     public User getUserByUsername(String username) {
         User user = userRepo.findByUsername(username)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new RuntimeException("Người dùng không tồn tại"));
         return user;
     }
 
     @Override
+    @Transactional
     public UserResponse createUser(UserRequest rq) {
         User user = new User();
         if (userRepo.existsByUsername(rq.getUsername())) {
-            throw new DuplicateResourceException("Username existed");
+            throw new DuplicateResourceException("Tên tài khoản đã tồn tại");
         }
+
         user.setFullName(rq.getFullName());
         user.setUsername(rq.getUsername());
         user.setPassword(passwordEncoder.encode(rq.getPassword()));
         user.setEmail(rq.getEmail());
         user.setPhone(rq.getPhone());
+        Role customerRole = roleRepository.findById(2)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Vai trò không tồn tại"));
+        user.getRoles().add(customerRole);
+
 
         User savedUser = userRepo.save(user);
+        customerService.createCustomer(savedUser);
+
         return userMapper.toResponse(savedUser);
     }
 
@@ -73,11 +82,6 @@ public class UserServiceImpl implements UserService {
         if (rq.getPhone() != null) {
             user.setPhone(rq.getPhone());
         }
-
-        Set<Role> roles = new HashSet<>();
-        roles.add(roleRepository.findByRoleName("CUSTOMER")
-                .orElseThrow(() ->new ResourceNotFoundException("Vai trò không tồn tại")));
-        user.setRoles(roles);
 
         User savedUser = userRepo.save(user);
         return userMapper.toResponse(savedUser);

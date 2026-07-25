@@ -10,6 +10,7 @@ import lombok.Setter;
 @Table(name = "menu_category")
 public class MenuCategory {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
