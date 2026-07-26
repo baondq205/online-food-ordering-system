@@ -5,12 +5,12 @@ on:
     branches: [main, master]
     paths:
       - "server/**"
-      - ".github/workflows/server-ci.yml"
+      - ".github/workflows/ci.yml"
 
   pull_request:
     paths:
       - "server/**"
-      - ".github/workflows/server-ci.yml"
+      - ".github/workflows/ci.yml"
 
 permissions:
   contents: read
