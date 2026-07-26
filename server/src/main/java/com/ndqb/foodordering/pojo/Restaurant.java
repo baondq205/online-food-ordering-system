@@ -45,6 +45,9 @@ public class Restaurant {
     )
     private ApprovalStatus approvalStatus;
 
+    @Column(name = "image_url", length = Integer.MAX_VALUE)
+    private String imageUrl;
+
     @Column(name = "is_open")
     private Boolean isOpen;
 
