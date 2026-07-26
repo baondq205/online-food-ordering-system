@@ -2,14 +2,18 @@ package com.ndqb.foodordering.service.impl;
 
 import com.ndqb.foodordering.dto.request.DishRequest;
 import com.ndqb.foodordering.dto.response.DishResponse;
+import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.DishMapper;
 import com.ndqb.foodordering.pojo.Dish;
 import com.ndqb.foodordering.pojo.MenuCategory;
 import com.ndqb.foodordering.repository.DishRepository;
+import com.ndqb.foodordering.service.CloudinaryService;
 import com.ndqb.foodordering.service.DishService;
 import com.ndqb.foodordering.service.MenuCategoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,6 +25,7 @@ public class DishServiceImpl implements DishService {
     private final DishRepository dishRepository;
     private final MenuCategoryService menuCategoryService;
     private final DishMapper dishMapper;
+    private final CloudinaryService cloudinaryService;
 
     @Override
     public List<DishResponse> getDishesByCateId(Integer cateId) {
@@ -30,7 +35,8 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public DishResponse createDish(DishRequest request) {
+    @Transactional
+    public DishResponse createDish(DishRequest request, MultipartFile image) {
         MenuCategory category = menuCategoryService.getCategoryById(request.getCategoryId());
         Dish dish = new Dish();
         dish.setName(request.getName());
@@ -40,8 +46,35 @@ public class DishServiceImpl implements DishService {
         dish.setPrice(request.getPrice());
         dish.setCreatedAt(LocalDateTime.now());
         dish.setCategory(category);
+        dish.setImageUrl(cloudinaryService.upload(image));
 
         Dish savedDish = dishRepository.save(dish);
         return dishMapper.toResponse(savedDish);
+    }
+
+    @Override
+    @Transactional
+    public DishResponse updateDish(Integer dishId, DishRequest request, MultipartFile image) {
+        Dish dish = dishRepository.findById(dishId)
+                .orElseThrow(() -> new ResourceNotFoundException("Món ăn không tồn tại"));
+        if (request.getName() != null && !request.getName().isEmpty()) {
+            dish.setName(request.getName());
+        }
+        if (request.getDescription() != null && !request.getDescription().isEmpty()) {
+            dish.setDescription(request.getDescription());
+        }
+        if (request.getPrice() != null) {
+            dish.setPrice(request.getPrice());
+        }
+        if (request.getCategoryId() != null &&
+                !request.getCategoryId().equals(dish.getCategory().getId())) {
+            MenuCategory cate = menuCategoryService.getCategoryById(request.getCategoryId());
+            dish.setCategory(cate);
+        }
+        if (image != null && !image.isEmpty()) {
+            dish.setImageUrl(cloudinaryService.upload(image));
+        }
+
+        return dishMapper.toResponse(dish);
     }
 }
