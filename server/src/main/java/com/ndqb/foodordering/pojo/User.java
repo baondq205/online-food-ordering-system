@@ -42,6 +42,9 @@ public class User {
     @Column(name = "dob")
     private LocalDate dob;
 
+    @Column(name = "avatar", length = Integer.MAX_VALUE)
+    private String avatar;
+
     @ColumnDefault("true")
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;

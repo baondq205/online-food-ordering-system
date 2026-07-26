@@ -16,4 +16,5 @@ public class DishResponse {
     private String name;
     private String description;
     private BigDecimal price;
+    private String imageUrl;
 }
