@@ -43,11 +43,10 @@ jobs:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
 
-      # Database CI ban đầu chưa có bảng.
       SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
       SPRING_JPA_SHOW_SQL: false
 
-      # Chỉ là giá trị giả để Spring tạo Cloudinary bean.
+
       CLOUDINARY_CLOUD_NAME: ci
       CLOUDINARY_API_KEY: ci
       CLOUDINARY_API_SECRET: ci
