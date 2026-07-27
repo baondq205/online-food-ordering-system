@@ -1,0 +1,25 @@
+package com.ndqb.foodordering.mapper;
+
+import com.ndqb.foodordering.dto.response.CartResponse;
+import com.ndqb.foodordering.pojo.Cart;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import java.math.BigDecimal;
+
+@Mapper(componentModel = "spring")
+public interface CartMapper {
+    @Mapping(
+            target = "totalPrice",
+            expression = "java(calculateTotalPrice(cart))"
+    )
+    CartResponse toResponse(Cart cart);
+
+
+    default BigDecimal calculateTotalPrice(Cart cart) {
+        return cart.getCartItems().stream()
+                .map(item -> item.getDish().getPrice()
+                        .multiply(BigDecimal.valueOf(item.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+}

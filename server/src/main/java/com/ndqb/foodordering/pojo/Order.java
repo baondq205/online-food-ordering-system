@@ -16,7 +16,7 @@ public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "ordered_at", nullable = false)

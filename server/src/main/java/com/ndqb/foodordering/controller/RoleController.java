@@ -32,15 +32,15 @@ public class RoleController {
     }
 
     @PatchMapping("/secure/roles/{roleId}/update")
-    public ApiResponse<RoleResponse> update(@PathVariable("roleId") Integer roleId,
+    public ApiResponse<RoleResponse> update(@PathVariable("roleId") Long roleId,
                                             @RequestBody RoleRequest request) {
         return ApiResponse.success("Cập nhật role thành công",
                                             roleService.updateRole(roleId, request));
     }
 
     @PutMapping("/secure/roles/{roleId}/remove-permission")
-    public  ApiResponse<RoleResponse> removePermission(@PathVariable("roleId") Integer roleId,
-                                                       @RequestBody Set<Integer> permissionIds) {
+    public  ApiResponse<RoleResponse> removePermission(@PathVariable("roleId") Long roleId,
+                                                       @RequestBody Set<Long> permissionIds) {
         return ApiResponse.success("Xóa quyền thành công",
                                         roleService.removePermissionFromRole(roleId,permissionIds));
     }

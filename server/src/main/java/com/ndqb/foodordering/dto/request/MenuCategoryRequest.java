@@ -12,5 +12,5 @@ import lombok.Setter;
 @NoArgsConstructor
 public class MenuCategoryRequest {
     private String name;
-    private Integer restaurantId;
+    private Long restaurantId;
 }

@@ -11,6 +11,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PermissionResponse {
-    private Integer id;
+    private Long id;
     private String permissionName;
 }

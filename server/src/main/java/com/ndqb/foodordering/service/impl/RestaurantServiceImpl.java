@@ -32,7 +32,7 @@ public class RestaurantServiceImpl implements RestaurantService {
     }
 
     @Override
-    public Restaurant getRestaurantById(Integer restaurantId) {
+    public Restaurant getRestaurantById(Long restaurantId) {
         return restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Quán không tồn tại"));
     }
@@ -56,7 +56,7 @@ public class RestaurantServiceImpl implements RestaurantService {
     }
 
     @Override
-    public RestaurantResponse approvalRestaurant(Integer restaurantId, ApprovalStatus status) {
+    public RestaurantResponse approvalRestaurant(Long restaurantId, ApprovalStatus status) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Quán không tồn tại"));
         restaurant.setApprovalStatus(status);

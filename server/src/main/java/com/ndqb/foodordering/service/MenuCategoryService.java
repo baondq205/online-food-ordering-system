@@ -6,6 +6,6 @@ import com.ndqb.foodordering.pojo.MenuCategory;
 
 public interface MenuCategoryService {
     MenuCategoryResponse createCategory(MenuCategoryRequest request);
-    void deleteCategory(Integer cateId);
-    MenuCategory getCategoryById(Integer cateId);
+    void deleteCategory(Long cateId);
+    MenuCategory getCategoryById(Long cateId);
 }

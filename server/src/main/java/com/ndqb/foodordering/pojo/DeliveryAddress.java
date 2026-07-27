@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 public class DeliveryAddress {
     @Id
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @Column(name = "street_address", nullable = false, length = 100)
     private String streetAddress;

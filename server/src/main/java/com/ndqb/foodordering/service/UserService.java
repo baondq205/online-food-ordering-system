@@ -11,11 +11,11 @@ import java.util.Optional;
 import java.util.Set;
 
 public interface UserService {
-    User getUserById(Integer id);
+    User getUserById(Long id);
     User getUserByUsername(String username);
     UserResponse createUser(UserRequest rq);
-    UserResponse updateUser(Integer userId,UserRequest rq);
+    UserResponse updateUser(Long userId,UserRequest rq);
     List<UserResponse> getAllUser(Map<String, String> params);
-    UserResponse setUserRole(Integer userId, Set<Integer> roleIds);
-    UserResponse removeUserRole(Integer userId, Set<Integer> roleIds);
+    UserResponse setUserRole(Long userId, Set<Long> roleIds);
+    UserResponse removeUserRole(Long userId, Set<Long> roleIds);
 }

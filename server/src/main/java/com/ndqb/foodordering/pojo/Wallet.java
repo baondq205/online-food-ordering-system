@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 public class Wallet {
     @Id
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")

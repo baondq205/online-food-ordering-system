@@ -21,7 +21,7 @@ public class MenuCategoryController {
     }
 
     @DeleteMapping("/secure/categories/{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         menuCategoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();
     }

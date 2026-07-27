@@ -18,7 +18,7 @@ public class MerchantServiceImpl implements MerchantService {
     private final UserService userService;
 
     @Override
-    public Merchant getMerchantById(Integer merchantId) {
+    public Merchant getMerchantById(Long merchantId) {
         return merchantRepository.findById(merchantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại"));
     }

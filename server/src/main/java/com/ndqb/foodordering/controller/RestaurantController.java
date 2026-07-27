@@ -30,7 +30,7 @@ public class RestaurantController {
     }
 
     @PatchMapping("/secure/restaurants/{id}/approval")
-    public ApiResponse<RestaurantResponse> approval(@PathVariable("id") Integer id,
+    public ApiResponse<RestaurantResponse> approval(@PathVariable("id") Long id,
                                                     @RequestParam ApprovalStatus status) {
         return ApiResponse.success(restaurantService.approvalRestaurant(id,status));
     }

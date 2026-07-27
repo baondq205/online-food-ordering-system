@@ -13,7 +13,7 @@ import java.time.LocalDate;
 public class Customer {
     @Id
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @MapsId
     @OneToOne(fetch = FetchType.LAZY, optional = false)

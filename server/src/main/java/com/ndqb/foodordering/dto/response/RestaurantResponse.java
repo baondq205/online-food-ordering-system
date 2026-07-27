@@ -12,7 +12,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RestaurantResponse {
-    private Integer id;
+    private Long id;
     private String name;
     private String street;
     private String district;

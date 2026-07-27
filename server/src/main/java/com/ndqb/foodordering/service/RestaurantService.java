@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface RestaurantService {
     List<RestaurantResponse> getRestaurants();
-    Restaurant getRestaurantById(Integer restaurantId);
+    Restaurant getRestaurantById(Long restaurantId);
     RestaurantResponse createRestaurant(RestaurantRequest request);
-    RestaurantResponse approvalRestaurant(Integer restaurantId, ApprovalStatus status);
+    RestaurantResponse approvalRestaurant(Long restaurantId, ApprovalStatus status);
 }

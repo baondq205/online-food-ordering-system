@@ -25,12 +25,12 @@ public class DishController {
     }
 
     @GetMapping("/dishes/{id}/category")
-    public ApiResponse<List<DishResponse>> list(@PathVariable("id") Integer cateId) {
+    public ApiResponse<List<DishResponse>> list(@PathVariable("id") Long cateId) {
         return ApiResponse.success(dishService.getDishesByCateId(cateId));
     }
 
     @PutMapping(value = "/secure/dishes/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<DishResponse> update(@PathVariable("id") Integer id,
+    public ApiResponse<DishResponse> update(@PathVariable("id") Long id,
                                             @ModelAttribute DishRequest request,
                                             @RequestParam(value = "image", required = false)
                                             MultipartFile image) {

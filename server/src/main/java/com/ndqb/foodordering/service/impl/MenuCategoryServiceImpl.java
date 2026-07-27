@@ -35,14 +35,14 @@ public class MenuCategoryServiceImpl implements MenuCategoryService {
     }
 
     @Override
-    public void deleteCategory(Integer cateId) {
+    public void deleteCategory(Long cateId) {
         MenuCategory cate = menuCategoryRepository.findById(cateId)
                 .orElseThrow(() -> new ResourceNotFoundException("Danh mục không tồn tại"));
         menuCategoryRepository.delete(cate);
     }
 
     @Override
-    public MenuCategory getCategoryById(Integer cateId) {
+    public MenuCategory getCategoryById(Long cateId) {
         return menuCategoryRepository.findById(cateId)
                 .orElseThrow(()->new ResourceNotFoundException("Danh mục không tồn tại"));
     }
