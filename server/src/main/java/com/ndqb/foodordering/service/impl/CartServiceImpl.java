@@ -2,6 +2,7 @@ package com.ndqb.foodordering.service.impl;
 
 import com.ndqb.foodordering.dto.response.CartItemResponse;
 import com.ndqb.foodordering.dto.response.CartResponse;
+import com.ndqb.foodordering.exception.CartItemNotFound;
 import com.ndqb.foodordering.exception.CartNotFoundException;
 import com.ndqb.foodordering.exception.CustomerNotFoundException;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
@@ -44,23 +45,51 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    public Cart getCartByUsername(String username) {
+        return cartRepository.findByCustomer_User_Username(username)
+                .orElseThrow(()-> new CartNotFoundException("Giỏ hàng không tồn tại"));
+    }
+
+    @Override
     @Transactional
     public CartResponse addToCart(String username, Long dishId, Integer quantity) {
-        Dish dish = dishService.getDishById(dishId);
-        Customer customer = customerService.getCustomerByUserName(username);
-        Cart cart = getCartByCustomer(customer);
+        Cart cart = cartRepository.findByCustomer_User_Username(username)
+                .orElseGet(() -> {
+                    Customer customer = customerService.getCustomerByUserName(username);
+                    Cart newCart = new Cart();
+                    newCart.setCustomer(customer);
+                    return cartRepository.save(newCart);
+                });
 
         cart.getCartItems().stream()
                 .filter(cartItem -> cartItem.getDish().getId().equals(dishId))
                 .findFirst()
-                .ifPresentOrElse(cartItem ->
-                        cartItem.setQuantity(cartItem.getQuantity() + quantity),
+                .ifPresentOrElse(cartItem -> cartItem.setQuantity(quantity),
                         () -> {
+                            Dish dish = dishService.getDishById(dishId);
                             CartItem newItem = cartItemService.addCartItemToCart(dish, cart, quantity);
                             cart.getCartItems().add(newItem);
-                        }
-                );
+                        });
         Cart savedCart = cartRepository.save(cart);
         return cartMapper.toResponse(savedCart);
+    }
+
+    @Override
+    public CartResponse removeItem(String username, Long dishId) {
+        Cart cart = this.getCartByUsername(username);
+        CartItem cartItem = cart.getCartItems().stream()
+                .filter(item -> item.getDish().getId().equals(dishId))
+                .findFirst()
+                .orElseThrow(() -> new CartItemNotFound("Món này không có trong giỏ"));
+
+        cart.getCartItems().remove(cartItem);
+        Cart savedCart = cartRepository.save(cart);
+        return cartMapper.toResponse(savedCart);
+    }
+
+    @Override
+    public void clearAllCart(String username) {
+        Cart cart = this.getCartByUsername(username);
+        cartRepository.delete(cart);
     }
 }

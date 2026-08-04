@@ -8,5 +8,8 @@ import java.util.List;
 
 public interface CartService {
     Cart getCartByCustomer(Customer customer);
+    Cart getCartByUsername(String username);
     CartResponse addToCart(String username, Long dishId, Integer quantity);
+    CartResponse removeItem(String username, Long dishId);
+    void clearAllCart(String username);
 }
