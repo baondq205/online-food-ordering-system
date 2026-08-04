@@ -5,6 +5,6 @@ import com.ndqb.foodordering.pojo.Permission;
 import java.util.Set;
 
 public interface PermissionService {
-    Permission getPermissionById(Integer permissionId);
+    Permission getPermissionById(Long permissionId);
 
 }

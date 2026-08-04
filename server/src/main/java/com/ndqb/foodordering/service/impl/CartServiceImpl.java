@@ -2,11 +2,20 @@ package com.ndqb.foodordering.service.impl;
 
 import com.ndqb.foodordering.dto.response.CartItemResponse;
 import com.ndqb.foodordering.dto.response.CartResponse;
+import com.ndqb.foodordering.exception.CartItemNotFound;
+import com.ndqb.foodordering.exception.CartNotFoundException;
+import com.ndqb.foodordering.exception.CustomerNotFoundException;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
+import com.ndqb.foodordering.mapper.CartMapper;
+import com.ndqb.foodordering.pojo.Cart;
+import com.ndqb.foodordering.pojo.CartItem;
+import com.ndqb.foodordering.pojo.Customer;
 import com.ndqb.foodordering.pojo.Dish;
+import com.ndqb.foodordering.repository.CartItemRepository;
+import com.ndqb.foodordering.repository.CartRepository;
+import com.ndqb.foodordering.repository.CustomerRepository;
 import com.ndqb.foodordering.repository.DishRepository;
-import com.ndqb.foodordering.service.CartService;
-import com.ndqb.foodordering.service.RedisService;
+import com.ndqb.foodordering.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,108 +32,64 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class CartServiceImpl implements CartService {
-    private static final String CART_KEY_PREFIX = "cart:";
-    private static final long CART_TTL_DAYS = 7;
-
-    private final RedisService redisService;
-    private final DishRepository dishRepository;
+    private final CartRepository cartRepository;
+    private final CustomerService customerService;
+    private final DishService dishService;
+    private final CartItemService cartItemService;
+    private final CartMapper cartMapper;
 
     @Override
-    @Transactional(readOnly = true)
-    public CartResponse addToCart(String username, Integer dishId, int quantity) {
-        validateCartInput(username, dishId, quantity);
-
-        Dish dish = dishRepository.findById(dishId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Món ăn không tồn tại"));
-        if (!Boolean.TRUE.equals(dish.getIsAvailable())) {
-            throw new IllegalStateException("Món ăn hiện không còn phục vụ");
-        }
-
-        String cartKey = buildCartKey(username);
-        redisService.incrementHashValue(
-                cartKey,
-                dishId.toString(),
-                quantity
-        );
-        redisService.expire(cartKey, CART_TTL_DAYS, TimeUnit.DAYS);
-
-        return getCart(username);
+    public Cart getCartByCustomer(Customer customer) {
+        return cartRepository.findByCustomer(customer)
+                .orElseThrow(() -> new CartNotFoundException("Giỏ hảng không tồn tại"));
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public CartResponse getCart(String username) {
-        validateUsername(username);
-
-        Map<Object, Object> entries = redisService.getHashEntries(
-                buildCartKey(username)
-        );
-        if (entries.isEmpty()) {
-            return emptyCart();
-        }
-
-        Map<Integer, Integer> quantities = new LinkedHashMap<>();
-        entries.forEach((dishId, quantity) -> quantities.put(
-                Integer.valueOf(dishId.toString()),
-                Integer.valueOf(quantity.toString())
-        ));
-
-        Map<Integer, Dish> dishesById = dishRepository
-                .findAllById(quantities.keySet())
-                .stream()
-                .collect(Collectors.toMap(Dish::getId, Function.identity()));
-
-        List<CartItemResponse> items = new ArrayList<>();
-        int totalQuantity = 0;
-        BigDecimal totalPrice = BigDecimal.ZERO;
-
-        for (Map.Entry<Integer, Integer> entry : quantities.entrySet()) {
-            Dish dish = dishesById.get(entry.getKey());
-            if (dish == null) {
-                continue;
-            }
-
-            int quantity = entry.getValue();
-            BigDecimal subtotal = dish.getPrice()
-                    .multiply(BigDecimal.valueOf(quantity));
-
-            items.add(new CartItemResponse(
-                    dish.getId(),
-                    dish.getName(),
-                    dish.getImageUrl(),
-                    dish.getPrice(),
-                    quantity,
-                    subtotal
-            ));
-            totalQuantity += quantity;
-            totalPrice = totalPrice.add(subtotal);
-        }
-
-        return new CartResponse(items, totalQuantity, totalPrice);
+    public Cart getCartByUsername(String username) {
+        return cartRepository.findByCustomer_User_Username(username)
+                .orElseThrow(()-> new CartNotFoundException("Giỏ hàng không tồn tại"));
     }
 
-    private String buildCartKey(String username) {
-        return CART_KEY_PREFIX + username;
+    @Override
+    @Transactional
+    public CartResponse addToCart(String username, Long dishId, Integer quantity) {
+        Cart cart = cartRepository.findByCustomer_User_Username(username)
+                .orElseGet(() -> {
+                    Customer customer = customerService.getCustomerByUserName(username);
+                    Cart newCart = new Cart();
+                    newCart.setCustomer(customer);
+                    return cartRepository.save(newCart);
+                });
+
+        cart.getCartItems().stream()
+                .filter(cartItem -> cartItem.getDish().getId().equals(dishId))
+                .findFirst()
+                .ifPresentOrElse(cartItem -> cartItem.setQuantity(quantity),
+                        () -> {
+                            Dish dish = dishService.getDishById(dishId);
+                            CartItem newItem = cartItemService.addCartItemToCart(dish, cart, quantity);
+                            cart.getCartItems().add(newItem);
+                        });
+        Cart savedCart = cartRepository.save(cart);
+        return cartMapper.toResponse(savedCart);
     }
 
-    private void validateCartInput(String username, Integer dishId, int quantity) {
-        validateUsername(username);
-        if (dishId == null || dishId <= 0) {
-            throw new IllegalArgumentException("Dish id must be greater than 0");
-        }
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("Quantity must be greater than 0");
-        }
+    @Override
+    public CartResponse removeItem(String username, Long dishId) {
+        Cart cart = this.getCartByUsername(username);
+        CartItem cartItem = cart.getCartItems().stream()
+                .filter(item -> item.getDish().getId().equals(dishId))
+                .findFirst()
+                .orElseThrow(() -> new CartItemNotFound("Món này không có trong giỏ"));
+
+        cart.getCartItems().remove(cartItem);
+        Cart savedCart = cartRepository.save(cart);
+        return cartMapper.toResponse(savedCart);
     }
 
-    private void validateUsername(String username) {
-        if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("Username must not be blank");
-        }
-    }
-
-    private CartResponse emptyCart() {
-        return new CartResponse(List.of(), 0, BigDecimal.ZERO);
+    @Override
+    public void clearAllCart(String username) {
+        Cart cart = this.getCartByUsername(username);
+        cartRepository.delete(cart);
     }
 }

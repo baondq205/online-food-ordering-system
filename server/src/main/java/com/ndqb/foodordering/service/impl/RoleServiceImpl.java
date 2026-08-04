@@ -34,7 +34,7 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public Role getRoleById(Integer roleId) {
+    public Role getRoleById(Long roleId) {
         return roleRepository.findById(roleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại"));
     }
@@ -59,7 +59,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     @Transactional
-    public RoleResponse updateRole(Integer roleId, RoleRequest request) {
+    public RoleResponse updateRole(Long roleId, RoleRequest request) {
         Role role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Role không tồn tại"));
 
@@ -78,7 +78,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Transactional
     @Override
-    public RoleResponse assignPermissionsToRole(Integer roleId, Set<Integer> permissionIds) {
+    public RoleResponse assignPermissionsToRole(Long roleId, Set<Long> permissionIds) {
         Role role = this.getRoleById(roleId);
         Set<Permission> existedPermissions = role.getPermissions();
 
@@ -100,7 +100,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     @Transactional
-    public RoleResponse removePermissionFromRole(Integer roleId, Set<Integer> permissionIds) {
+    public RoleResponse removePermissionFromRole(Long roleId, Set<Long> permissionIds) {
         Role role = this.getRoleById(roleId);
 
         if (!permissionIds.isEmpty()) {

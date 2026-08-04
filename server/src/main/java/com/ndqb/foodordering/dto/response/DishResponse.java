@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DishResponse {
-    private Integer id;
+    private Long id;
     private String name;
     private String description;
     private BigDecimal price;

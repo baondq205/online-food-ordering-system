@@ -14,7 +14,7 @@ import java.util.Set;
 public class Permission {
     @Id
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @Column(name = "permission_name", nullable = false, length = 100)
     private String permissionName;

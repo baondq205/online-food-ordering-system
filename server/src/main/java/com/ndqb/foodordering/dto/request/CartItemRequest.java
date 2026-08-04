@@ -14,7 +14,7 @@ import lombok.Setter;
 public class CartItemRequest {
     @NotNull(message = "Dish id must not be null")
     @Positive(message = "Dish id must be greater than 0")
-    private Integer dishId;
+    private Long dishId;
 
     @NotNull(message = "Quantity must not be null")
     @Positive(message = "Quantity must be greater than 0")

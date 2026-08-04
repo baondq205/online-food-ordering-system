@@ -38,7 +38,7 @@ public class UserController {
     @PreAuthorize("hasAnyAuthority('UPDATE_USER')")
     @PutMapping("/secure/users/{userId}")
     public ApiResponse<UserResponse> updateUser(@RequestBody UserRequest rq
-            , @PathVariable(value="userId") Integer userId, Principal principal) {
+            , @PathVariable(value="userId") Long userId, Principal principal) {
         User user = userService.getUserByUsername(principal.getName());
         if (user.getId() != userId) {
             throw new ForbiddenExcepition("Không thể cập nhật thông tin tài khoản này!");
@@ -62,21 +62,21 @@ public class UserController {
 
     @PreAuthorize("hasAnyAuthority('GET_USER')")
     @GetMapping("/secure/users/{userId}")
-    public ApiResponse<UserResponse> getUserById(@PathVariable(value = "userId") Integer userId) {
+    public ApiResponse<UserResponse> getUserById(@PathVariable(value = "userId") Long userId) {
         User user = userService.getUserById(userId);
         return ApiResponse.success(userMapper.toResponse(user));
     }
 
     @PreAuthorize("hasAnyAuthority('SET_ROLE')")
     @PutMapping("/secure/user/{userId}/set-role")
-    public ApiResponse<UserResponse> setRole(@PathVariable("userId") Integer userId,@RequestBody Set<Integer> roleIds) {
+    public ApiResponse<UserResponse> setRole(@PathVariable("userId") Long userId,@RequestBody Set<Long> roleIds) {
         UserResponse response = userService.setUserRole(userId,roleIds);
         return ApiResponse.success("Thêm vai trò thành công!",response);
     }
 
     @PreAuthorize("hasAnyAuthority('REMOVE_ROLE')")
     @PutMapping("/secure/user/{userId}/remove-role")
-    public ApiResponse<UserResponse> removeRole(@PathVariable("userId") Integer userId, @RequestBody Set<Integer> roleIds) {
+    public ApiResponse<UserResponse> removeRole(@PathVariable("userId") Long userId, @RequestBody Set<Long> roleIds) {
           UserResponse response = userService.removeUserRole(userId, roleIds);
         return ApiResponse.success("Xóa vai trò thành công!",response);
     }

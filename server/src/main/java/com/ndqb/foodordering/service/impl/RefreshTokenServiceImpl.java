@@ -27,7 +27,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     private final UserService userService;
 
     @Transactional
-    public RefreshToken createRefreshToken(Integer userId) {
+    public RefreshToken createRefreshToken(Long userId) {
         User user = userService.getUserById(userId);
 
         refreshTokenRepository.deleteAllByUserId(userId);
@@ -69,7 +69,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     }
 
     @Transactional
-    public void revokeAllUserToken(Integer userId) {
+    public void revokeAllUserToken(Long userId) {
         refreshTokenRepository.deleteAllByUserId(userId);
     }
 }

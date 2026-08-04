@@ -15,5 +15,5 @@ import java.util.Set;
 @AllArgsConstructor
 public class RoleRequest {
     private String roleName;
-    private Set<Integer> permissionIds;
+    private Set<Long> permissionIds;
 }

@@ -6,8 +6,9 @@ import com.ndqb.foodordering.dto.response.CartResponse;
 import com.ndqb.foodordering.service.CartService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.Authentication;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/secure/cart")
@@ -15,27 +16,30 @@ import org.springframework.web.bind.annotation.*;
 public class CartController {
     private final CartService cartService;
 
-    @PostMapping("/items")
-    public ApiResponse<CartResponse> addToCart(
-            Authentication authentication,
-            @Valid @RequestBody CartItemRequest request
-    ) {
+    @PostMapping
+    public ApiResponse<CartResponse> addToCart(Principal principal, @Valid @RequestBody CartItemRequest request) {
+        System.out.println(principal.getName());
         return ApiResponse.success(
                 "Thêm món vào giỏ thành công",
                 cartService.addToCart(
-                        authentication.getName(),
+                        principal.getName(),
                         request.getDishId(),
                         request.getQuantity()
                 )
         );
     }
 
-    @GetMapping
-    public ApiResponse<CartResponse> getCart(
-            Authentication authentication
-    ) {
-        return ApiResponse.success(
-                cartService.getCart(authentication.getName())
-        );
+    @DeleteMapping("{dishId}")
+    public ResponseEntity<Void> removeItemFromCart(Principal principal,
+                                             @PathVariable("dishId") Long dishId) {
+        cartService.removeItem(principal.getName(),dishId);
+        return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping
+    public ResponseEntity<Void> clearCart(Principal principal) {
+        cartService.clearAllCart(principal.getName());
+        return ResponseEntity.noContent().build();
+    }
+
 }

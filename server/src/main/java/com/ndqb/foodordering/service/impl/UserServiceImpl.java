@@ -31,7 +31,7 @@ public class UserServiceImpl implements UserService {
     private final CustomerService customerService;
 
     @Override
-    public User getUserById(Integer id) {
+    public User getUserById(Long id) {
         return userRepo.findById(id).orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
     }
 
@@ -56,7 +56,7 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(rq.getPassword()));
         user.setEmail(rq.getEmail());
         user.setPhone(rq.getPhone());
-        Role customerRole = roleRepository.findById(2)
+        Role customerRole = roleRepository.findById(2L)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Vai trò không tồn tại"));
         user.getRoles().add(customerRole);
@@ -69,7 +69,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse updateUser(Integer userId, UserRequest rq) {
+    public UserResponse updateUser(Long userId, UserRequest rq) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại!"));
 
@@ -97,9 +97,9 @@ public class UserServiceImpl implements UserService {
                 ? null
                 : fullNameValue.trim();
 
-        Integer roleId = roleValue == null || roleValue.isBlank()
+        Long roleId = roleValue == null || roleValue.isBlank()
                 ? null
-                : Integer.parseInt(roleValue);
+                : Long.parseLong(roleValue);
 
         Boolean isActive = isActiveValue == null || isActiveValue.isBlank()
                 ? null
@@ -117,14 +117,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse setUserRole(Integer userId, Set<Integer> roleIds) {
+    public UserResponse setUserRole(Long userId, Set<Long> roleIds) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại!"));
 
         Set<Role> roleExisted = new HashSet<>(user.getRoles());
 
         Set<Role> newRoles = new HashSet<>();
-        for (Integer roleId : roleIds) {
+        for (Long roleId : roleIds) {
             Role role = roleRepository.findById(roleId)
                     .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại!"));
             newRoles.add(role);
@@ -140,14 +140,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse removeUserRole(Integer userId, Set<Integer> roleIds) {
+    public UserResponse removeUserRole(Long userId, Set<Long> roleIds) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại"));
 
         Set<Role> userRoles = new HashSet<>(user.getRoles());
 
         Set<Role> roles = new HashSet<>();
-        for (Integer roleId : roleIds) {
+        for (Long roleId : roleIds) {
             Role role = roleRepository.findById(roleId)
                     .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại!"));
             roles.add(role);

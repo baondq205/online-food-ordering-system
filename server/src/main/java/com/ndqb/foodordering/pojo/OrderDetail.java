@@ -11,7 +11,7 @@ import lombok.Setter;
 public class OrderDetail {
     @Id
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @Column(name = "quantity")
     private Integer quantity;

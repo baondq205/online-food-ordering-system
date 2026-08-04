@@ -18,7 +18,7 @@ import java.time.OffsetTime;
 public class Invoice {
     @Id
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @Column(name = "total_amount", precision = 10, scale = 2)
     private BigDecimal totalAmount;
