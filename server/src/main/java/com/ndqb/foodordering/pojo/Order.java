@@ -32,5 +32,4 @@ public class Order {
     @Column(name = "note")
     private String note;
 
-
 }
