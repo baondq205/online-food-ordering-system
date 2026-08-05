@@ -23,6 +23,7 @@ import java.util.Set;
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
+@CrossOrigin
 public class UserController {
 
     private final UserService userService;
@@ -53,7 +54,7 @@ public class UserController {
         return ApiResponse.success(res);
     }
 
-    @PreAuthorize("hasAnyAuthority('GET_USER')")
+    @PreAuthorize("hasAnyAuthority('GET_PROFILE')")
     @GetMapping("/secure/user")
     public ApiResponse<UserResponse> getUser(Principal principal) {
         User user = userService.getUserByUsername(principal.getName());

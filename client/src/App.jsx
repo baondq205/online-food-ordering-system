@@ -1,19 +1,29 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
 import './App.css'
 import Home from './screens/Home/Home'
+import Login from './screens/User/Login'
 import { Route, Routes } from 'react-router-dom'
 import 'bootstrap/dist/css/bootstrap.min.css';
+import AdminLayout from './screens/admin/AdminLayout'
+import DashBoard from './screens/admin/DashBoard'
+import OrderManagement from './screens/admin/OrderManagement'
+import RestaurantManagement from './screens/admin/RestaurantManagement'
+import UserManagement from './screens/admin/UserManagement'
+import ShipperManagement from './screens/admin/ShipperManagement'
+import ResourceManagement from './screens/admin/ResourceManagement'
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/login" element={<h1>Login</h1>} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<DashBoard />} />
+        <Route path="orders" element={<OrderManagement />} />
+        <Route path="restaurants" element={<RestaurantManagement />} />
+        <Route path="users" element={<UserManagement />} />
+        <Route path="shippers" element={<ShipperManagement />} />
+        <Route path=":resource" element={<ResourceManagement />} />
+      </Route>
     </Routes>
   )
 }
