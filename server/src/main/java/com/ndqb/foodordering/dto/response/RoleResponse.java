@@ -1,7 +1,6 @@
 package com.ndqb.foodordering.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ndqb.foodordering.pojo.Permission;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

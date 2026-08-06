@@ -9,27 +9,21 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/dishes")
 @RequiredArgsConstructor
+@CrossOrigin
 public class DishController {
     private final DishService dishService;
 
-    @PostMapping(value = "/secure/dishes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<DishResponse> create(@ModelAttribute DishRequest request,
                                             @RequestParam("image") MultipartFile image) {
         return ApiResponse.created("Thêm món thành công",
                 dishService.createDish(request, image));
     }
 
-    @GetMapping("/dishes/{id}/category")
-    public ApiResponse<List<DishResponse>> list(@PathVariable("id") Long cateId) {
-        return ApiResponse.success(dishService.getDishesByCateId(cateId));
-    }
-
-    @PutMapping(value = "/secure/dishes/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<DishResponse> update(@PathVariable("id") Long id,
                                             @ModelAttribute DishRequest request,
                                             @RequestParam(value = "image", required = false)

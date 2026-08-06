@@ -13,7 +13,6 @@ import com.ndqb.foodordering.service.RoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
@@ -40,17 +39,17 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public RoleResponse createRole(RoleRequest rq) {
+    public RoleResponse createRole(RoleRequest request) {
         Role role = new Role();
 
         Set<String> roleNames = roleRepository.findAll()
                                 .stream().map(Role::getRoleName)
                                 .collect(Collectors.toSet());
-        if (roleNames.contains(rq)) {
+        if (roleNames.contains(request.getRoleName())) {
             throw new DuplicateResourceException("Tên role đã tồn tại!");
         }
 
-        role.setRoleName(rq.getRoleName());
+        role.setRoleName(request.getRoleName());
         role.setUpdatedAt(LocalDateTime.now());
 
         Role savedRole = roleRepository.save(role);

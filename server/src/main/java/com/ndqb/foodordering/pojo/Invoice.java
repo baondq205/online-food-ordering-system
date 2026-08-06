@@ -9,7 +9,6 @@ import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.OffsetTime;
 
 @Getter
 @Setter

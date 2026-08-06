@@ -12,8 +12,6 @@ import com.ndqb.foodordering.service.RestaurantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.awt.*;
-
 @Service
 @RequiredArgsConstructor
 public class MenuCategoryServiceImpl implements MenuCategoryService {

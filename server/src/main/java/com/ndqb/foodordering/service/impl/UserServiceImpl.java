@@ -5,7 +5,6 @@ import com.ndqb.foodordering.dto.response.UserResponse;
 import com.ndqb.foodordering.exception.DuplicateResourceException;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.UserMapper;
-import com.ndqb.foodordering.pojo.Customer;
 import com.ndqb.foodordering.pojo.Role;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.repository.RoleRepository;
@@ -69,18 +68,18 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse updateUser(Long userId, UserRequest rq) {
+    public UserResponse updateUser(Long userId, UserRequest request) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại!"));
 
-        if (rq.getFullName() != null) {
-            user.setFullName(rq.getFullName());
+        if (request.getFullName() != null) {
+            user.setFullName(request.getFullName());
         }
-        if (rq.getEmail() != null) {
-            user.setEmail(rq.getEmail());
+        if (request.getEmail() != null) {
+            user.setEmail(request.getEmail());
         }
-        if (rq.getPhone() != null) {
-            user.setPhone(rq.getPhone());
+        if (request.getPhone() != null) {
+            user.setPhone(request.getPhone());
         }
 
         User savedUser = userRepo.save(user);

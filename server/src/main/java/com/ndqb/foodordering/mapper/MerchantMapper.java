@@ -4,7 +4,7 @@ import com.ndqb.foodordering.dto.response.MerchantResponse;
 import com.ndqb.foodordering.pojo.Merchant;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.springframework.stereotype.Component;
+
 
 @Mapper(componentModel = "spring")
 public interface MerchantMapper {
