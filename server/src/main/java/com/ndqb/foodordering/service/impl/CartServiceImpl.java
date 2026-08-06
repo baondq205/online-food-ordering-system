@@ -1,33 +1,18 @@
 package com.ndqb.foodordering.service.impl;
 
-import com.ndqb.foodordering.dto.response.CartItemResponse;
 import com.ndqb.foodordering.dto.response.CartResponse;
 import com.ndqb.foodordering.exception.CartItemNotFound;
 import com.ndqb.foodordering.exception.CartNotFoundException;
-import com.ndqb.foodordering.exception.CustomerNotFoundException;
-import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.CartMapper;
 import com.ndqb.foodordering.pojo.Cart;
 import com.ndqb.foodordering.pojo.CartItem;
 import com.ndqb.foodordering.pojo.Customer;
 import com.ndqb.foodordering.pojo.Dish;
-import com.ndqb.foodordering.repository.CartItemRepository;
 import com.ndqb.foodordering.repository.CartRepository;
-import com.ndqb.foodordering.repository.CustomerRepository;
-import com.ndqb.foodordering.repository.DishRepository;
 import com.ndqb.foodordering.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

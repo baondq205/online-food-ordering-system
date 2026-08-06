@@ -9,19 +9,16 @@ import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
 import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/users")
 @RequiredArgsConstructor
 @CrossOrigin
 public class UserController {
@@ -30,54 +27,48 @@ public class UserController {
     private final UserMapper userMapper;
 
 //    @PreAuthorize("hasAnyAuthority('CREATE_USER')")
-    @PostMapping("/auth/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<UserResponse> createUser(@Valid @RequestBody UserRequest rq) {
-        return ApiResponse.created("Tạo tài khoản thành công!", userService.createUser(rq));
-    }
-
     @PreAuthorize("hasAnyAuthority('UPDATE_USER')")
-    @PutMapping("/secure/users/{userId}")
-    public ApiResponse<UserResponse> updateUser(@RequestBody UserRequest rq
-            , @PathVariable(value="userId") Long userId, Principal principal) {
+    @PutMapping("/{id}")
+    public ApiResponse<UserResponse> updateUser(@RequestBody UserRequest request    
+            , @PathVariable(value="id") Long userId, Principal principal) {
         User user = userService.getUserByUsername(principal.getName());
         if (user.getId() != userId) {
             throw new ForbiddenExcepition("Không thể cập nhật thông tin tài khoản này!");
         }
-        return ApiResponse.success("Cập nhật thông tin thành công!",userService.updateUser(userId, rq));
+        return ApiResponse.success("Cập nhật thông tin thành công!",userService.updateUser(userId, request));
     }
 
     @PreAuthorize("hasAnyAuthority('GET_USERS')")
-    @GetMapping("/secure/users")
+    @GetMapping
     public ApiResponse<List<UserResponse>> list(@RequestParam Map<String, String> params) {
         List<UserResponse> res = userService.getAllUser(params);
         return ApiResponse.success(res);
     }
 
-    @PreAuthorize("hasAnyAuthority('GET_PROFILE')")
-    @GetMapping("/secure/user")
+    // @PreAuthorize("hasAnyAuthority('GET_PROFILE')")
+    @GetMapping("/profile")
     public ApiResponse<UserResponse> getUser(Principal principal) {
         User user = userService.getUserByUsername(principal.getName());
         return ApiResponse.success(userMapper.toResponse(user));
     }
 
     @PreAuthorize("hasAnyAuthority('GET_USER')")
-    @GetMapping("/secure/users/{userId}")
-    public ApiResponse<UserResponse> getUserById(@PathVariable(value = "userId") Long userId) {
+    @GetMapping("/{id}")
+    public ApiResponse<UserResponse> getUserById(@PathVariable(value = "id") Long userId) {
         User user = userService.getUserById(userId);
         return ApiResponse.success(userMapper.toResponse(user));
     }
 
     @PreAuthorize("hasAnyAuthority('SET_ROLE')")
-    @PutMapping("/secure/user/{userId}/set-role")
-    public ApiResponse<UserResponse> setRole(@PathVariable("userId") Long userId,@RequestBody Set<Long> roleIds) {
+    @PutMapping("/{id}/set-role")
+    public ApiResponse<UserResponse> setRole(@PathVariable("id") Long userId,@RequestBody Set<Long> roleIds) {
         UserResponse response = userService.setUserRole(userId,roleIds);
         return ApiResponse.success("Thêm vai trò thành công!",response);
     }
 
     @PreAuthorize("hasAnyAuthority('REMOVE_ROLE')")
-    @PutMapping("/secure/user/{userId}/remove-role")
-    public ApiResponse<UserResponse> removeRole(@PathVariable("userId") Long userId, @RequestBody Set<Long> roleIds) {
+    @PutMapping("/{id}/remove-role")
+    public ApiResponse<UserResponse> removeRole(@PathVariable("id") Long userId, @RequestBody Set<Long> roleIds) {
           UserResponse response = userService.removeUserRole(userId, roleIds);
         return ApiResponse.success("Xóa vai trò thành công!",response);
     }

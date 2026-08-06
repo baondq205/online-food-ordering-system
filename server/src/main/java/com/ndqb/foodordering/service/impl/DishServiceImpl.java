@@ -12,7 +12,6 @@ import com.ndqb.foodordering.service.CloudinaryService;
 import com.ndqb.foodordering.service.DishService;
 import com.ndqb.foodordering.service.MenuCategoryService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;

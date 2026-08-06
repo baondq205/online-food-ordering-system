@@ -11,8 +11,9 @@ import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 
 @RestController
-@RequestMapping("/api/secure/cart")
+@RequestMapping("/api/cart")
 @RequiredArgsConstructor
+@CrossOrigin
 public class CartController {
     private final CartService cartService;
 
@@ -29,10 +30,10 @@ public class CartController {
         );
     }
 
-    @DeleteMapping("{dishId}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> removeItemFromCart(Principal principal,
-                                             @PathVariable("dishId") Long dishId) {
-        cartService.removeItem(principal.getName(),dishId);
+                                             @PathVariable("id") Long id) {
+        cartService.removeItem(principal.getName(),id);
         return ResponseEntity.noContent().build();
     }
 

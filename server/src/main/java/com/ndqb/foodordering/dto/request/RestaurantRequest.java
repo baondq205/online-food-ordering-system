@@ -1,6 +1,5 @@
 package com.ndqb.foodordering.dto.request;
 
-import com.ndqb.foodordering.pojo.Merchant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

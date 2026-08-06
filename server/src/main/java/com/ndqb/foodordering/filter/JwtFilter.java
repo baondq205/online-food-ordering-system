@@ -30,8 +30,8 @@ public class JwtFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
-        boolean isSecureApi = httpRequest.getRequestURI()
-                .startsWith(httpRequest.getContextPath() + "/api/secure");
+        boolean isSecureApi = !httpRequest.getRequestURI()
+                                        .startsWith(httpRequest.getContextPath() + "/api/auth");
 
         if (isSecureApi) {
             String header = httpRequest.getHeader("Authorization");

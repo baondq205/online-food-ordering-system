@@ -2,25 +2,37 @@ package com.ndqb.foodordering.controller;
 
 import com.ndqb.foodordering.dto.request.MenuCategoryRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
+import com.ndqb.foodordering.dto.response.DishResponse;
 import com.ndqb.foodordering.dto.response.MenuCategoryResponse;
+import com.ndqb.foodordering.service.DishService;
 import com.ndqb.foodordering.service.MenuCategoryService;
 import lombok.RequiredArgsConstructor;
+
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/categories")
 @RequiredArgsConstructor
+@CrossOrigin
 public class MenuCategoryController {
     private final MenuCategoryService menuCategoryService;
+    private final DishService dishService;
 
-    @PostMapping("/secure/categories")
+    @PostMapping
     public ApiResponse<MenuCategoryResponse> create(@RequestBody MenuCategoryRequest request) {
         return ApiResponse.created("Thêm danh mục thành công",
                 menuCategoryService.createCategory(request));
     }
 
-    @DeleteMapping("/secure/categories/{id}")
+    @GetMapping("/{id}/dishes")
+    public ApiResponse<List<DishResponse>> list(@PathVariable("id") Long cateId) {
+        return ApiResponse.success(dishService.getDishesByCateId(cateId));
+    }
+
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         menuCategoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();

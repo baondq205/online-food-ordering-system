@@ -1,15 +1,10 @@
 package com.ndqb.foodordering.service.impl;
 
-import com.ndqb.foodordering.exception.CartNotFoundException;
-import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.pojo.Cart;
 import com.ndqb.foodordering.pojo.CartItem;
 import com.ndqb.foodordering.pojo.Dish;
 import com.ndqb.foodordering.repository.CartItemRepository;
-import com.ndqb.foodordering.repository.CartRepository;
-import com.ndqb.foodordering.repository.DishRepository;
 import com.ndqb.foodordering.service.CartItemService;
-import com.ndqb.foodordering.service.CartService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
