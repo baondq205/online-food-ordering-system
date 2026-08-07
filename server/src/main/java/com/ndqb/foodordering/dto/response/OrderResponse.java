@@ -17,9 +17,9 @@ import lombok.Setter;
 @NoArgsConstructor 
 @AllArgsConstructor
 public class OrderResponse {
-    private Long orderId;
-    private Long customerId;
-    private Long shipperId;
+    private Long id;
+    private String customerName;
+    private String shipperName;
     @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime orderedAt;
     @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
@@ -36,8 +36,8 @@ public class OrderResponse {
         }
 
         BigDecimal total = orderDetails.stream()
-                .filter(detail -> detail.getPrice() != null && detail.getQuantity() != null)
-                .map(detail -> detail.getPrice().multiply(BigDecimal.valueOf(detail.getQuantity())))
+                .map(OrderDetailResponse::getPrice)
+                .filter(java.util.Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return total.toPlainString();

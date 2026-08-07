@@ -18,8 +18,9 @@ public class Order {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Column(name = "shipper_id")
-    private Integer shipperId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "shipper_id")
+    private Shipper shipper;
 
     @Column(name = "note")
     private String note;
