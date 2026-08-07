@@ -10,14 +10,13 @@ import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-
 import java.util.Date;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public class JwtUtils {
-    private static final String SECRET = "gieuirvnfsjuehrwarolzdflkoasdkosdoasieaorinvfkjfeiallalsss"; // 32 ký tự (AES key)
-    private static final long EXPIRATION_MS = 600000; // 10 phút
+    private static final String SECRET = "gieuirvnfsjuehrwarolzdflkoasdkosdoasieaorinvfkjfeiallalsss"; 
+    private static final long EXPIRATION_MS = 600000; 
 
     public static String generateToken(User user) {
         try {

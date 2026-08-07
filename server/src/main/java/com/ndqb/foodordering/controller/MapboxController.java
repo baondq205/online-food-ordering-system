@@ -21,79 +21,49 @@ import jakarta.validation.constraints.Size;
 @RestController
 @RequestMapping("/api/mapbox")
 public class MapboxController {
-     private final MapboxService mapboxService;
+        private final MapboxService mapboxService;
 
-    public MapboxController(MapboxService mapboxService) {
-        this.mapboxService = mapboxService;
-    }
+        public MapboxController(MapboxService mapboxService) {
+                this.mapboxService = mapboxService;
+        }
 
-    @GetMapping("/suggest")
-    public List<AddressSuggestion> suggest(
-            @RequestParam
-            @NotBlank
-            @Size(min = 3, max = 256)
-            String query,
+        @GetMapping("/suggest")
+        public List<AddressSuggestion> suggest(
+                        @RequestParam @NotBlank @Size(min = 3, max = 256) String query,
 
-            @RequestParam
-            @NotBlank
-            String sessionToken,
+                        @RequestParam @NotBlank String sessionToken,
 
-            @RequestParam(required = false)
-            @DecimalMin("-180")
-            @DecimalMax("180")
-            Double longitude,
+                        @RequestParam(required = false) @DecimalMin("-180") @DecimalMax("180") Double longitude,
 
-            @RequestParam(required = false)
-            @DecimalMin("-90")
-            @DecimalMax("90")
-            Double latitude
-    ) {
-        return mapboxService.suggest(
-                query,
-                sessionToken,
-                longitude,
-                latitude
-        );
-    }
+                        @RequestParam(required = false) @DecimalMin("-90") @DecimalMax("90") Double latitude) {
+                return mapboxService.suggest(
+                                query,
+                                sessionToken,
+                                longitude,
+                                latitude);
+        }
 
-    @GetMapping("/retrieve/{mapboxId}")
-    public AddressDetail retrieve(
-            @PathVariable String mapboxId,
-            @RequestParam @NotBlank String sessionToken
-    ) {
-        return mapboxService.retrieve(
-                mapboxId,
-                sessionToken
-        );
-    }
+        @GetMapping("/retrieve/{mapboxId}")
+        public AddressDetail retrieve(@PathVariable String mapboxId,
+                        @RequestParam @NotBlank String sessionToken) {
+                return mapboxService.retrieve(
+                                mapboxId,
+                                sessionToken);
+        }
 
-    @GetMapping("/directions")
-    public RouteResult directions(
-            @RequestParam
-            @DecimalMin("-180")
-            @DecimalMax("180")
-            double startLongitude,
+        @GetMapping("/directions")
+        public RouteResult directions(
+                        @RequestParam @DecimalMin("-180") @DecimalMax("180") double startLongitude,
 
-            @RequestParam
-            @DecimalMin("-90")
-            @DecimalMax("90")
-            double startLatitude,
+                        @RequestParam @DecimalMin("-90") @DecimalMax("90") double startLatitude,
 
-            @RequestParam
-            @DecimalMin("-180")
-            @DecimalMax("180")
-            double endLongitude,
+                        @RequestParam @DecimalMin("-180") @DecimalMax("180") double endLongitude,
 
-            @RequestParam
-            @DecimalMin("-90")
-            @DecimalMax("90")
-            double endLatitude
-    ) {
-        return mapboxService.directions(
-                startLongitude,
-                startLatitude,
-                endLongitude,
-                endLatitude
-        );
-    }
+                        @RequestParam @DecimalMin("-90") @DecimalMax("90") double endLatitude) {
+                return mapboxService.directions(
+                                startLongitude,
+                                startLatitude,
+                                endLongitude,
+                                endLatitude);
+        }
 }
