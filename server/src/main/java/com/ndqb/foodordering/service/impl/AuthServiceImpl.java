@@ -8,10 +8,13 @@ import com.ndqb.foodordering.service.AuthService;
 import com.ndqb.foodordering.service.RefreshTokenService;
 import com.ndqb.foodordering.service.UserService;
 import com.ndqb.foodordering.utils.JwtUtils;
+
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +25,7 @@ public class AuthServiceImpl implements AuthService {
     private final RefreshTokenService refreshTokenService;
 
     @Override
+    @Transactional
     public AuthResponse authenticate(LoginRequest rq) {
         User user = userService.getUserByUsername(rq.getUsername());
         if (!passwordEncoder.matches(rq.getPassword(), user.getPassword())) {

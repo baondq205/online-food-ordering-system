@@ -1,0 +1,34 @@
+package com.ndqb.foodordering.controller;
+
+import java.security.Principal;
+
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ndqb.foodordering.dto.request.OrderRequest;
+import com.ndqb.foodordering.dto.response.ApiResponse;
+import com.ndqb.foodordering.dto.response.OrderResponse;
+import com.ndqb.foodordering.pojo.Customer;
+import com.ndqb.foodordering.service.CustomerService;
+import com.ndqb.foodordering.service.OrderService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("api/orders")
+@RequiredArgsConstructor
+@CrossOrigin
+public class OrderController {
+    private final OrderService orderService;
+    private final CustomerService customerService;
+
+    @PostMapping
+    public ApiResponse<OrderResponse> order(@RequestBody OrderRequest request, Principal principal) {
+        Customer customer = customerService.getCustomerByUserName(principal.getName()); 
+        OrderResponse response = orderService.createOrder(customer.getId(), request);
+        return ApiResponse.created("Đặt đơn thành công", response);
+    }
+}

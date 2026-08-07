@@ -77,4 +77,10 @@ public class CartServiceImpl implements CartService {
         Cart cart = this.getCartByUsername(username);
         cartRepository.delete(cart);
     }
+
+    @Override
+    public Cart getCartById(Long cartId) {
+        return cartRepository.findById(cartId)
+                .orElseThrow(() -> new CartNotFoundException("Giỏ hàng không tồn tại"));
+    }
 }

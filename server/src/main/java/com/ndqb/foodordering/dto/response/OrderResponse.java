@@ -25,8 +25,21 @@ public class OrderResponse {
     @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime deliveredAt;
     private String note;
-    private String orderFee;
     private BigDecimal deliveryFee;
     private OrderStatus orderStatus;
     private List<OrderDetailResponse> orderDetails;
+
+ 
+    public String getOrderFee() {
+        if (orderDetails == null) {
+            return BigDecimal.ZERO.toPlainString();
+        }
+
+        BigDecimal total = orderDetails.stream()
+                .filter(detail -> detail.getPrice() != null && detail.getQuantity() != null)
+                .map(detail -> detail.getPrice().multiply(BigDecimal.valueOf(detail.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return total.toPlainString();
+    }
 }
