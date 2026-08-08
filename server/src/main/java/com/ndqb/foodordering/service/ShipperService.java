@@ -1,6 +1,5 @@
 package com.ndqb.foodordering.service;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 public interface ShipperService {
