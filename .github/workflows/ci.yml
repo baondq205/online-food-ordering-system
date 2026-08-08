@@ -51,6 +51,8 @@ jobs:
       CLOUDINARY_API_KEY: ci
       CLOUDINARY_API_SECRET: ci
 
+      MAPBOX_ACCESS_TOKEN: ci-test-token
+
     defaults:
       run:
         working-directory: server

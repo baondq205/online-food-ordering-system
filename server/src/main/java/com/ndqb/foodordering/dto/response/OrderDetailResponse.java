@@ -12,7 +12,11 @@ import lombok.Setter;
 @AllArgsConstructor
 public class OrderDetailResponse {
     private Long id;
-    private String dishName;
+    private DishResponse dish;
     private Integer quantity;
-    private BigDecimal price;
+
+    public BigDecimal getPrice() {
+        BigDecimal price = dish.getPrice().multiply(BigDecimal.valueOf(quantity));
+        return price;
+    }
 }
