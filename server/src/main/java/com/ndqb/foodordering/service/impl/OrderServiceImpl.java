@@ -65,6 +65,7 @@ public class OrderServiceImpl implements OrderService {
         if (request.getNote() == null && !request.getNote().isEmpty()) {
             order.setNote(request.getNote());
         }
+        
         List<OrderDetail> orderDetails = orderDetailService.createOrderDetail(cart, order);
         order.setOrderDetails(orderDetails);
         order.setDeliveryDistance(request.getDeliveryDistance());
@@ -85,8 +86,8 @@ public class OrderServiceImpl implements OrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giá giao hàng"));
         BigDecimal deliveryFee = BigDecimal.ZERO;
         deliveryFee = deliveryPricing.getBaseFee()
-                .add(distance.subtract(deliveryPricing.getBaseDistance()))
-                .multiply(deliveryPricing.getPricePerKm());
+                .add(distance.subtract(deliveryPricing.getBaseDistance())
+                .multiply(deliveryPricing.getPricePerKm()));  
         return deliveryFee;
     }
 
@@ -94,16 +95,16 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderResponse cancelOrder(Long customerId, Long orderId) {
         Customer customer = customerService.getCustomerById(customerId);
-        Order order = orderRepository.findById(orderId).orElseThrow(() -> 
-            new OrderNotFoundException("Đơn hàng không tồn tại"));
-        
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Đơn hàng không tồn tại"));
+
         if (!validateOrder(customer.getId(), order)) {
             throw new ForbiddenExcepition("Khách hàng không có đơn hàng này");
         }
-        
+
         if (!checkStatusOrder(order)) {
             throw new OrderCancellationException(
-                String.format("Không thể hủy đơn hàng trong trạng thái: %s", String.valueOf(order.getStatus())));
+                    String.format("Không thể hủy đơn hàng trong trạng thái: %s", String.valueOf(order.getStatus())));
         }
 
         order.setStatus(OrderStatus.CANCELLED);
@@ -115,7 +116,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private Boolean checkStatusOrder(Order order) {
-        List<OrderStatus> cancelableStatus = List.of(OrderStatus.PENDING,OrderStatus.CONFIRMED);
+        List<OrderStatus> cancelableStatus = List.of(OrderStatus.PENDING, OrderStatus.CONFIRMED);
         return cancelableStatus.contains(order.getStatus());
     }
 
