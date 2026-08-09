@@ -2,6 +2,7 @@ package com.ndqb.foodordering.service.impl;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -11,7 +12,9 @@ import com.ndqb.foodordering.dto.request.OrderRequest;
 import com.ndqb.foodordering.dto.response.OrderResponse;
 import com.ndqb.foodordering.enums.OrderStatus;
 import com.ndqb.foodordering.exception.ForbiddenExcepition;
+import com.ndqb.foodordering.exception.OrderCancellationException;
 import com.ndqb.foodordering.exception.OrderNotCompleteException;
+import com.ndqb.foodordering.exception.OrderNotFoundException;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.OrderMapper;
 import com.ndqb.foodordering.pojo.Cart;
@@ -62,6 +65,7 @@ public class OrderServiceImpl implements OrderService {
         if (request.getNote() == null && !request.getNote().isEmpty()) {
             order.setNote(request.getNote());
         }
+        
         List<OrderDetail> orderDetails = orderDetailService.createOrderDetail(cart, order);
         order.setOrderDetails(orderDetails);
         order.setDeliveryDistance(request.getDeliveryDistance());
@@ -82,9 +86,38 @@ public class OrderServiceImpl implements OrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giá giao hàng"));
         BigDecimal deliveryFee = BigDecimal.ZERO;
         deliveryFee = deliveryPricing.getBaseFee()
-                .add(distance.subtract(deliveryPricing.getBaseDistance()))
-                .multiply(deliveryPricing.getPricePerKm());
+                .add(distance.subtract(deliveryPricing.getBaseDistance())
+                .multiply(deliveryPricing.getPricePerKm()));  
         return deliveryFee;
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse cancelOrder(Long customerId, Long orderId) {
+        Customer customer = customerService.getCustomerById(customerId);
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Đơn hàng không tồn tại"));
+
+        if (!validateOrder(customer.getId(), order)) {
+            throw new ForbiddenExcepition("Khách hàng không có đơn hàng này");
+        }
+
+        if (!checkStatusOrder(order)) {
+            throw new OrderCancellationException(
+                    String.format("Không thể hủy đơn hàng trong trạng thái: %s", String.valueOf(order.getStatus())));
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+        return orderMapper.toResponse(orderRepository.save(order));
+    }
+
+    private Boolean validateOrder(Long customerId, Order order) {
+        return order.getCustomer().getId() == customerId;
+    }
+
+    private Boolean checkStatusOrder(Order order) {
+        List<OrderStatus> cancelableStatus = List.of(OrderStatus.PENDING, OrderStatus.CONFIRMED);
+        return cancelableStatus.contains(order.getStatus());
     }
 
 }

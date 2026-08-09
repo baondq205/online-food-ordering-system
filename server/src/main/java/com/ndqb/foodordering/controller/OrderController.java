@@ -3,7 +3,9 @@ package com.ndqb.foodordering.controller;
 import java.security.Principal;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,5 +32,12 @@ public class OrderController {
         Customer customer = customerService.getCustomerByUserName(principal.getName()); 
         OrderResponse response = orderService.createOrder(customer.getId(), request);
         return ApiResponse.created("Đặt đơn thành công", response);
+    }
+
+    @PutMapping("/{id}/cancel")
+    public ApiResponse<OrderResponse> cancel(Principal principal, @PathVariable(value = "id") Long id) {
+        Customer customer = customerService.getCustomerByUserName(principal.getName()); 
+        OrderResponse response = orderService.cancelOrder(customer.getId(), id);
+        return ApiResponse.success("Hủy đơn thành công", response);
     }
 }
