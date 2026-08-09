@@ -7,7 +7,6 @@ import com.ndqb.foodordering.exception.ForbiddenExcepition;
 import com.ndqb.foodordering.mapper.UserMapper;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.service.UserService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.access.prepost.PreAuthorize;
