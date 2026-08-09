@@ -26,7 +26,7 @@ public class OrderResponse {
     private LocalDateTime deliveredAt;
     private String note;
     private BigDecimal deliveryFee;
-    private OrderStatus orderStatus;
+    private OrderStatus status;
     private List<OrderDetailResponse> orderDetails;
 
  
