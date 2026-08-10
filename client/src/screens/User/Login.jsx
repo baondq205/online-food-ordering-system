@@ -37,7 +37,7 @@ function Login() {
       Cookies.set('accessToken', data.accessToken, cookieOptions)
       Cookies.set('refreshToken', data.refreshToken, cookieOptions)
 
-      const response = await authApis().get(USER_ENDPOINTS.PROFILE);
+      const response = await authApis.get(USER_ENDPOINTS.PROFILE);
 
       let userData = response.data;
       

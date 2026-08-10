@@ -1,4 +1,5 @@
-import { EyeClosedIcon } from "@phosphor-icons/react";
+
+import { EyeClosedIcon } from '@phosphor-icons/react';
 
 function DataTable({columns, rows, onView, emptyText = "Không tìm thấy dữ liệu phù hợp.",}) {
   if (!rows.length)

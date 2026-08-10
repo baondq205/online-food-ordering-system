@@ -12,6 +12,10 @@ import com.ndqb.foodordering.repository.UserRepository;
 import com.ndqb.foodordering.service.CustomerService;
 import com.ndqb.foodordering.service.UserService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,8 +42,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserResponse getUserByUsername(String username) {
         User user = userRepo.findByUsername(username)
-                .orElseThrow(() ->
-                        new RuntimeException("Người dùng không tồn tại"));
+                .orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
         return userMapper.toResponse(user);
     }
 
@@ -57,10 +60,8 @@ public class UserServiceImpl implements UserService {
         user.setEmail(rq.getEmail());
         user.setPhone(rq.getPhone());
         Role customerRole = roleRepository.findById(2L)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Vai trò không tồn tại"));
+                .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại"));
         user.getRoles().add(customerRole);
-
 
         User savedUser = userRepo.save(user);
         customerService.createCustomer(savedUser);
@@ -89,10 +90,20 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public List<UserResponse> getAllUser(@RequestParam Map<String, String> params) {
+    public Page<UserResponse> getAllUser(@RequestParam Map<String, String> params) {
         String fullNameValue = params.get("fullName");
         String roleValue = params.get("roleId");
         String isActiveValue = params.get("isActive");
+        int page = 0;
+        if (params.containsKey("page") && !params.get("page").isBlank()) {
+            try {
+                page = Integer.parseInt(params.get("page"));
+            } catch (NumberFormatException e) {
+                page = 0;
+            }
+        }
+
+        Pageable pageable = PageRequest.of(page, 10);
 
         String fullName = fullNameValue == null || fullNameValue.isBlank()
                 ? null
@@ -106,15 +117,13 @@ public class UserServiceImpl implements UserService {
                 ? null
                 : Boolean.parseBoolean(isActiveValue);
 
-        List<User> users = userRepo.searchUsers(
+        Page<User> users = userRepo.searchUsers(
                 fullName,
                 isActive,
-                roleId
-        );
+                roleId,
+                pageable);
 
-        return users.stream()
-                .map(userMapper::toResponse)
-                .toList();
+        return users.map(userMapper::toResponse);
     }
 
     @Override
@@ -136,8 +145,8 @@ public class UserServiceImpl implements UserService {
         if (!newRoles.isEmpty()) {
             user.getRoles().addAll(newRoles);
         }
-        User savedUser =  userRepo.save(user);
-        return  userMapper.toResponse(savedUser);
+        User savedUser = userRepo.save(user);
+        return userMapper.toResponse(savedUser);
     }
 
     @Override
@@ -161,11 +170,10 @@ public class UserServiceImpl implements UserService {
         }
 
         user.getRoles().removeIf(
-                role -> roleIds.contains(role.getId())
-        );
+                role -> roleIds.contains(role.getId()));
 
-        User savedUser =  userRepo.save(user);
-        return  userMapper.toResponse(savedUser);
+        User savedUser = userRepo.save(user);
+        return userMapper.toResponse(savedUser);
     }
 
 }

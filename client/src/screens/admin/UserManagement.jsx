@@ -15,6 +15,7 @@ import SelectFilter from "../../components/admin/SelectFilter";
 import MySpinner from "../../components/MySpinner";
 import SearchInput from "../../components/admin/SearchInput";
 import FilterBar from "../../components/admin/FilterBar";
+import { useToast } from "../../contexts/ToastContext";
 
 const ROLE_LABELS = {
   ADMIN: "Quản trị viên",
@@ -47,15 +48,18 @@ function UserManagement() {
   //======================================================
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
-  const [selectedRole, setSelectedRole] = useState("null");
+  const [selectedRoleId, setSelectedRoleId] = useState("");
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const showToast = useToast();
   //=======================================================
 
   useEffect(() => {
     const loadRoles = async () => {
       try {
-        const response = await authApis().get(ROLE_ENDPOINTS.BASE);
+        const response = await authApis.get(ROLE_ENDPOINTS.BASE);
         const formattedRoles = response.data.data.map((role) => {
           const roleLabel = ROLE_LABELS[role.roleName] || role.roleName;
           return {
@@ -78,9 +82,19 @@ function UserManagement() {
     const loadUsers = async () => {
       try {
         setLoading(true);
-        const response = await authApis().get(USER_ENDPOINTS.BASE);
-        const userDatas = response.data;
-        setUsers(userDatas.data);
+        setCurrentPage(0);
+        const response = await authApis.get(USER_ENDPOINTS.BASE, {
+          params: {
+            fullName: search,
+            roleId: selectedRoleId,
+            page: currentPage,
+          },
+        });
+        const pageData = response.data.data;
+
+        setUsers(pageData.content);
+
+        setTotalPages(pageData.totalPages);
       } catch (error) {
         setLoading(false);
         if (error.response.data) {
@@ -91,22 +105,43 @@ function UserManagement() {
         setLoading(false);
       }
     };
-    loadUsers();
-  }, [search, selectedRole]);
+    const timer = setTimeout(() => {
+      loadUsers();
+    }, 500);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [search, selectedRoleId, currentPage]);
+
+  const handleCreate = async (newUser) => {
+    try {
+      setLoading(true);
+      console.log(newUser);
+      const response = await authApis.post(USER_ENDPOINTS.CREATE, {
+        fullName: newUser.fullName,
+        username: newUser.username,
+        password: "Abc123",
+        email: newUser.email,
+        phone: newUser.phone,
+      });
+      console.log(response.data.status);
+
+      if (response.data.status === 201 || response.data.success === true) {
+        console.log("4. ĐÃ LỌT VÀO TRONG IF! Chuẩn bị gọi showToast...");
+        showToast("Tạo người dùng thành công", "success", "Thông báo");
+        console.log("5. Đã chạy qua dòng showToast.");
+      } else {
+        console.log("4. TRƯỢT KHỎI IF! Điều kiện không thoả mãn.");
+      }
+    } catch {
+    } finally {
+      setLoading(false);
+      setShowModal(false);
+    }
+  };
 
   //==========================================================
-
-  const rows = useMemo(() => {
-    const normalizedSearch = search.toLowerCase();
-
-    return users.filter((user) => {
-      const matchesRole = !role || user.role === role;
-      const searchableText =
-        `${user.name} ${user.username} ${user.email} ${user.phone}`.toLowerCase();
-
-      return matchesRole && searchableText.includes(normalizedSearch);
-    });
-  }, [role, search, users]);
 
   const handleReset = () => {
     setSearch("");
@@ -148,7 +183,7 @@ function UserManagement() {
   const formFields = [
     { name: "id", type: "hidden" },
     {
-      name: "name",
+      name: "fullName",
       label: "Họ tên",
       placeholder: "Nhập họ tên",
       required: true,
@@ -190,41 +225,6 @@ function UserManagement() {
     },
   ];
 
-  const handleCreate = async (values) => {
-    try {
-      const api = authApis();
-      const response = await api.post(USER_ENDPOINTS.CREATE, {
-        fullName: values.name,
-        username: values.username,
-        email: values.email,
-        phone: values.phone,
-        role: values.role,
-        status: values.status,
-      });
-
-      const createdUser = response.data;
-      setUsers((current) => [
-        {
-          id: createdUser.id ?? Date.now(),
-          name: createdUser.fullName || values.name,
-          username: createdUser.username,
-          email: createdUser.email,
-          phone: createdUser.phone,
-          role: createdUser.role,
-          joined: createdUser.createdAt
-            ? new Date(createdUser.createdAt).toLocaleDateString("vi-VN")
-            : new Date().toLocaleDateString("vi-VN"),
-          status: createdUser.status || values.status,
-        },
-        ...current,
-      ]);
-      setShowModal(false);
-    } catch (error) {
-      console.error("Tạo user thất bại", error);
-      alert("Không thể tạo người dùng mới. Vui lòng thử lại.");
-    }
-  };
-
   return (
     <div className="admin-page user-management">
       <PageHeader
@@ -234,8 +234,8 @@ function UserManagement() {
 
       <FilterBar search={search} setSearch={setSearch} onReset={handleReset}>
         <SelectFilter
-          value={selectedRole}
-          onChange={setSelectedRole}
+          value={selectedRoleId}
+          onChange={setSelectedRoleId}
           placeholder={"Mọi vai trò"}
           options={roles}
         />
