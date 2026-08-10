@@ -2,6 +2,7 @@ package com.ndqb.foodordering.service.impl;
 
 import com.ndqb.foodordering.dto.request.DishRequest;
 import com.ndqb.foodordering.dto.response.DishResponse;
+import com.ndqb.foodordering.exception.DishNotFoundException;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.DishMapper;
 import com.ndqb.foodordering.pojo.Dish;
@@ -28,7 +29,13 @@ public class DishServiceImpl implements DishService {
     private final CloudinaryService cloudinaryService;
 
     @Override
-    public List<DishResponse> getDishesByCateId(Integer cateId) {
+    public Dish getDishById(Long dishId) {
+        return dishRepository.findById(dishId)
+                .orElseThrow(()-> new DishNotFoundException("Món không tồn tại"));
+    }
+
+    @Override
+    public List<DishResponse> getDishesByCateId(Long cateId) {
         MenuCategory category = menuCategoryService.getCategoryById(cateId);
         List<Dish> dishes = dishRepository.findByCategory_Id(category.getId());
         return dishes.stream().map(dishMapper::toResponse).toList();
@@ -54,7 +61,7 @@ public class DishServiceImpl implements DishService {
 
     @Override
     @Transactional
-    public DishResponse updateDish(Integer dishId, DishRequest request, MultipartFile image) {
+    public DishResponse updateDish(Long dishId, DishRequest request, MultipartFile image) {
         Dish dish = dishRepository.findById(dishId)
                 .orElseThrow(() -> new ResourceNotFoundException("Món ăn không tồn tại"));
         if (request.getName() != null && !request.getName().isEmpty()) {

@@ -1,12 +1,13 @@
 package com.ndqb.foodordering.pojo;
 
+import java.util.List;
+
 import com.ndqb.foodordering.enums.ApprovalStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -15,7 +16,7 @@ import java.time.LocalDate;
 public class Shipper {
     @Id
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @MapsId
     @OneToOne(fetch = FetchType.LAZY, optional = false)
@@ -41,5 +42,8 @@ public class Shipper {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", columnDefinition = "shipper_status")
     private ApprovalStatus approvalStatus;
+
+    @OneToMany(mappedBy = "shipper", fetch = FetchType.LAZY)
+    private List<Order> orders;
 
 }

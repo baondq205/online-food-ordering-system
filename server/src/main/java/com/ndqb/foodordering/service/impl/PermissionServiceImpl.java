@@ -14,7 +14,7 @@ public class PermissionServiceImpl implements PermissionService {
     private final PermissionRepository permissionRepository;
 
     @Override
-    public Permission getPermissionById(Integer permissionId) {
+    public Permission getPermissionById(Long permissionId) {
         return permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Quyền không tồn tại!"));
     }

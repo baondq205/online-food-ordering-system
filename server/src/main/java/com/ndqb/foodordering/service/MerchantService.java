@@ -4,6 +4,6 @@ import com.ndqb.foodordering.dto.request.MerchantRequest;
 import com.ndqb.foodordering.pojo.Merchant;
 
 public interface MerchantService {
-    Merchant getMerchantById(Integer merchantId);
+    Merchant getMerchantById(Long merchantId);
     Merchant createMerchant(MerchantRequest request);
 }

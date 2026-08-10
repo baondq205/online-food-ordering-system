@@ -13,24 +13,24 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/restaurants")
 @RequiredArgsConstructor
 public class RestaurantController {
     private final RestaurantService restaurantService;
 
-    @GetMapping("/secure/restaurants")
+    @GetMapping
     public ApiResponse<List<RestaurantResponse>> list(@RequestParam Map<String, String> params) {
         return null;
     }
 
-    @PostMapping("/secure/restaurants")
+    @PostMapping
     public ApiResponse<RestaurantResponse> create(@Valid @RequestBody RestaurantRequest request) {
         return ApiResponse.created("Đăng kí quán thành công",
                 restaurantService.createRestaurant(request));
     }
 
-    @PatchMapping("/secure/restaurants/{id}/approval")
-    public ApiResponse<RestaurantResponse> approval(@PathVariable("id") Integer id,
+    @PatchMapping("/{id}/approval")
+    public ApiResponse<RestaurantResponse> approval(@PathVariable("id") Long id,
                                                     @RequestParam ApprovalStatus status) {
         return ApiResponse.success(restaurantService.approvalRestaurant(id,status));
     }

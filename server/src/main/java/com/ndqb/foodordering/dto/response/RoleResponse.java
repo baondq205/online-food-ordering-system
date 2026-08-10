@@ -1,7 +1,6 @@
 package com.ndqb.foodordering.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ndqb.foodordering.pojo.Permission;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,7 +14,7 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RoleResponse {
-    private Integer id;
+    private Long id;
     private String roleName;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;

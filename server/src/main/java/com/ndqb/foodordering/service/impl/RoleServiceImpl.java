@@ -13,7 +13,6 @@ import com.ndqb.foodordering.service.RoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
@@ -28,29 +27,30 @@ public class RoleServiceImpl implements RoleService {
     private final RoleMapper roleMapper;
 
     @Override
+    @Transactional
     public List<RoleResponse> getRoles() {
         List<Role> roles = roleRepository.findAll();
         return roles.stream().map(roleMapper::toResponse).toList();
     }
 
     @Override
-    public Role getRoleById(Integer roleId) {
+    public Role getRoleById(Long roleId) {
         return roleRepository.findById(roleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại"));
     }
 
     @Override
-    public RoleResponse createRole(RoleRequest rq) {
+    public RoleResponse createRole(RoleRequest request) {
         Role role = new Role();
 
         Set<String> roleNames = roleRepository.findAll()
                                 .stream().map(Role::getRoleName)
                                 .collect(Collectors.toSet());
-        if (roleNames.contains(rq)) {
+        if (roleNames.contains(request.getRoleName())) {
             throw new DuplicateResourceException("Tên role đã tồn tại!");
         }
 
-        role.setRoleName(rq.getRoleName());
+        role.setRoleName(request.getRoleName());
         role.setUpdatedAt(LocalDateTime.now());
 
         Role savedRole = roleRepository.save(role);
@@ -59,7 +59,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     @Transactional
-    public RoleResponse updateRole(Integer roleId, RoleRequest request) {
+    public RoleResponse updateRole(Long roleId, RoleRequest request) {
         Role role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Role không tồn tại"));
 
@@ -78,7 +78,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Transactional
     @Override
-    public RoleResponse assignPermissionsToRole(Integer roleId, Set<Integer> permissionIds) {
+    public RoleResponse assignPermissionsToRole(Long roleId, Set<Long> permissionIds) {
         Role role = this.getRoleById(roleId);
         Set<Permission> existedPermissions = role.getPermissions();
 
@@ -100,7 +100,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     @Transactional
-    public RoleResponse removePermissionFromRole(Integer roleId, Set<Integer> permissionIds) {
+    public RoleResponse removePermissionFromRole(Long roleId, Set<Long> permissionIds) {
         Role role = this.getRoleById(roleId);
 
         if (!permissionIds.isEmpty()) {
