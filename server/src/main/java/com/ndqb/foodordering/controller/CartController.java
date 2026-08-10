@@ -30,10 +30,10 @@ public class CartController {
         );
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{dishId}")
     public ResponseEntity<Void> removeItemFromCart(Principal principal,
-                                             @PathVariable("id") Long id) {
-        cartService.removeItem(principal.getName(),id);
+                                             @PathVariable("dishId") Long dishId) {
+        cartService.removeItem(principal.getName(),dishId);
         return ResponseEntity.noContent().build();
     }
 

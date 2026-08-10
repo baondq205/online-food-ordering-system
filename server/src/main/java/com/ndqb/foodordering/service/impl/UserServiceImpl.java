@@ -35,11 +35,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User getUserByUsername(String username) {
+    @Transactional
+    public UserResponse getUserByUsername(String username) {
         User user = userRepo.findByUsername(username)
                 .orElseThrow(() ->
                         new RuntimeException("Người dùng không tồn tại"));
-        return user;
+        return userMapper.toResponse(user);
     }
 
     @Override
@@ -87,6 +88,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public List<UserResponse> getAllUser(@RequestParam Map<String, String> params) {
         String fullNameValue = params.get("fullName");
         String roleValue = params.get("roleId");

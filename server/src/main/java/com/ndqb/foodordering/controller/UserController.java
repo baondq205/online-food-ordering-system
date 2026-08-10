@@ -30,14 +30,14 @@ public class UserController {
     @PutMapping("/{id}")
     public ApiResponse<UserResponse> updateUser(@RequestBody UserRequest request    
             , @PathVariable(value="id") Long userId, Principal principal) {
-        User user = userService.getUserByUsername(principal.getName());
+        UserResponse user = userService.getUserByUsername(principal.getName());
         if (user.getId() != userId) {
             throw new ForbiddenExcepition("Không thể cập nhật thông tin tài khoản này!");
         }
         return ApiResponse.success("Cập nhật thông tin thành công!",userService.updateUser(userId, request));
     }
 
-    @PreAuthorize("hasAnyAuthority('GET_USERS')")
+    // @PreAuthorize("hasAnyAuthority('GET_USERS')")
     @GetMapping
     public ApiResponse<List<UserResponse>> list(@RequestParam Map<String, String> params) {
         List<UserResponse> res = userService.getAllUser(params);
@@ -47,8 +47,8 @@ public class UserController {
     // @PreAuthorize("hasAnyAuthority('GET_PROFILE')")
     @GetMapping("/profile")
     public ApiResponse<UserResponse> getUser(Principal principal) {
-        User user = userService.getUserByUsername(principal.getName());
-        return ApiResponse.success(userMapper.toResponse(user));
+        UserResponse response = userService.getUserByUsername(principal.getName());
+        return ApiResponse.success(response);
     }
 
     @PreAuthorize("hasAnyAuthority('GET_USER')")

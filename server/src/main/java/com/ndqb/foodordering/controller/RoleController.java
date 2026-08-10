@@ -19,7 +19,7 @@ public class RoleController {
     private final RoleService roleService;
 
     @GetMapping
-    public ApiResponse<List<RoleResponse>> list(){
+    public ApiResponse<List<RoleResponse>> list() {
         List<RoleResponse> roles = roleService.getRoles();
         return ApiResponse.success(roles);
     }
@@ -27,21 +27,21 @@ public class RoleController {
     @PostMapping
     public ApiResponse<RoleResponse> create(@Valid @RequestBody RoleRequest request) {
         return ApiResponse.created("Tạo role thành công",
-                                            roleService.createRole(request));
+                roleService.createRole(request));
     }
 
     @PatchMapping("/{id}")
     public ApiResponse<RoleResponse> update(@PathVariable("id") Long id,
-                                            @RequestBody RoleRequest request) {
+            @RequestBody RoleRequest request) {
         return ApiResponse.success("Cập nhật role thành công",
-                                            roleService.updateRole(id, request));
+                roleService.updateRole(id, request));
     }
 
     @PutMapping("/{id}/remove-permission")
-    public  ApiResponse<RoleResponse> removePermission(@PathVariable("id") Long id,
-                                                       @RequestBody Set<Long> permissionIds) {
+    public ApiResponse<RoleResponse> removePermission(@PathVariable("id") Long id,
+            @RequestBody Set<Long> permissionIds) {
         return ApiResponse.success("Xóa quyền thành công",
-                                        roleService.removePermissionFromRole(id,permissionIds));
+                roleService.removePermissionFromRole(id, permissionIds));
     }
 
 }

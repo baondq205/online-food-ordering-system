@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ndqb.foodordering.dto.request.ShipperLocationRequest;
+import com.ndqb.foodordering.dto.response.UserResponse;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.service.ShipperService;
 import com.ndqb.foodordering.service.UserService;
@@ -25,13 +26,13 @@ public class ShipperController {
 
     @PutMapping("/location")
     public void updateLocation(Principal principal, @Valid @RequestBody ShipperLocationRequest request) {
-        User user = userService.getUserByUsername(principal.getName());
+        UserResponse user = userService.getUserByUsername(principal.getName());
         shipperService.updateLocation(user.getId(), request.getLatitude(), request.getLongitude());
     }
 
     @PostMapping("/offline")
     public void offline(Principal principal) {
-        User user = userService.getUserByUsername(principal.getName());
+        UserResponse user = userService.getUserByUsername(principal.getName());
         shipperService.markOffline(user.getId());
     }
 }

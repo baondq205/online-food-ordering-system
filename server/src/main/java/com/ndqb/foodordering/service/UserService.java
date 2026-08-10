@@ -9,7 +9,7 @@ import java.util.Set;
 
 public interface UserService {
     User getUserById(Long id);
-    User getUserByUsername(String username);
+    UserResponse getUserByUsername(String username);
     UserResponse createUser(UserRequest rq);
     UserResponse updateUser(Long userId,UserRequest rq);
     List<UserResponse> getAllUser(Map<String, String> params);
