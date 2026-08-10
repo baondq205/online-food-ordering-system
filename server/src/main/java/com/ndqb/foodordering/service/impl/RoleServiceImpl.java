@@ -27,6 +27,7 @@ public class RoleServiceImpl implements RoleService {
     private final RoleMapper roleMapper;
 
     @Override
+    @Transactional
     public List<RoleResponse> getRoles() {
         List<Role> roles = roleRepository.findAll();
         return roles.stream().map(roleMapper::toResponse).toList();

@@ -6,7 +6,7 @@ import Cookies from 'js-cookie'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import brandLogo from '../../assets/bufu-food-logo.png'
 import foodImage from '../../assets/login-food.png'
-import { api, authApis, endpoint } from '../../configs/Apis'
+import { api, authApis, endpoint, USER_ENDPOINTS } from '../../configs/Apis'
 import './Login.css'
 import { useMyUser } from '../../configs/MyUserContext'
 import MySpinner from '../../components/MySpinner'
@@ -31,13 +31,13 @@ function Login() {
     const remember = formData.get('remember') === 'on'
 
     try {
-      const { data } = await api.post(endpoint.login, { username, password })
+      const { data } = await api.post(USER_ENDPOINTS.LOGIN, { username, password })
       const cookieOptions = remember ? { expires: 7, sameSite: 'strict' } : { sameSite: 'strict' }
 
       Cookies.set('accessToken', data.accessToken, cookieOptions)
       Cookies.set('refreshToken', data.refreshToken, cookieOptions)
 
-      const response = await authApis().get(endpoint.profile);
+      const response = await authApis.get(USER_ENDPOINTS.PROFILE);
 
       let userData = response.data;
       
