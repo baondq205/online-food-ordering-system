@@ -3,10 +3,8 @@ import { Plus } from "@phosphor-icons/react";
 import { Form } from "react-bootstrap";
 import {
   AddButton,
-  DataTable,
   PageHeader,
   StatusBadge,
-  TablePagination,
 } from "./AdminComponents";
 import AdminFormModal from "../../components/admin/AdminFormModal";
 import { authApis, ROLE_ENDPOINTS, USER_ENDPOINTS } from "../../configs/Apis";
@@ -16,6 +14,10 @@ import MySpinner from "../../components/MySpinner";
 import SearchInput from "../../components/admin/SearchInput";
 import FilterBar from "../../components/admin/FilterBar";
 import { useToast } from "../../contexts/ToastContext";
+import DataTable from "../../components/admin/DataTable";
+import AdminPagination from "./AdminPagination";
+import DetailDrawer from "../../components/admin/DetailDrawer";
+import FormField from "../../components/admin/FormField";
 
 const ROLE_LABELS = {
   ADMIN: "Quản trị viên",
@@ -42,7 +44,7 @@ const USER_COLUMNS = [
 
 function UserManagement() {
   const [role, setRole] = useState("");
-  const [selectedUser, setSelectedUser] = useState(null);
+  
   const [showModal, setShowModal] = useState(false);
 
   //======================================================
@@ -54,6 +56,7 @@ function UserManagement() {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const showToast = useToast();
+  const [selectedUser, setSelectedUser] = useState(null);
   //=======================================================
 
   useEffect(() => {
@@ -117,7 +120,7 @@ function UserManagement() {
   const handleCreate = async (newUser) => {
     try {
       setLoading(true);
-      console.log(newUser);
+  
       const response = await authApis.post(USER_ENDPOINTS.CREATE, {
         fullName: newUser.fullName,
         username: newUser.username,
@@ -125,14 +128,9 @@ function UserManagement() {
         email: newUser.email,
         phone: newUser.phone,
       });
-      console.log(response.data.status);
-
+      
       if (response.data.status === 201 || response.data.success === true) {
-        console.log("4. ĐÃ LỌT VÀO TRONG IF! Chuẩn bị gọi showToast...");
         showToast("Tạo người dùng thành công", "success", "Thông báo");
-        console.log("5. Đã chạy qua dòng showToast.");
-      } else {
-        console.log("4. TRƯỢT KHỎI IF! Điều kiện không thoả mãn.");
       }
     } catch {
     } finally {
@@ -140,6 +138,8 @@ function UserManagement() {
       setShowModal(false);
     }
   };
+
+  const handleDelete = async (user) => {};
 
   //==========================================================
 
@@ -154,8 +154,8 @@ function UserManagement() {
   };
 
   const handleOpenEdit = (user) => {
+    console.log(user);
     setSelectedUser(user);
-    setShowModal(true);
   };
 
   const handleSubmit = (values) => {
@@ -247,9 +247,27 @@ function UserManagement() {
           columns={USER_COLUMNS}
           rows={users}
           onView={handleOpenEdit}
+          onDelete={handleDelete}
         />
-        <TablePagination numbers={users.length} text={"người dùng"} />
+        <AdminPagination 
+          numbers={users.length} 
+          text={"người dùng"}
+          limit={10}
+          onPageChange={(newPage) => setCurrentPage(newPage)} 
+        />
       </section>
+
+      <DetailDrawer
+        show={Boolean(selectedUser)}
+        onHide={() => setSelectedUser(null)}
+        title={`Thông tin ${selectedUser?.fullName ?? ''}`}
+      >
+        <FormField fields={formFields} initialValues={selectedUser || {}}>
+
+        </FormField>
+
+      </DetailDrawer>
+
 
       <AdminFormModal
         show={showModal}

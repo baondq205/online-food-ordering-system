@@ -2,17 +2,16 @@ import { useMemo, useState } from 'react'
 import { DownloadSimple } from '@phosphor-icons/react'
 import { Button, Form } from 'react-bootstrap'
 import {
-  DataTable,
-  DetailDrawer,
   ErrorState,
   LoadingState,
   PageHeader,
   StatusBadge,
-  TablePagination,
 } from './AdminComponents'
 import { OrderSummary } from './DashBoard'
 import { formatVND, orders } from './mockData'
 import FilterBar from '../../components/admin/FilterBar'
+import DataTable from '../../components/admin/DataTable'
+import DetailDrawer from '../../components/admin/DetailDrawer'
 
 const ORDER_STATUSES = [
   'Chờ xác nhận',
@@ -126,8 +125,7 @@ function OrderManagement() {
       </FilterBar>
 
       <section className="table-panel" aria-label="Danh sách đơn hàng">
-        {renderTableContent()}
-        <TablePagination />
+        {renderTableContent()} 
       </section>
 
       <div className="demo-state-switch" aria-label="Kiểm tra trạng thái dữ liệu">

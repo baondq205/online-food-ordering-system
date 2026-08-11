@@ -58,74 +58,6 @@ export function StatusBadge({ children }) {
   );
 }
 
-
-
-export function DataTable({
-  columns,
-  rows,
-  onView,
-  emptyText = "Không tìm thấy dữ liệu phù hợp.",
-}) {
-  if (!rows.length)
-    return <EmptyState title="Không có dữ liệu" description={emptyText} />;
-  return (
-    <div className="data-table-wrap">
-      <Table responsive hover className="admin-table">
-        <thead>
-          <tr>
-            {columns.map((c) => (
-              <th key={c.key}>{c.label}</th>
-            ))}
-            {onView && (
-              <th>
-                <span className="visually-hidden">Thao tác</span>
-              </th>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              {columns.map((c) => (
-                <td key={c.key}>
-                  {c.render ? c.render(row[c.key], row) : row[c.key]}
-                </td>
-              ))}
-              {onView && (
-                <td className="table-action">
-                  <Button
-                    variant="light"
-                    size="sm"
-                    onClick={() => onView(row)}
-                    aria-label={`Xem chi tiết ${row.id}`}
-                  >
-                    <Eye size={17} />
-                  </Button>
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    </div>
-  );
-}
-
-export function TablePagination({ page = 1, numbers, text }) {
-  return (
-    <div className="table-pagination">
-      <span>Tổng số {numbers} {text}</span>
-      <Pagination size="sm">
-        <Pagination.Prev disabled />
-        <Pagination.Item active>{page}</Pagination.Item>
-        <Pagination.Item>2</Pagination.Item>
-        <Pagination.Item>3</Pagination.Item>
-        <Pagination.Next />
-      </Pagination>
-    </div>
-  );
-}
-
 export function EmptyState({ title = "Chưa có dữ liệu", description }) {
   return (
     <div className="state-panel">
@@ -159,21 +91,7 @@ export function ErrorState({ onRetry }) {
   );
 }
 
-export function DetailDrawer({ show, onHide, title, children }) {
-  return (
-    <Offcanvas
-      show={show}
-      onHide={onHide}
-      placement="end"
-      className="detail-drawer"
-    >
-      <Offcanvas.Header closeButton>
-        <Offcanvas.Title>{title}</Offcanvas.Title>
-      </Offcanvas.Header>
-      <Offcanvas.Body>{children}</Offcanvas.Body>
-    </Offcanvas>
-  );
-}
+
 
 export function ReasonDialog({
   show,
