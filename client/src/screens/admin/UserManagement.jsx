@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus } from "@phosphor-icons/react";
 import { Form } from "react-bootstrap";
-import {
-  AddButton,
-  PageHeader,
-  StatusBadge,
-} from "./AdminComponents";
+import { AddButton, PageHeader, StatusBadge } from "./AdminComponents";
 import AdminFormModal from "../../components/admin/AdminFormModal";
 import { authApis, ROLE_ENDPOINTS, USER_ENDPOINTS } from "../../configs/Apis";
 import { users as initialUsers } from "./mockData";
@@ -44,7 +40,7 @@ const USER_COLUMNS = [
 
 function UserManagement() {
   const [role, setRole] = useState("");
-  
+
   const [showModal, setShowModal] = useState(false);
 
   //======================================================
@@ -93,18 +89,18 @@ function UserManagement() {
             page: currentPage,
           },
         });
-        const pageData = response.data.data;
-
+        console.log(response);
+        console.log(response.data);
+        console.log("response.data.data",response.data.data);
+        const pageData = response.data;
+        
         setUsers(pageData.content);
 
         setTotalPages(pageData.totalPages);
       } catch (error) {
         setLoading(false);
-        if (error.response.data) {
-          console.log(error.response.data.message);
-        }
-        console.log(error.response.status);
       } finally {
+        console.log(users);
         setLoading(false);
       }
     };
@@ -120,7 +116,7 @@ function UserManagement() {
   const handleCreate = async (newUser) => {
     try {
       setLoading(true);
-  
+
       const response = await authApis.post(USER_ENDPOINTS.CREATE, {
         fullName: newUser.fullName,
         username: newUser.username,
@@ -128,8 +124,8 @@ function UserManagement() {
         email: newUser.email,
         phone: newUser.phone,
       });
-      
-      if (response.data.status === 201 || response.data.success === true) {
+
+      if (response.status === 201 || response.data.success === true) {
         showToast("Tạo người dùng thành công", "success", "Thông báo");
       }
     } catch {
@@ -139,7 +135,20 @@ function UserManagement() {
     }
   };
 
-  const handleDelete = async (user) => {};
+  const handleDelete = async (user) => {
+    try {
+      const response = await authApis.delete(USER_ENDPOINTS.DELETE(user.id));
+      showToast(
+        `Xóa tài khoản ${user.fullName} thành công`,
+        "success",
+        "Thông báo",
+      );
+      setUsers((prevUsers) => prevUsers.filter((u) => u.id !== user.id));
+    } catch {
+      showToast("Xóa tài khoản thất bại", "danger", "Lỗi");
+    } finally {
+    }
+  };
 
   //==========================================================
 
@@ -249,25 +258,24 @@ function UserManagement() {
           onView={handleOpenEdit}
           onDelete={handleDelete}
         />
-        <AdminPagination 
-          numbers={users.length} 
+        <AdminPagination
+          numbers={users.length}
           text={"người dùng"}
           limit={10}
-          onPageChange={(newPage) => setCurrentPage(newPage)} 
+          onPageChange={(newPage) => setCurrentPage(newPage)}
         />
       </section>
 
       <DetailDrawer
         show={Boolean(selectedUser)}
         onHide={() => setSelectedUser(null)}
-        title={`Thông tin ${selectedUser?.fullName ?? ''}`}
+        title={`Thông tin ${selectedUser?.fullName ?? ""}`}
       >
-        <FormField fields={formFields} initialValues={selectedUser || {}}>
-
-        </FormField>
-
+        <FormField
+          fields={formFields}
+          initialValues={selectedUser || {}}
+        ></FormField>
       </DetailDrawer>
-
 
       <AdminFormModal
         show={showModal}

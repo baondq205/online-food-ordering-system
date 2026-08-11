@@ -4,6 +4,7 @@ import com.ndqb.foodordering.dto.request.UserRequest;
 import com.ndqb.foodordering.dto.response.UserResponse;
 import com.ndqb.foodordering.exception.DuplicateResourceException;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
+import com.ndqb.foodordering.exception.UserNotFoundException;
 import com.ndqb.foodordering.mapper.UserMapper;
 import com.ndqb.foodordering.pojo.Role;
 import com.ndqb.foodordering.pojo.User;
@@ -93,7 +94,6 @@ public class UserServiceImpl implements UserService {
     public Page<UserResponse> getAllUser(@RequestParam Map<String, String> params) {
         String fullNameValue = params.get("fullName");
         String roleValue = params.get("roleId");
-        String isActiveValue = params.get("isActive");
         int page = 0;
         if (params.containsKey("page") && !params.get("page").isBlank()) {
             try {
@@ -113,13 +113,8 @@ public class UserServiceImpl implements UserService {
                 ? null
                 : Long.parseLong(roleValue);
 
-        Boolean isActive = isActiveValue == null || isActiveValue.isBlank()
-                ? null
-                : Boolean.parseBoolean(isActiveValue);
-
         Page<User> users = userRepo.searchUsers(
                 fullName,
-                isActive,
                 roleId,
                 pageable);
 
@@ -174,6 +169,13 @@ public class UserServiceImpl implements UserService {
 
         User savedUser = userRepo.save(user);
         return userMapper.toResponse(savedUser);
+    }
+
+    @Override
+    public void deleteUser(Long id) {
+       User user = userRepo.findById(id).orElseThrow(() -> new UserNotFoundException("Người dùng không tồn tại"));
+       user.setIsActive(false);
+       userRepo.save(user);
     }
 
 }
