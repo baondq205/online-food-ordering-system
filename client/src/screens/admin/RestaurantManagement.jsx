@@ -2,15 +2,14 @@ import { useMemo, useState } from 'react'
 import { Check, Lock, X } from '@phosphor-icons/react'
 import { Button, Form } from 'react-bootstrap'
 import {
-  DataTable,
-  DetailDrawer,
   PageHeader,
   ReasonDialog,
   StatusBadge,
-  TablePagination,
 } from './AdminComponents'
 import { formatVND, restaurants } from './mockData'
 import FilterBar from '../../components/admin/FilterBar'
+import DataTable from '../../components/admin/DataTable'
+import DetailDrawer from '../../components/admin/DetailDrawer'
 
 const RESTAURANT_STATUSES = ['Chờ duyệt', 'Đang hoạt động', 'Tạm khóa', 'Đã từ chối']
 
@@ -92,7 +91,7 @@ function RestaurantManagement() {
           rows={rows}
           onView={setSelectedRestaurant}
         />
-        <TablePagination />
+        
       </section>
 
       <DetailDrawer

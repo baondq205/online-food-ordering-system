@@ -28,12 +28,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
                                         LOWER(COALESCE(:fullName, '')),
                                         '%'
                                        )
-                  AND (:isActive IS NULL OR u.isActive = :isActive)
+                  AND (u.isActive = true)
                   AND (:roleId IS NULL OR r.id = :roleId)
             """)
     Page<User> searchUsers(
             @Param("fullName") String fullName,
-            @Param("isActive") Boolean isActive,
             @Param("roleId") Long roleId,
             Pageable pageable
     );

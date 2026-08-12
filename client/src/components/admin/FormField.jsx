@@ -1,0 +1,156 @@
+import { useEffect, useState } from "react";
+import { Button, Form } from "react-bootstrap";
+import CustomButton from "../CustomButton";
+
+function FormField({
+  fields = [],
+  initialValues = {},
+  isCreate = false,
+  isEdit = false,
+  isView = true,
+  errors = {},
+  onSubmit,
+}) {
+  const [values, setValues] = useState(() => ({ ...initialValues }));
+  const [isEditing, setIsEditing] = useState(isEdit);
+
+  useEffect(() => {
+    setValues({ ...initialValues });
+    setIsEditing(isEdit);
+  }, [initialValues, isEdit]);
+
+  const handleChange = (name, newValue) => {
+    setValues((prevValues) => ({
+      ...prevValues,
+      [name]: newValue,
+    }));
+  };
+
+  const handleEditClick = () => {
+    setIsEditing(true);
+  };
+
+  const handleCancelClick = () => {
+    setValues({ ...initialValues });
+    setIsEditing(false);
+  };
+
+  const handleSubmit = (e) => {
+    if (e) e.preventDefault();
+    if (onSubmit) {
+      onSubmit(values);
+    }
+  };
+
+  const normalizeOption = (option) => {
+    if (typeof option === "string" || typeof option === "number") {
+      return { value: option, label: option };
+    }
+    return option;
+  };
+
+  const isFormDisabled = isView && !isEditing && !isCreate;
+
+  return (
+    <Form onSubmit={handleSubmit}>
+      {fields.map((field) => {
+        const value = values[field.name] ?? "";
+        const controlId = `admin-form-field-${field.name}`;
+        const fieldError = errors[field.name];
+
+        const isDisabled = isFormDisabled || field.disabled;
+
+        if (field.type === "hidden") {
+          return <Form.Control key={field.name} type="hidden" value={value} />;
+        }
+
+        return (
+          <Form.Group className="mb-3" controlId={controlId} key={field.name}>
+            {field.label && (
+              <Form.Label className="fw-semibold">{field.label}</Form.Label>
+            )}
+
+            {field.type === "textarea" ? (
+              <Form.Control
+                as="textarea"
+                rows={field.rows || 3}
+                placeholder={field.placeholder}
+                value={value}
+                disabled={isDisabled}
+                isInvalid={Boolean(fieldError)}
+                onChange={(event) =>
+                  handleChange(field.name, event.target.value)
+                }
+              />
+            ) : field.type === "select" ? (
+              <Form.Select
+                value={value}
+                disabled={isDisabled}
+                isInvalid={Boolean(fieldError)}
+                onChange={(event) =>
+                  handleChange(field.name, event.target.value)
+                }
+              >
+                <option value="">{field.placeholder || "Chọn..."}</option>
+                {field.options?.map((option, index) => {
+                  const normalized = normalizeOption(option);
+                  return (
+                    <option
+                      key={normalized.value || index}
+                      value={normalized.value}
+                    >
+                      {normalized.label}
+                    </option>
+                  );
+                })}
+              </Form.Select>
+            ) : (
+              <Form.Control
+                type={field.type || "text"}
+                placeholder={field.placeholder}
+                value={value}
+                disabled={isDisabled}
+                isInvalid={Boolean(fieldError)}
+                onChange={(event) =>
+                  handleChange(field.name, event.target.value)
+                }
+              />
+            )}
+
+            {fieldError ? (
+              <Form.Control.Feedback type="invalid" className="d-block">
+                {fieldError}
+              </Form.Control.Feedback>
+            ) : field.help ? (
+              <Form.Text className="text-muted">{field.help}</Form.Text>
+            ) : null}
+          </Form.Group>
+        );
+      })}
+      <div className="d-flex gap-2 justify-content-end mt-3">
+        {isCreate && (
+          <CustomButton variant="primary" type="submit">
+            Tạo mới
+          </CustomButton>
+        )}
+        {isView && !isEditing && !isCreate && (
+          <CustomButton onClick={handleEditClick}>
+            Chỉnh sửa
+          </CustomButton>
+        )}
+        {isEditing && !isCreate && (
+          <>
+            <CustomButton variant="secondary" onClick={handleCancelClick}>
+              Hủy
+            </CustomButton>
+            <CustomButton type="submit">
+              Lưu
+            </CustomButton>
+          </>
+        )}
+      </div>
+    </Form>
+  );
+}
+
+export default FormField;

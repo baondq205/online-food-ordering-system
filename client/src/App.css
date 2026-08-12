@@ -6,3 +6,9 @@
     width: 0%;
   }
 }
+
+.button-style {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}

@@ -8,8 +8,8 @@ import brandLogo from '../../assets/bufu-food-logo.png'
 import foodImage from '../../assets/login-food.png'
 import { api, authApis, endpoint, USER_ENDPOINTS } from '../../configs/Apis'
 import './Login.css'
-import { useMyUser } from '../../configs/MyUserContext'
 import MySpinner from '../../components/MySpinner'
+import { useMyUser } from '../../contexts/MyUserContext'
 
 function Login() {
   const navigate = useNavigate()
@@ -32,7 +32,9 @@ function Login() {
 
     try {
       const { data } = await api.post(USER_ENDPOINTS.LOGIN, { username, password })
-      const cookieOptions = remember ? { expires: 7, sameSite: 'strict' } : { sameSite: 'strict' }
+      const cookieOptions = remember
+        ? { expires: 7, sameSite: 'strict', path: '/' }
+        : { sameSite: 'strict', path: '/' }
 
       Cookies.set('accessToken', data.accessToken, cookieOptions)
       Cookies.set('refreshToken', data.refreshToken, cookieOptions)
@@ -40,12 +42,12 @@ function Login() {
       const response = await authApis.get(USER_ENDPOINTS.PROFILE);
 
       let userData = response.data;
-      
-      if (userData.data) {
-        Cookies.set('user', JSON.stringify(userData.data));
-        dispatch({ type: 'LOGIN', payload: userData.data });
+
+      if (userData) {
+        Cookies.set('user', JSON.stringify(userData), { path: '/' });
+        dispatch({ type: 'LOGIN', payload: userData});
       } else {
-        console.error("userData.data bị rỗng, không thể lưu!");
+        console.error("userData bị rỗng, không thể lưu!");
       }
 
       const destination = location.state?.from?.pathname ?? '/'

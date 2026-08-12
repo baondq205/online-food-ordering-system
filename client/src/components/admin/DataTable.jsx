@@ -1,7 +1,19 @@
+import {
+  EyeClosedIcon,
+  EyeIcon,
+  TrashIcon,
+  TrashSimpleIcon,
+} from "@phosphor-icons/react";
+import { EmptyState } from "../../screens/admin/AdminComponents";
+import { Button, Table } from "react-bootstrap";
 
-import { EyeClosedIcon } from '@phosphor-icons/react';
-
-function DataTable({columns, rows, onView, emptyText = "Không tìm thấy dữ liệu phù hợp.",}) {
+function DataTable({
+  columns,
+  rows,
+  onView,
+  onDelete,
+  emptyText = "Không tìm thấy dữ liệu phù hợp.",
+}) {
   if (!rows.length)
     return <EmptyState title="Không có dữ liệu" description={emptyText} />;
   return (
@@ -17,6 +29,7 @@ function DataTable({columns, rows, onView, emptyText = "Không tìm thấy dữ 
                 <span className="visually-hidden">Thao tác</span>
               </th>
             )}
+            {onDelete && <th></th>}
           </tr>
         </thead>
         <tbody>
@@ -34,8 +47,26 @@ function DataTable({columns, rows, onView, emptyText = "Không tìm thấy dữ 
                     size="sm"
                     onClick={() => onView(row)}
                     aria-label={`Xem chi tiết ${row.id}`}
+                    className="d-inline-flex align-items-center justify-content-center"
                   >
-                    <EyeClosedIcon size={17} />
+                    <span className="d-inline-flex align-items-center justify-content-center">
+                      <EyeIcon size={17} />
+                    </span>
+                  </Button>
+                </td>
+              )}
+
+              {onDelete && (
+                <td className="table-action">
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => onDelete(row)}
+                    className="d-flex align-items-center justify-content-center"
+                  >
+                    <span className="d-inline-flex align-items-center justify-content-center">
+                      <TrashIcon size={17} weight="bold" color="#fff" />
+                    </span>
                   </Button>
                 </td>
               )}

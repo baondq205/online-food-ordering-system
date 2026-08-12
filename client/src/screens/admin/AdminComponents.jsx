@@ -1,13 +1,24 @@
 import { useState } from "react";
-import {Alert,Badge,Button,Form,Modal,Offcanvas,Pagination,Table,} from "react-bootstrap";
+import {
+  Alert,
+  Badge,
+  Button,
+  Form,
+  Modal,
+  Offcanvas,
+  Pagination,
+  Table,
+} from "react-bootstrap";
 import {
   MagnifyingGlass,
   SlidersHorizontal,
   ArrowClockwise,
   Eye,
   Plus,
+  PlusCircleIcon,
 } from "@phosphor-icons/react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
+import CustomButton from "../../components/CustomButton";
 
 export function PageHeader({ title, description, actions }) {
   return (
@@ -24,7 +35,7 @@ export function PageHeader({ title, description, actions }) {
 export function SearchInput({ value, onChange, placeholder = "Tìm kiếm" }) {
   return (
     <div className="admin-search">
-      <MagnifyingGlassIcon size={18}/>
+      <MagnifyingGlassIcon size={18} />
       <Form.Control
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -58,74 +69,6 @@ export function StatusBadge({ children }) {
   );
 }
 
-
-
-export function DataTable({
-  columns,
-  rows,
-  onView,
-  emptyText = "Không tìm thấy dữ liệu phù hợp.",
-}) {
-  if (!rows.length)
-    return <EmptyState title="Không có dữ liệu" description={emptyText} />;
-  return (
-    <div className="data-table-wrap">
-      <Table responsive hover className="admin-table">
-        <thead>
-          <tr>
-            {columns.map((c) => (
-              <th key={c.key}>{c.label}</th>
-            ))}
-            {onView && (
-              <th>
-                <span className="visually-hidden">Thao tác</span>
-              </th>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              {columns.map((c) => (
-                <td key={c.key}>
-                  {c.render ? c.render(row[c.key], row) : row[c.key]}
-                </td>
-              ))}
-              {onView && (
-                <td className="table-action">
-                  <Button
-                    variant="light"
-                    size="sm"
-                    onClick={() => onView(row)}
-                    aria-label={`Xem chi tiết ${row.id}`}
-                  >
-                    <Eye size={17} />
-                  </Button>
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    </div>
-  );
-}
-
-export function TablePagination({ page = 1, numbers, text }) {
-  return (
-    <div className="table-pagination">
-      <span>Tổng số {numbers} {text}</span>
-      <Pagination size="sm">
-        <Pagination.Prev disabled />
-        <Pagination.Item active>{page}</Pagination.Item>
-        <Pagination.Item>2</Pagination.Item>
-        <Pagination.Item>3</Pagination.Item>
-        <Pagination.Next />
-      </Pagination>
-    </div>
-  );
-}
-
 export function EmptyState({ title = "Chưa có dữ liệu", description }) {
   return (
     <div className="state-panel">
@@ -156,22 +99,6 @@ export function ErrorState({ onRetry }) {
         Thử lại
       </Button>
     </Alert>
-  );
-}
-
-export function DetailDrawer({ show, onHide, title, children }) {
-  return (
-    <Offcanvas
-      show={show}
-      onHide={onHide}
-      placement="end"
-      className="detail-drawer"
-    >
-      <Offcanvas.Header closeButton>
-        <Offcanvas.Title>{title}</Offcanvas.Title>
-      </Offcanvas.Header>
-      <Offcanvas.Body>{children}</Offcanvas.Body>
-    </Offcanvas>
   );
 }
 
@@ -222,14 +149,9 @@ export function ReasonDialog({
 
 export function AddButton({ children = "Tạo mới", onClick }) {
   return (
-    <Button
-      className="resource-create-button"
-      variant="dark"
-      type="button"
-      onClick={onClick}
-    >
-      <Plus size={18} weight="bold" aria-hidden="true" />
+    <CustomButton onClick={onClick}>
+      <PlusCircleIcon size={18} weight="bold" aria-hidden="true" />
       {children}
-    </Button>
+    </CustomButton>
   );
 }

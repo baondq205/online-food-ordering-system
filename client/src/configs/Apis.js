@@ -8,71 +8,95 @@ export const api = axios.create({ baseURL });
 
 export const authApis = axios.create({ baseURL });
 
-authApis.interceptors.request.use((config) => {
-  const token = Cookies.get("accessToken");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+authApis.interceptors.request.use(
+  (config) => {
+    const token = Cookies.get("accessToken");
+    if (token) {
+      config.headers["Authorization"] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  },
+);
+
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
 
 authApis.interceptors.response.use(
   (response) => {
-    return response;
+    return response.data;
   },
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
+    if (error.response?.status === 401 && !originalRequest.retry) {
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers["Authorization"] = `Bearer ${token}`;
+            return authApis(originalRequest);
+          })
+          .catch((err) => {
+            return Promise.reject(err);
+          });
+      }
+
+      originalRequest.retry = true;
+      isRefreshing = true;
 
       try {
         const refreshToken = Cookies.get("refreshToken");
 
-        if (!refreshToken) {
-          throw new Error("Không có refresh token");
-        }
-
-        const res = await axios.post(`${baseURL}/auth/refresh-token`, {
+        const response = await axios.post(`${baseURL}/auth/refresh-token`, {
           token: refreshToken,
         });
 
-        const newAccessToken = res.data.accessToken;
+        const accessToken = response.data?.accessToken;
 
-        Cookies.set("accessToken", newAccessToken);
-        if (res.data.refreshToken) {
-          Cookies.set("refreshToken", res.data.refreshToken);
+        if (!accessToken) {
+          throw new Error("accessToken mới bị undefined");
         }
-        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+
+        Cookies.set("accessToken", accessToken);
+
+        authApis.defaults.headers.common["Authorization"] =
+          `Bearer ${accessToken}`;
+        originalRequest.headers["Authorization"] = `Bearer ${accessToken}`;
+
+        processQueue(null, accessToken);
+
         return authApis(originalRequest);
       } catch (refreshError) {
+        processQueue(refreshError, null);
+
         Cookies.remove("accessToken");
         Cookies.remove("refreshToken");
+        Cookies.remove("user");
 
         window.location.href = "/login";
-
         return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
       }
     }
     return Promise.reject(error);
   },
 );
-
-// export const authApis = () => {
-//   const instance = axios.create({ baseURL });
-
-//   instance.interceptors.request.use((config) => {
-//     const token = Cookies.get("accessToken");
-
-//     if (token) {
-//       config.headers.Authorization = `Bearer ${token}`;
-//     }
-
-//     return config;
-//   });
-
-//   return instance;
-// };
 
 export const endpoint = {
   login: "/auth/login",
@@ -88,6 +112,7 @@ export const USER_ENDPOINTS = {
   UPDATE: (id) => `/users/${id}`,
   SET_ROLE: (id) => `/users/${id}/set-role`,
   REMOVE_ROLE: (id) => `/users/${id}/remove-role`,
+  DELETE: (id) => `/users/${id}`,
 };
 
 export const ROLE_ENDPOINTS = {
