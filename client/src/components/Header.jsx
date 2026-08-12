@@ -4,7 +4,8 @@ import { Badge, Button, Container, Image, Nav, Navbar } from 'react-bootstrap'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import brandLogo from '../assets/bufu-food-logo.png'
 import './Header.css'
-import { useMyUser } from '../configs/MyUserContext'
+import { MapPinAreaIcon } from '@phosphor-icons/react'
+import { useMyUser } from '../contexts/MyUserContext'
 
 function Header() {
   const navigate = useNavigate()
@@ -18,10 +19,10 @@ function Header() {
         </Navbar.Brand>
 
         <button className="delivery-location d-none d-md-flex" type="button">
-          <MapPin size={19} weight="fill" aria-hidden="true" />
+          <MapPinAreaIcon size={19} weight="fill" aria-hidden="true" />
           <span>
             <small>Giao đến</small>
-            <strong>Đại học Mở Hà Nội</strong>
+            <strong>Đại học Mở</strong>
           </span>
         </button>
 

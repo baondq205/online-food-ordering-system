@@ -8,8 +8,8 @@ import brandLogo from '../../assets/bufu-food-logo.png'
 import foodImage from '../../assets/login-food.png'
 import { api, authApis, endpoint, USER_ENDPOINTS } from '../../configs/Apis'
 import './Login.css'
-import { useMyUser } from '../../configs/MyUserContext'
 import MySpinner from '../../components/MySpinner'
+import { useMyUser } from '../../contexts/MyUserContext'
 
 function Login() {
   const navigate = useNavigate()
