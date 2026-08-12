@@ -47,3 +47,147 @@
 .admin-mobile-nav .admin-brand{height:88px;flex-basis:88px;padding:10px 52px 10px 18px}
 .admin-mobile-nav .admin-brand__mark{width:128px}
 .admin-mobile-nav .admin-brand .admin-brand__logo{width:128px;max-width:none}
+
+/* Admin User Dropdown */
+.admin-user-dropdown {
+  position: relative;
+}
+
+.admin-account.user-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 4px 14px 4px 6px !important;
+  border: 1px solid #e5e1dc !important;
+  border-radius: 99px !important;
+  background: #ffffff !important;
+  color: var(--admin-ink) !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: all 180ms ease;
+  text-align: left;
+}
+
+.admin-account.user-menu-toggle:hover,
+.admin-account.user-menu-toggle:focus,
+.show > .admin-account.user-menu-toggle {
+  border-color: var(--admin-accent) !important;
+  background: #fff8f5 !important;
+  color: var(--admin-accent) !important;
+  box-shadow: 0 4px 14px rgba(223, 69, 29, 0.12);
+}
+
+.admin-account.user-menu-toggle::after {
+  display: none !important;
+}
+
+.admin-account .user-avatar-badge {
+  width: 33px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #df451d, #f97316);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(223, 69, 29, 0.25);
+  flex-shrink: 0;
+}
+
+.admin-account-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.admin-account-info strong {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--admin-text);
+}
+
+.admin-account-info small {
+  color: var(--admin-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.admin-account .caret-icon {
+  color: #8c837b;
+  transition: transform 180ms ease, color 180ms ease;
+}
+
+.show .admin-account .caret-icon,
+.admin-account.user-menu-toggle:hover .caret-icon {
+  transform: rotate(180deg);
+  color: var(--admin-accent);
+}
+
+.admin-user-dropdown-menu.dropdown-menu {
+  min-width: 220px;
+  margin-top: 8px !important;
+  padding: 6px;
+  border: 1px solid var(--admin-line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px rgba(40, 38, 41, 0.12);
+}
+
+.admin-user-dropdown-menu .user-dropdown-header {
+  padding: 10px 14px 8px;
+}
+
+.admin-user-dropdown-menu .user-dropdown-header strong {
+  display: block;
+  color: var(--admin-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.admin-user-dropdown-menu .user-dropdown-header small {
+  display: block;
+  color: var(--admin-muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-user-dropdown-menu .dropdown-divider {
+  margin: 6px 0;
+  border-color: var(--admin-line);
+}
+
+.admin-user-dropdown-menu .dropdown-action-item.dropdown-item {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--admin-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.admin-user-dropdown-menu .dropdown-action-item.dropdown-item:hover,
+.admin-user-dropdown-menu .dropdown-action-item.dropdown-item:focus {
+  background: #fff3ee;
+  color: var(--admin-accent);
+}
+
+.admin-user-dropdown-menu .dropdown-action-item.logout-item:hover,
+.admin-user-dropdown-menu .dropdown-action-item.logout-item:focus {
+  background: #fef2f2;
+  color: #dc2626;
+}

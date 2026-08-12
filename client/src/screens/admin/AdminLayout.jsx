@@ -1,28 +1,23 @@
 import { useState } from "react";
-import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { Button, Dropdown, Image, Nav, Offcanvas } from "react-bootstrap";
 import {
   SquaresFourIcon,
   ReceiptIcon,
   StorefrontIcon,
   BowlFoodIcon,
-  TagChevronIcon,
   UsersFourIcon,
   MotorcycleIcon,
   TicketIcon,
-  CreditCardIcon,
   WalletIcon,
   StarAndCrescentIcon,
   ShieldCheckIcon,
   ChartBarHorizontalIcon,
-  GearFineIcon,
   SidebarSimpleIcon,
-  ListBulletsIcon,
   UserCircleCheckIcon,
   KeyIcon,
   SignOutIcon,
-  MagnifyingGlassIcon,
-  BellIcon,
+  CaretDownIcon,
 } from "@phosphor-icons/react";
 import brandLogo from "../../assets/bufu-food-logo.png";
 import "./admin.css";
@@ -96,10 +91,12 @@ export default function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useMyUser();
+  const { user, dispatch } = useMyUser();
+
   const current =
     links.find(([, to]) => to === location.pathname)?.[0] ||
     "Quản trị hệ thống";
+
   const toggleSidebar = () => {
     if (window.innerWidth < 992) return setMobileOpen(true);
     setCollapsed((currentState) => {
@@ -111,6 +108,18 @@ export default function AdminLayout() {
       return nextState;
     });
   };
+
+  const handleLogout = () => {
+    dispatch({ type: "LOGOUT" });
+    navigate("/login");
+  };
+
+  const getInitial = (name) => {
+    if (!name) return "A";
+    const parts = name.trim().split(" ");
+    return parts[parts.length - 1].charAt(0).toUpperCase();
+  };
+
   return (
     <div className={`admin-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
       <aside id="admin-navigation" className="admin-sidebar d-none d-lg-flex">
@@ -138,29 +147,35 @@ export default function AdminLayout() {
             </div>
           </div>
           <div className="topbar-actions">
-            <Dropdown align="end">
-              <Dropdown.Toggle variant="light" className="admin-account">
-                <span className="avatar">
-                  {(user?.fullName || "Quản trị").slice(0, 1)}
-                </span>
-                <span>
-                  <strong>{user?.fullName || "Minh Quân"}</strong>
-                  <small>Quản trị viên</small>
-                </span>
+            <Dropdown align="end" className="admin-user-dropdown">
+              <Dropdown.Toggle variant="light" className="admin-account user-menu-toggle">
+                <div className="user-avatar-badge">
+                  {getInitial(user?.fullName || user?.username || "Quản trị")}
+                </div>
+                <div className="admin-account-info">
+                  <strong>{user?.fullName || user?.username || "Quản trị viên"}</strong>
+                  <small>{user?.role === "ADMIN" ? "Quản trị viên" : "Quản trị viên"}</small>
+                </div>
+                <CaretDownIcon size={14} weight="bold" className="caret-icon" />
               </Dropdown.Toggle>
-              <Dropdown.Menu>
-                <Dropdown.Item>
-                  <UserCircleCheckIcon size={18} /> Hồ sơ cá nhân
+              <Dropdown.Menu className="admin-user-dropdown-menu">
+                <div className="user-dropdown-header">
+                  <strong>{user?.fullName || user?.username || "Quản trị viên"}</strong>
+                  {user?.email ? <small>{user.email}</small> : <small>admin@bufufood.vn</small>}
+                </div>
+                <Dropdown.Divider />
+                <Dropdown.Item as={Link} to="/profile" className="dropdown-action-item">
+                  <UserCircleCheckIcon size={18} weight="regular" />
+                  <span>Hồ sơ cá nhân</span>
                 </Dropdown.Item>
-                <Dropdown.Item>
-                  <KeyIcon size={18} /> Đổi mật khẩu
+                <Dropdown.Item as={Link} to="/change-password" className="dropdown-action-item">
+                  <KeyIcon size={18} weight="regular" />
+                  <span>Đổi mật khẩu</span>
                 </Dropdown.Item>
                 <Dropdown.Divider />
-                <Dropdown.Item
-                  onClick={() => navigate("/login")}
-                  className="text-danger"
-                >
-                  <SignOutIcon size={18} /> Đăng xuất
+                <Dropdown.Item onClick={handleLogout} className="dropdown-action-item logout-item">
+                  <SignOutIcon size={18} weight="regular" />
+                  <span>Đăng xuất</span>
                 </Dropdown.Item>
               </Dropdown.Menu>
             </Dropdown>
