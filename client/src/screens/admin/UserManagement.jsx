@@ -1,19 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
-import { Plus } from "@phosphor-icons/react";
-import { Form } from "react-bootstrap";
-import { AddButton, PageHeader, StatusBadge } from "./AdminComponents";
-import AdminFormModal from "../../components/admin/AdminFormModal";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AddButton, PageHeader } from "./AdminComponents";
 import { authApis, ROLE_ENDPOINTS, USER_ENDPOINTS } from "../../configs/Apis";
-import { users as initialUsers } from "./mockData";
 import SelectFilter from "../../components/admin/SelectFilter";
 import MySpinner from "../../components/MySpinner";
-import SearchInput from "../../components/admin/SearchInput";
 import FilterBar from "../../components/admin/FilterBar";
 import { useToast } from "../../contexts/ToastContext";
 import DataTable from "../../components/admin/DataTable";
 import AdminPagination from "./AdminPagination";
 import DetailDrawer from "../../components/admin/DetailDrawer";
 import FormField from "../../components/admin/FormField";
+import { validateUserData } from "../../utils/userValidation";
+import { useConfirm } from "../../contexts/ConfirmContext";
 
 const ROLE_LABELS = {
   ADMIN: "Quản trị viên",
@@ -40,9 +37,6 @@ const USER_COLUMNS = [
 
 function UserManagement() {
   const [role, setRole] = useState("");
-
-  const [showModal, setShowModal] = useState(false);
-
   //======================================================
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -52,14 +46,16 @@ function UserManagement() {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const showToast = useToast();
+  const confirm = useConfirm();
   const [selectedUser, setSelectedUser] = useState(null);
+  const [formErrors, setFormErrors] = useState({});
   //=======================================================
 
   useEffect(() => {
     const loadRoles = async () => {
       try {
         const response = await authApis.get(ROLE_ENDPOINTS.BASE);
-        const formattedRoles = response.data.data.map((role) => {
+        const formattedRoles = response.data.map((role) => {
           const roleLabel = ROLE_LABELS[role.roleName] || role.roleName;
           return {
             id: role.id,
@@ -78,32 +74,30 @@ function UserManagement() {
   }, []);
 
   useEffect(() => {
-    const loadUsers = async () => {
-      try {
-        setLoading(true);
-        setCurrentPage(0);
-        const response = await authApis.get(USER_ENDPOINTS.BASE, {
-          params: {
-            fullName: search,
-            roleId: selectedRoleId,
-            page: currentPage,
-          },
-        });
-        console.log(response);
-        console.log(response.data);
-        console.log("response.data.data",response.data.data);
-        const pageData = response.data;
-        
-        setUsers(pageData.content);
+    setCurrentPage(0);
+  }, [search, selectedRoleId]);
 
-        setTotalPages(pageData.totalPages);
-      } catch (error) {
-        setLoading(false);
-      } finally {
-        console.log(users);
-        setLoading(false);
-      }
-    };
+  const loadUsers = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await authApis.get(USER_ENDPOINTS.BASE, {
+        params: {
+          fullName: search,
+          roleId: selectedRoleId,
+          page: currentPage,
+        },
+      });
+      const pageData = response.data;
+      setUsers(pageData.content || []);
+      setTotalPages(pageData.totalPages || 0);
+    } catch (error) {
+      console.error("Lỗi tải danh sách người dùng:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [search, selectedRoleId, currentPage]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       loadUsers();
     }, 500);
@@ -111,7 +105,7 @@ function UserManagement() {
     return () => {
       clearTimeout(timer);
     };
-  }, [search, selectedRoleId, currentPage]);
+  }, [loadUsers]);
 
   const handleCreate = async (newUser) => {
     try {
@@ -120,22 +114,34 @@ function UserManagement() {
       const response = await authApis.post(USER_ENDPOINTS.CREATE, {
         fullName: newUser.fullName,
         username: newUser.username,
-        password: "Abc123",
+        password: newUser.password || "Abc123",
         email: newUser.email,
         phone: newUser.phone,
       });
 
       if (response.status === 201 || response.data.success === true) {
         showToast("Tạo người dùng thành công", "success", "Thông báo");
+        loadUsers();
       }
-    } catch {
+    } catch (error) {
+      showToast("Tạo người dùng thất bại", "danger", "Lỗi");
     } finally {
       setLoading(false);
-      setShowModal(false);
+      setSelectedUser(null);
     }
   };
 
   const handleDelete = async (user) => {
+    const isConfirmed = await confirm({
+      title: "Xác nhận xóa tài khoản",
+      message: `Bạn có chắc chắn muốn xóa tài khoản "${user.fullName}" không?`,
+      confirmText: "Xóa",
+      cancelText: "Hủy",
+      variant: "danger",
+    });
+
+    if (!isConfirmed) return;
+
     try {
       const response = await authApis.delete(USER_ENDPOINTS.DELETE(user.id));
       showToast(
@@ -150,21 +156,21 @@ function UserManagement() {
     }
   };
 
+  const handleOpenCreate = () => {
+    setFormErrors({});
+    setSelectedUser({ password: "Abc123" });
+  };
+
+  const handleOpenEdit = (user) => {
+    setFormErrors({});
+    setSelectedUser(user);
+  };
+
   //==========================================================
 
   const handleReset = () => {
     setSearch("");
     setRole("");
-  };
-
-  const handleOpenCreate = () => {
-    setSelectedUser({});
-    setShowModal(true);
-  };
-
-  const handleOpenEdit = (user) => {
-    console.log(user);
-    setSelectedUser(user);
   };
 
   const handleSubmit = (values) => {
@@ -186,53 +192,62 @@ function UserManagement() {
         ...current,
       ]);
     }
-    setShowModal(false);
+    setSelectedUser(null);
   };
 
-  const formFields = [
-    { name: "id", type: "hidden" },
-    {
-      name: "fullName",
-      label: "Họ tên",
-      placeholder: "Nhập họ tên",
-      required: true,
-    },
-    {
-      name: "username",
-      label: "Tên đăng nhập",
-      placeholder: "Nhập tên đăng nhập",
-      required: true,
-    },
-    {
-      name: "email",
-      label: "Email",
-      type: "email",
-      placeholder: "example@mail.com",
-      required: true,
-    },
-    {
-      name: "phone",
-      label: "Số điện thoại",
-      placeholder: "Nhập số điện thoại",
-      required: true,
-    },
-    {
-      name: "role",
-      label: "Vai trò",
-      type: "select",
-      required: true,
-      options: ["Khách hàng", "Chủ nhà hàng", "Giao hàng"],
-      placeholder: "Chọn vai trò",
-    },
-    {
-      name: "status",
-      label: "Trạng thái",
-      type: "select",
-      required: true,
-      options: ["Hoạt động", "Tạm khóa", "Chờ xác nhận"],
-      placeholder: "Chọn trạng thái",
-    },
-  ];
+  const userInfoFields = useMemo(() => {
+    const fields = [
+      { name: "id", type: "hidden" },
+      {
+        name: "fullName",
+        label: "Họ tên",
+        placeholder: "Nhập họ tên",
+        required: true,
+      },
+      {
+        name: "username",
+        label: "Tên đăng nhập",
+        placeholder: "Nhập tên đăng nhập",
+        required: true,
+      },
+    ];
+
+    if (selectedUser && !selectedUser.id) {
+      fields.push({
+        name: "password",
+        label: "Mật khẩu",
+        type: "text",
+        disabled: true,
+        help: "Mật khẩu mặc định ban đầu là Abc123",
+      });
+    }
+
+    fields.push(
+      {
+        name: "email",
+        label: "Email",
+        type: "email",
+        placeholder: "example@mail.com",
+        required: true,
+      },
+      {
+        name: "phone",
+        label: "Số điện thoại",
+        placeholder: "Nhập số điện thoại",
+        required: true,
+      },
+      {
+        name: "role",
+        label: "Vai trò",
+        type: "select",
+        required: true,
+        options: ["Khách hàng", "Chủ nhà hàng", "Giao hàng"],
+        placeholder: "Chọn vai trò",
+      },
+    );
+
+    return fields;
+  }, [selectedUser]);
 
   return (
     <div className="admin-page user-management">
@@ -240,7 +255,6 @@ function UserManagement() {
         title="Quản lý người dùng"
         actions={<AddButton onClick={handleOpenCreate}>Tạo mới</AddButton>}
       />
-
       <FilterBar search={search} setSearch={setSearch} onReset={handleReset}>
         <SelectFilter
           value={selectedRoleId}
@@ -269,29 +283,62 @@ function UserManagement() {
       <DetailDrawer
         show={Boolean(selectedUser)}
         onHide={() => setSelectedUser(null)}
-        title={`Thông tin ${selectedUser?.fullName ?? ""}`}
+        title={
+          selectedUser?.id
+            ? `Thông tin ${selectedUser?.fullName ?? ""}`
+            : "Tạo mới người dùng"
+        }
       >
         <FormField
-          fields={formFields}
+          fields={userInfoFields}
           initialValues={selectedUser || {}}
-        ></FormField>
-      </DetailDrawer>
+          errors={formErrors}
+          onSubmit={async (userInfo) => {
+            const { isValid, errors } = validateUserData(userInfo, {
+              isCreateMode: !userInfo.id,
+            });
 
-      <AdminFormModal
-        show={showModal}
-        onHide={() => setShowModal(false)}
-        title={selectedUser?.id ? "Chỉnh sửa người dùng" : "Tạo mới người dùng"}
-        fields={formFields}
-        initialValues={selectedUser || {}}
-        onSubmit={(values) => {
-          if (values.id) {
-            handleSubmit(values);
-          } else {
-            handleCreate(values);
-          }
-        }}
-        submitLabel={selectedUser?.id ? "Lưu thay đổi" : "Tạo"}
-      />
+            if (!isValid) {
+              setFormErrors(errors);
+              showToast(
+                "Vui lòng điền đúng thông tin theo yêu cầu",
+                "warning",
+                "Cảnh báo",
+              );
+              return;
+            }
+
+            setFormErrors({});
+            if (userInfo.id) {
+              const isConfirmed = await confirm({
+                title: "Xác nhận cập nhật",
+                message: `Bạn có chắc chắn muốn cập nhật thông tin tài khoản "${userInfo.fullName}" không?`,
+                confirmText: "Lưu",
+                cancelText: "Hủy",
+                variant: "primary",
+              });
+
+              if (isConfirmed) {
+                handleSubmit(userInfo);
+              }
+            } else {
+              const isConfirmed = await confirm({
+                title: "Xác nhận tạo người dùng",
+                message: `Bạn có chắc chắn muốn tạo mới tài khoản cho "${userInfo.fullName}" không?`,
+                confirmText: "Tạo mới",
+                cancelText: "Hủy",
+                variant: "primary",
+              });
+
+              if (isConfirmed) {
+                await handleCreate(userInfo);
+              }
+            }
+          }}
+          isCreate={Boolean(selectedUser && !selectedUser.id)}
+          isView={Boolean(selectedUser?.id)}
+        />
+      </DetailDrawer>
     </div>
   );
 }

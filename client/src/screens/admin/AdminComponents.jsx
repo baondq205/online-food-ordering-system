@@ -1,13 +1,24 @@
 import { useState } from "react";
-import {Alert,Badge,Button,Form,Modal,Offcanvas,Pagination,Table,} from "react-bootstrap";
+import {
+  Alert,
+  Badge,
+  Button,
+  Form,
+  Modal,
+  Offcanvas,
+  Pagination,
+  Table,
+} from "react-bootstrap";
 import {
   MagnifyingGlass,
   SlidersHorizontal,
   ArrowClockwise,
   Eye,
   Plus,
+  PlusCircleIcon,
 } from "@phosphor-icons/react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
+import CustomButton from "../../components/CustomButton";
 
 export function PageHeader({ title, description, actions }) {
   return (
@@ -24,7 +35,7 @@ export function PageHeader({ title, description, actions }) {
 export function SearchInput({ value, onChange, placeholder = "Tìm kiếm" }) {
   return (
     <div className="admin-search">
-      <MagnifyingGlassIcon size={18}/>
+      <MagnifyingGlassIcon size={18} />
       <Form.Control
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -91,8 +102,6 @@ export function ErrorState({ onRetry }) {
   );
 }
 
-
-
 export function ReasonDialog({
   show,
   onHide,
@@ -140,14 +149,9 @@ export function ReasonDialog({
 
 export function AddButton({ children = "Tạo mới", onClick }) {
   return (
-    <Button
-      className="resource-create-button"
-      variant="dark"
-      type="button"
-      onClick={onClick}
-    >
-      <Plus size={18} weight="bold" aria-hidden="true" />
+    <CustomButton onClick={onClick}>
+      <PlusCircleIcon size={18} weight="bold" aria-hidden="true" />
       {children}
-    </Button>
+    </CustomButton>
   );
 }

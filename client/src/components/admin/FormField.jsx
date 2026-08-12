@@ -1,18 +1,45 @@
 import { useEffect, useState } from "react";
-import { Form } from "react-bootstrap";
+import { Button, Form } from "react-bootstrap";
+import CustomButton from "../CustomButton";
 
-function FormField({fields = [], initialValues = {}, readOnly = false}) {
+function FormField({
+  fields = [],
+  initialValues = {},
+  isCreate = false,
+  isEdit = false,
+  isView = true,
+  errors = {},
+  onSubmit,
+}) {
   const [values, setValues] = useState(() => ({ ...initialValues }));
+  const [isEditing, setIsEditing] = useState(isEdit);
 
   useEffect(() => {
     setValues({ ...initialValues });
-  }, [initialValues]);
+    setIsEditing(isEdit);
+  }, [initialValues, isEdit]);
 
   const handleChange = (name, newValue) => {
     setValues((prevValues) => ({
       ...prevValues,
       [name]: newValue,
     }));
+  };
+
+  const handleEditClick = () => {
+    setIsEditing(true);
+  };
+
+  const handleCancelClick = () => {
+    setValues({ ...initialValues });
+    setIsEditing(false);
+  };
+
+  const handleSubmit = (e) => {
+    if (e) e.preventDefault();
+    if (onSubmit) {
+      onSubmit(values);
+    }
   };
 
   const normalizeOption = (option) => {
@@ -22,13 +49,16 @@ function FormField({fields = [], initialValues = {}, readOnly = false}) {
     return option;
   };
 
+  const isFormDisabled = isView && !isEditing && !isCreate;
+
   return (
-    <>
+    <Form onSubmit={handleSubmit}>
       {fields.map((field) => {
         const value = values[field.name] ?? "";
         const controlId = `admin-form-field-${field.name}`;
+        const fieldError = errors[field.name];
 
-        const isDisabled = readOnly || field.disabled;
+        const isDisabled = isFormDisabled || field.disabled;
 
         if (field.type === "hidden") {
           return <Form.Control key={field.name} type="hidden" value={value} />;
@@ -47,6 +77,7 @@ function FormField({fields = [], initialValues = {}, readOnly = false}) {
                 placeholder={field.placeholder}
                 value={value}
                 disabled={isDisabled}
+                isInvalid={Boolean(fieldError)}
                 onChange={(event) =>
                   handleChange(field.name, event.target.value)
                 }
@@ -55,6 +86,7 @@ function FormField({fields = [], initialValues = {}, readOnly = false}) {
               <Form.Select
                 value={value}
                 disabled={isDisabled}
+                isInvalid={Boolean(fieldError)}
                 onChange={(event) =>
                   handleChange(field.name, event.target.value)
                 }
@@ -78,19 +110,46 @@ function FormField({fields = [], initialValues = {}, readOnly = false}) {
                 placeholder={field.placeholder}
                 value={value}
                 disabled={isDisabled}
+                isInvalid={Boolean(fieldError)}
                 onChange={(event) =>
                   handleChange(field.name, event.target.value)
                 }
               />
             )}
 
-            {field.help && (
+            {fieldError ? (
+              <Form.Control.Feedback type="invalid" className="d-block">
+                {fieldError}
+              </Form.Control.Feedback>
+            ) : field.help ? (
               <Form.Text className="text-muted">{field.help}</Form.Text>
-            )}
+            ) : null}
           </Form.Group>
         );
       })}
-    </>
+      <div className="d-flex gap-2 justify-content-end mt-3">
+        {isCreate && (
+          <CustomButton variant="primary" type="submit">
+            Tạo mới
+          </CustomButton>
+        )}
+        {isView && !isEditing && !isCreate && (
+          <CustomButton onClick={handleEditClick}>
+            Chỉnh sửa
+          </CustomButton>
+        )}
+        {isEditing && !isCreate && (
+          <>
+            <CustomButton variant="secondary" onClick={handleCancelClick}>
+              Hủy
+            </CustomButton>
+            <CustomButton type="submit">
+              Lưu
+            </CustomButton>
+          </>
+        )}
+      </div>
+    </Form>
   );
 }
 
