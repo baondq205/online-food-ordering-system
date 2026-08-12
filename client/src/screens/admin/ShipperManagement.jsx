@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Form } from 'react-bootstrap'
 import {
-  DataTable,
   PageHeader,
   StatusBadge,
-  TablePagination,
 } from './AdminComponents'
 import { formatVND, shippers } from './mockData'
 import FilterBar from '../../components/admin/FilterBar'
+import DataTable from '../../components/admin/DataTable'
 
 const SHIPPER_COLUMNS = [
   {
@@ -77,7 +76,7 @@ function ShipperManagement() {
 
       <section className="table-panel" aria-label="Danh sách shipper">
         <DataTable columns={SHIPPER_COLUMNS} rows={rows} onView={() => {}} />
-        <TablePagination />
+       
       </section>
     </div>
   )

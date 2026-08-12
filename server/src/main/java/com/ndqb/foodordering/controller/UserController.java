@@ -10,6 +10,7 @@ import com.ndqb.foodordering.service.UserService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
@@ -71,6 +72,12 @@ public class UserController {
     public ApiResponse<UserResponse> removeRole(@PathVariable("id") Long userId, @RequestBody Set<Long> roleIds) {
           UserResponse response = userService.removeUserRole(userId, roleIds);
         return ApiResponse.success("Xóa vai trò thành công!",response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable(value="id") Long id) {
+        userService.deleteUser(id);
+        return ResponseEntity.noContent().build();
     }
 
 

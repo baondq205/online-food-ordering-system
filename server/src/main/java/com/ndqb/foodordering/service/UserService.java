@@ -16,4 +16,5 @@ public interface UserService {
     Page<UserResponse> getAllUser(Map<String, String> params);
     UserResponse setUserRole(Long userId, Set<Long> roleIds);
     UserResponse removeUserRole(Long userId, Set<Long> roleIds);
+    void deleteUser(Long id);
 }

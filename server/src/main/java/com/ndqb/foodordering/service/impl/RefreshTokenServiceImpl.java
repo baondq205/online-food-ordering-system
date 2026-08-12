@@ -42,10 +42,12 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         return refreshTokenRepository.save(refreshToken);
     }
 
+    @Override
     public Optional<RefreshToken> findByToken(String token) {
         return refreshTokenRepository.findByToken(token);
     }
 
+    @Override
     public RefreshToken verifyExpiration(RefreshToken refreshToken) {
         if (refreshToken.getExpiryDate().compareTo(Instant.now()) < 0) {
             refreshToken.setRevoked(true);
@@ -54,6 +56,8 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         return refreshToken;
     }
 
+    @Override
+    @Transactional
     public String refreshToken(String token) {
         RefreshToken refreshToken = refreshTokenRepository.findByToken(token)
                 .orElseThrow(() -> new ResourceNotFoundException("Refresh token không tồn tại!"));
@@ -68,6 +72,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         return JwtUtils.generateToken(user);
     }
 
+    @Override
     @Transactional
     public void revokeAllUserToken(Long userId) {
         refreshTokenRepository.deleteAllByUserId(userId);
