@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ndqb.foodordering.dto.request.ShipperLocationRequest;
 import com.ndqb.foodordering.dto.response.UserResponse;
-import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.service.ShipperService;
 import com.ndqb.foodordering.service.UserService;
 

@@ -14,7 +14,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-@NoArgsConstructor 
+@NoArgsConstructor
 @AllArgsConstructor
 public class OrderResponse {
     private Long id;
@@ -29,7 +29,6 @@ public class OrderResponse {
     private OrderStatus status;
     private List<OrderDetailResponse> orderDetails;
 
- 
     public String getOrderFee() {
         if (orderDetails == null) {
             return BigDecimal.ZERO.toPlainString();

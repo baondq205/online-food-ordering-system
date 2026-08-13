@@ -11,6 +11,7 @@ import RestaurantManagement from './screens/admin/RestaurantManagement'
 import UserManagement from './screens/admin/UserManagement'
 import ShipperManagement from './screens/admin/ShipperManagement'
 import ResourceManagement from './screens/admin/ResourceManagement'
+import PermissionManagement from './screens/admin/PermissionManagement'
 
 function App() {
   return (
@@ -24,7 +25,9 @@ function App() {
         <Route path="restaurants" element={<RestaurantManagement />} />
         <Route path="users" element={<UserManagement />} />
         <Route path="shippers" element={<ShipperManagement />} />
+        <Route path="permissions" element={<PermissionManagement />} />
         <Route path=":resource" element={<ResourceManagement />} />
+
       </Route>
     </Routes>
   )

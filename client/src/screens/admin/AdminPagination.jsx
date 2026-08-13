@@ -2,13 +2,9 @@ import { Pagination } from "react-bootstrap";
 
 function AdminPagination({
   page = 1,
-  numbers,
-  text,
-  limit = 10,
+  totalPages,
   onPageChange,
 }) {
-  const totalPages = Math.ceil(numbers / limit);
-
   const renderPaginationItems = () => {
     let items = [];
 

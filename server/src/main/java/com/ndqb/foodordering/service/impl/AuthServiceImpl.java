@@ -8,12 +8,10 @@ import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.repository.UserRepository;
 import com.ndqb.foodordering.service.AuthService;
 import com.ndqb.foodordering.service.RefreshTokenService;
-import com.ndqb.foodordering.service.UserService;
 import com.ndqb.foodordering.utils.JwtUtils;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
-    private final UserService userService;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
     private final UserRepository userRepository;

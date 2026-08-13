@@ -1,5 +1,7 @@
 package com.ndqb.foodordering.dto.response;
 
+import java.time.LocalDateTime;
+
 import com.ndqb.foodordering.enums.ApprovalStatus;
 import com.ndqb.foodordering.pojo.Merchant;
 import lombok.AllArgsConstructor;
@@ -17,6 +19,8 @@ public class RestaurantResponse {
     private String street;
     private String district;
     private String city;
-    private Merchant owner;
+    private String ownerName;
     private ApprovalStatus approvalStatus;
+    private Boolean isOpen;
+    private LocalDateTime createdAt;
 }

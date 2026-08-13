@@ -1,14 +1,10 @@
 import { ArrowRight } from "@phosphor-icons/react/ArrowRight";
 import { BowlFood } from "@phosphor-icons/react/BowlFood";
-import { Clock } from "@phosphor-icons/react/Clock";
 import { Coffee } from "@phosphor-icons/react/Coffee";
 import { ForkKnife } from "@phosphor-icons/react/ForkKnife";
 import { Hamburger } from "@phosphor-icons/react/Hamburger";
-import { MapPin } from "@phosphor-icons/react/MapPin";
-import { Motorcycle } from "@phosphor-icons/react/Motorcycle";
 import { Pizza } from "@phosphor-icons/react/Pizza";
 import {
-  ShieldCheck,
   ShieldCheckIcon,
 } from "@phosphor-icons/react/ShieldCheck";
 import { Button, Col, Container, Form, Image, Row } from "react-bootstrap";
@@ -20,7 +16,6 @@ import "./Home.css";
 import {
   ClockCountdownIcon,
   MagnifyingGlassIcon,
-  MapPinAreaIcon,
 } from "@phosphor-icons/react";
 
 const categories = [
