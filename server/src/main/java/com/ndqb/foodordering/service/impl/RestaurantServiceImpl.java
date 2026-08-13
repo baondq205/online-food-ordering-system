@@ -8,13 +8,18 @@ import com.ndqb.foodordering.mapper.RestaurantMapper;
 import com.ndqb.foodordering.pojo.Merchant;
 import com.ndqb.foodordering.pojo.Restaurant;
 import com.ndqb.foodordering.repository.RestaurantRepository;
+import com.ndqb.foodordering.repository.specification.RestaurantSpecification;
 import com.ndqb.foodordering.service.MerchantService;
 import com.ndqb.foodordering.service.RestaurantService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
-import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -25,8 +30,11 @@ public class RestaurantServiceImpl implements RestaurantService {
     private final RestaurantMapper restaurantMapper;
 
     @Override
-    public List<RestaurantResponse> getRestaurants() {
-        return List.of();
+    @Transactional(readOnly = true)
+    public Page<RestaurantResponse> getRestaurants(Map<String, String> params, Pageable pageable) {
+        Specification<Restaurant> spec = RestaurantSpecification.getRestaurants(params);
+        return restaurantRepository.findAll(spec, pageable)
+                .map(restaurantMapper::toResponse);
     }
 
     @Override

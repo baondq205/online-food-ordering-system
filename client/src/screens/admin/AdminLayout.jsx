@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Outlet, NavLink, Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  Outlet,
+  NavLink,
+  Link,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { Button, Dropdown, Image, Nav, Offcanvas } from "react-bootstrap";
 import {
   SquaresFourIcon,
@@ -33,7 +39,7 @@ const links = [
   ["Khuyến mãi", "/admin/promotions", TicketIcon],
   ["Ví và giao dịch", "/admin/transactions", WalletIcon],
   ["Đánh giá", "/admin/reviews", StarAndCrescentIcon],
-  ["Vai trò và quyền hạn", "/admin/roles", ShieldCheckIcon],
+  ["Vai trò và quyền hạn", "/admin/permissions", ShieldCheckIcon],
   ["Báo cáo thống kê", "/admin/reports", ChartBarHorizontalIcon],
 ];
 
@@ -148,32 +154,56 @@ export default function AdminLayout() {
           </div>
           <div className="topbar-actions">
             <Dropdown align="end" className="admin-user-dropdown">
-              <Dropdown.Toggle variant="light" className="admin-account user-menu-toggle">
+              <Dropdown.Toggle
+                variant="light"
+                className="admin-account user-menu-toggle"
+              >
                 <div className="user-avatar-badge">
                   {getInitial(user?.fullName || user?.username || "Quản trị")}
                 </div>
                 <div className="admin-account-info">
-                  <strong>{user?.fullName || user?.username || "Quản trị viên"}</strong>
-                  <small>{user?.role === "ADMIN" ? "Quản trị viên" : "Quản trị viên"}</small>
+                  <strong>
+                    {user?.fullName || user?.username || "Quản trị viên"}
+                  </strong>
+                  <small>
+                    {user?.role === "ADMIN" ? "Quản trị viên" : "Quản trị viên"}
+                  </small>
                 </div>
                 <CaretDownIcon size={14} weight="bold" className="caret-icon" />
               </Dropdown.Toggle>
               <Dropdown.Menu className="admin-user-dropdown-menu">
                 <div className="user-dropdown-header">
-                  <strong>{user?.fullName || user?.username || "Quản trị viên"}</strong>
-                  {user?.email ? <small>{user.email}</small> : <small>admin@bufufood.vn</small>}
+                  <strong>
+                    {user?.fullName || user?.username || "Quản trị viên"}
+                  </strong>
+                  {user?.email ? (
+                    <small>{user.email}</small>
+                  ) : (
+                    <small>admin@bufufood.vn</small>
+                  )}
                 </div>
                 <Dropdown.Divider />
-                <Dropdown.Item as={Link} to="/profile" className="dropdown-action-item">
+                <Dropdown.Item
+                  as={Link}
+                  to="/profile"
+                  className="dropdown-action-item"
+                >
                   <UserCircleCheckIcon size={18} weight="regular" />
                   <span>Hồ sơ cá nhân</span>
                 </Dropdown.Item>
-                <Dropdown.Item as={Link} to="/change-password" className="dropdown-action-item">
+                <Dropdown.Item
+                  as={Link}
+                  to="/change-password"
+                  className="dropdown-action-item"
+                >
                   <KeyIcon size={18} weight="regular" />
                   <span>Đổi mật khẩu</span>
                 </Dropdown.Item>
                 <Dropdown.Divider />
-                <Dropdown.Item onClick={handleLogout} className="dropdown-action-item logout-item">
+                <Dropdown.Item
+                  onClick={handleLogout}
+                  className="dropdown-action-item logout-item"
+                >
                   <SignOutIcon size={18} weight="regular" />
                   <span>Đăng xuất</span>
                 </Dropdown.Item>

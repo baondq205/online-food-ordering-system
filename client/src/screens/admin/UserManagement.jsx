@@ -43,7 +43,7 @@ function UserManagement() {
   const [selectedRoleId, setSelectedRoleId] = useState("");
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
-  const [currentPage, setCurrentPage] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const showToast = useToast();
   const confirm = useConfirm();
@@ -74,7 +74,7 @@ function UserManagement() {
   }, []);
 
   useEffect(() => {
-    setCurrentPage(0);
+    setCurrentPage(1);
   }, [search, selectedRoleId]);
 
   const loadUsers = useCallback(async () => {
@@ -88,8 +88,8 @@ function UserManagement() {
         },
       });
       const pageData = response.data;
-      setUsers(pageData.content || []);
-      setTotalPages(pageData.totalPages || 0);
+      setUsers(pageData.content);
+      setTotalPages(pageData.totalPages);
     } catch (error) {
       console.error("Lỗi tải danh sách người dùng:", error);
     } finally {
@@ -273,9 +273,8 @@ function UserManagement() {
           onDelete={handleDelete}
         />
         <AdminPagination
-          numbers={users.length}
-          text={"người dùng"}
-          limit={10}
+          page={currentPage}
+          totalPages={totalPages}
           onPageChange={(newPage) => setCurrentPage(newPage)}
         />
       </section>
