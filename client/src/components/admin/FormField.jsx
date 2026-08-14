@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button, Form } from "react-bootstrap";
 import CustomButton from "../CustomButton";
+import {
+  FloppyDiskIcon,
+  PencilSimpleIcon,
+  PlusCircleIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 
 function FormField({
   fields = [],
@@ -130,20 +136,24 @@ function FormField({
       <div className="d-flex gap-2 justify-content-end mt-3">
         {isCreate && (
           <CustomButton variant="primary" type="submit">
+            <PlusCircleIcon />
             Tạo mới
           </CustomButton>
         )}
         {isView && !isEditing && !isCreate && (
           <CustomButton onClick={handleEditClick}>
+            <PencilSimpleIcon />
             Chỉnh sửa
           </CustomButton>
         )}
         {isEditing && !isCreate && (
           <>
             <CustomButton variant="secondary" onClick={handleCancelClick}>
+              <XIcon />
               Hủy
             </CustomButton>
             <CustomButton type="submit">
+              <FloppyDiskIcon />
               Lưu
             </CustomButton>
           </>

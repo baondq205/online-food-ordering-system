@@ -3,7 +3,6 @@ package com.ndqb.foodordering.dto.response;
 import java.time.LocalDateTime;
 
 import com.ndqb.foodordering.enums.ApprovalStatus;
-import com.ndqb.foodordering.pojo.Merchant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

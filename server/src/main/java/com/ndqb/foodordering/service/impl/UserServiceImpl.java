@@ -10,6 +10,7 @@ import com.ndqb.foodordering.pojo.Role;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.repository.RoleRepository;
 import com.ndqb.foodordering.repository.UserRepository;
+import com.ndqb.foodordering.repository.specification.UserSpecification;
 import com.ndqb.foodordering.service.CustomerService;
 import com.ndqb.foodordering.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,38 +92,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
-    public Page<UserResponse> getAllUser(@RequestParam Map<String, String> params) {
-        String fullNameValue = params.get("fullName");
-        String roleValue = params.get("roleId");
-        int page = 0;
-        if (params.containsKey("page") && !params.get("page").isBlank()) {
-            try {
-                page = Integer.parseInt(params.get("page"));
-            } catch (NumberFormatException e) {
-                page = 0;
-            }
-        }
-
-        Pageable pageable = PageRequest.of(page, 10);
-
-        String fullName = fullNameValue == null || fullNameValue.isBlank()
-                ? null
-                : fullNameValue.trim();
-
-        Long roleId = roleValue == null || roleValue.isBlank()
-                ? null
-                : Long.parseLong(roleValue);
-
-        Page<User> users = userRepo.searchUsers(
-                fullName,
-                roleId,
-                pageable);
-
-        return users.map(userMapper::toResponse);
-    }
-
-    @Override
     public UserResponse setUserRole(Long userId, Set<Long> roleIds) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại!"));
@@ -176,6 +146,13 @@ public class UserServiceImpl implements UserService {
        User user = userRepo.findById(id).orElseThrow(() -> new UserNotFoundException("Người dùng không tồn tại"));
        user.setIsActive(false);
        userRepo.save(user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<UserResponse> getUsers(Map<String, String> params, Pageable pageable) {
+        Specification<User> spec = UserSpecification.getUsers(params);
+        return userRepo.findAll(spec, pageable).map(userMapper::toResponse);
     }
 
 }

@@ -132,7 +132,7 @@ export const CATE_ENDPOINTS = {
 
 export const CART_ENDPOINTS = {
   ADD_DISHES: "/cart",
-  REMOVE_ITEMS: (dishId) => `/cart/{dishId}`,
+  REMOVE_ITEMS: (dishId) => `/cart/${dishId}`,
   CLEAR_CART: "/cart",
 };
 
@@ -140,3 +140,8 @@ export const ORDER_ENDPOINTS = {
   CREATE: "/orders",
   CANCEL: (id) => `/orders/${id}/cancel`,
 };
+
+export const RESTAURANT_ENDPOINTS = {
+  BASE: "/restaurants",
+  APPROVAL: (id) => `/restaurants/${id}/approval`,
+};

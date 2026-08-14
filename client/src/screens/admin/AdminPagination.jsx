@@ -1,10 +1,6 @@
 import { Pagination } from "react-bootstrap";
 
-function AdminPagination({
-  page = 1,
-  totalPages,
-  onPageChange,
-}) {
+function AdminPagination({ page = 0, totalPages, onPageChange }) {
   const renderPaginationItems = () => {
     let items = [];
 
@@ -27,7 +23,7 @@ function AdminPagination({
         onClick={() => onPageChange(1)}
       >
         1
-      </Pagination.Item>,
+      </Pagination.Item>
     );
 
     if (startPage > 2) {

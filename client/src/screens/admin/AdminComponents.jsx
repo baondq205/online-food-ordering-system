@@ -147,11 +147,11 @@ export function ReasonDialog({
   );
 }
 
-export function AddButton({ children = "Tạo mới", onClick }) {
+export function AddButton({ onClick }) {
   return (
     <CustomButton onClick={onClick}>
       <PlusCircleIcon size={18} weight="bold" aria-hidden="true" />
-      {children}
+      Tạo mới
     </CustomButton>
   );
 }

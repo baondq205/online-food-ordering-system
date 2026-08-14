@@ -35,6 +35,7 @@ const USER_COLUMNS = [
   },
 ];
 
+
 function UserManagement() {
   const [role, setRole] = useState("");
   //======================================================
@@ -49,10 +50,15 @@ function UserManagement() {
   const confirm = useConfirm();
   const [selectedUser, setSelectedUser] = useState(null);
   const [formErrors, setFormErrors] = useState({});
+  const [sortConfig, setSortConfig] = useState({
+    sortBy: "id",
+    sortDir: "asc"
+  })
   //=======================================================
 
   useEffect(() => {
     const loadRoles = async () => {
+      setLoading(true);
       try {
         const response = await authApis.get(ROLE_ENDPOINTS.BASE);
         const formattedRoles = response.data.map((role) => {
@@ -68,6 +74,7 @@ function UserManagement() {
           console.log(error.response.status);
         }
       } finally {
+        setLoading(false);
       }
     };
     loadRoles();
@@ -84,7 +91,9 @@ function UserManagement() {
         params: {
           fullName: search,
           roleId: selectedRoleId,
-          page: currentPage,
+          page: currentPage - 1,
+          ...sortConfig,
+          size: 10
         },
       });
       const pageData = response.data;
@@ -153,6 +162,7 @@ function UserManagement() {
     } catch {
       showToast("Xóa tài khoản thất bại", "danger", "Lỗi");
     } finally {
+      setLoading(false);
     }
   };
 
