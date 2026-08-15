@@ -30,12 +30,12 @@ public class UserController {
     private final UserMapper userMapper;
 
     // @PreAuthorize("hasAnyAuthority('CREATE_USER')")
-    @PreAuthorize("hasAnyAuthority('UPDATE_USER')")
+    // @PreAuthorize("hasAnyAuthority('UPDATE_USER')")
     @PutMapping("/{id}")
     public ApiResponse<UserResponse> updateUser(@RequestBody UserRequest request,
             @PathVariable(value = "id") Long userId, Principal principal) {
         UserResponse user = userService.getUserByUsername(principal.getName());
-        if (user.getId() != userId) {
+        if (user.getId() != userId && !user.getRoles().contains("ADMIN")) {
             throw new ForbiddenExcepition("Không thể cập nhật thông tin tài khoản này!");
         }
         return ApiResponse.success("Cập nhật thông tin thành công!", userService.updateUser(userId, request));

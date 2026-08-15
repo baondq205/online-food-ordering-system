@@ -16,14 +16,13 @@ import com.ndqb.foodordering.service.UserService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -35,6 +34,13 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
     private final CustomerService customerService;
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<UserResponse> getUsers(Map<String, String> params, Pageable pageable) {
+        Specification<User> spec = UserSpecification.getUsers(params);
+        return userRepo.findAll(spec, pageable).map(userMapper::toResponse);
+    }
 
     @Override
     public User getUserById(Long id) {
@@ -65,7 +71,7 @@ public class UserServiceImpl implements UserService {
         Role customerRole = roleRepository.findById(2L)
                 .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại"));
         user.getRoles().add(customerRole);
-
+        user.setCreatedAt(LocalDateTime.now());
         User savedUser = userRepo.save(user);
         customerService.createCustomer(savedUser);
 
@@ -73,6 +79,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserResponse updateUser(Long userId, UserRequest request) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại!"));
@@ -148,11 +155,6 @@ public class UserServiceImpl implements UserService {
        userRepo.save(user);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Page<UserResponse> getUsers(Map<String, String> params, Pageable pageable) {
-        Specification<User> spec = UserSpecification.getUsers(params);
-        return userRepo.findAll(spec, pageable).map(userMapper::toResponse);
-    }
+    
 
 }

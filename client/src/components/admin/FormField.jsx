@@ -110,6 +110,54 @@ function FormField({
                   );
                 })}
               </Form.Select>
+            ) : field.type === "button-group" ? (
+              <div className="d-flex flex-wrap gap-2">
+                {field.options?.map((option, index) => {
+                  const normalized = normalizeOption(option);
+                  const selected = Array.isArray(value)
+                    ? value.includes(normalized.value)
+                    : false;
+                  return (
+                    <Button
+                      key={normalized.value || index}
+                      type="button"
+                      size="sm"
+                      variant={selected ? "dark" : "outline-secondary"}
+                      disabled={isDisabled}
+                      className="role-toggle-btn"
+                      style={{
+                        borderRadius: "8px",
+                        fontWeight: 600,
+                        fontSize: "13px",
+                        padding: "6px 16px",
+                        ...(selected
+                          ? {
+                              backgroundColor: "var(--admin-accent, #df451d)",
+                              borderColor: "var(--admin-accent, #df451d)",
+                              color: "#fff",
+                            }
+                          : {}),
+                      }}
+                      onClick={() => {
+                        const current = Array.isArray(value) ? [...value] : [];
+                        if (selected) {
+                          handleChange(
+                            field.name,
+                            current.filter((v) => v !== normalized.value),
+                          );
+                        } else {
+                          handleChange(field.name, [
+                            ...current,
+                            normalized.value,
+                          ]);
+                        }
+                      }}
+                    >
+                      {normalized.label}
+                    </Button>
+                  );
+                })}
+              </div>
             ) : (
               <Form.Control
                 type={field.type || "text"}

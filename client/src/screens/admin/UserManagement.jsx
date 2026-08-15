@@ -33,8 +33,16 @@ const USER_COLUMNS = [
         ? roles.map((role) => ROLE_LABELS[role] || role).join(", ")
         : "Chưa có quyền",
   },
+  {
+    key: "createdAt",
+    label: "Thời gian tạo",
+    render: (createdAt) => createdAt.toLocaleString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }),
+  }
 ];
-
 
 function UserManagement() {
   const [role, setRole] = useState("");
@@ -52,8 +60,8 @@ function UserManagement() {
   const [formErrors, setFormErrors] = useState({});
   const [sortConfig, setSortConfig] = useState({
     sortBy: "id",
-    sortDir: "asc"
-  })
+    sortDir: "asc",
+  });
   //=======================================================
 
   useEffect(() => {
@@ -93,7 +101,7 @@ function UserManagement() {
           roleId: selectedRoleId,
           page: currentPage - 1,
           ...sortConfig,
-          size: 10
+          size: 10,
         },
       });
       const pageData = response.data;
@@ -134,6 +142,40 @@ function UserManagement() {
       }
     } catch (error) {
       showToast("Tạo người dùng thất bại", "danger", "Lỗi");
+    } finally {
+      setLoading(false);
+      setSelectedUser(null);
+    }
+  };
+
+  const handleUpdate = async (values) => {
+    try {
+      setLoading(true);
+      const payload = {
+        fullName: values.fullName,
+        email: values.email,
+        phone: values.phone,
+      };
+
+      const response = await authApis.put(
+        USER_ENDPOINTS.UPDATE(values.id),
+        payload,
+      );
+      if (response.status === 200 || response.data.success === true) {
+        showToast("Cập nhật người dùng thành công", "success", "Thông báo");
+        setUsers((current) =>
+          current.map((user) =>
+            user.id === values.id ? { ...user, ...values } : user,
+          ),
+        );
+      }
+    } catch (error) {
+      console.log(error);
+      showToast(
+        `Cập nhật người dùng thất bại: ${error.response.detail}`,
+        "danger",
+        "Lỗi",
+      );
     } finally {
       setLoading(false);
       setSelectedUser(null);
@@ -183,28 +225,6 @@ function UserManagement() {
     setRole("");
   };
 
-  const handleSubmit = (values) => {
-    if (values.id) {
-      setUsers((current) =>
-        current.map((user) =>
-          user.id === values.id ? { ...user, ...values } : user,
-        ),
-      );
-    } else {
-      const nextId = Date.now();
-      setUsers((current) => [
-        {
-          id: nextId,
-          joined: new Date().toLocaleDateString("vi-VN"),
-          status: "Hoạt động",
-          ...values,
-        },
-        ...current,
-      ]);
-    }
-    setSelectedUser(null);
-  };
-
   const userInfoFields = useMemo(() => {
     const fields = [
       { name: "id", type: "hidden" },
@@ -247,17 +267,19 @@ function UserManagement() {
         required: true,
       },
       {
-        name: "role",
+        name: "roleIds",
         label: "Vai trò",
-        type: "select",
+        type: "button-group",
         required: true,
-        options: ["Khách hàng", "Chủ nhà hàng", "Giao hàng"],
-        placeholder: "Chọn vai trò",
+        disabled: selectedUser?.roles?.includes("ADMIN"),
+        options: roles
+          .filter((r) => r.name !== "Quản trị viên")
+          .map((r) => ({ value: r.id, label: r.name })),
       },
     );
 
     return fields;
-  }, [selectedUser]);
+  }, [selectedUser, roles]);
 
   return (
     <div className="admin-page user-management">
@@ -328,7 +350,7 @@ function UserManagement() {
               });
 
               if (isConfirmed) {
-                handleSubmit(userInfo);
+                handleUpdate(userInfo);
               }
             } else {
               const isConfirmed = await confirm({

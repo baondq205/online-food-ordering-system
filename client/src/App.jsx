@@ -2,6 +2,7 @@ import './App.css'
 import Home from './screens/Home/Home'
 import Login from './screens/User/Login'
 import Register from './screens/User/Register'
+import Profile from './screens/User/Profile'
 import { Route, Routes } from 'react-router-dom'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import AdminLayout from './screens/admin/AdminLayout'
@@ -19,6 +20,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/profile" element={<Profile />} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<DashBoard />} />
         <Route path="orders" element={<OrderManagement />} />

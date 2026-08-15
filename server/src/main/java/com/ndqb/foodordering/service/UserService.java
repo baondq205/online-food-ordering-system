@@ -10,12 +10,19 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface UserService {
-    User getUserById(Long id);
-    UserResponse getUserByUsername(String username);
-    UserResponse createUser(UserRequest rq);
-    UserResponse updateUser(Long userId,UserRequest rq);
     Page<UserResponse> getUsers(Map<String, String> params, Pageable pageable);
+
+    User getUserById(Long id);
+
+    UserResponse getUserByUsername(String username);
+
+    UserResponse createUser(UserRequest rq);
+
+    UserResponse updateUser(Long userId, UserRequest rq);
+
     UserResponse setUserRole(Long userId, Set<Long> roleIds);
+
     UserResponse removeUserRole(Long userId, Set<Long> roleIds);
+
     void deleteUser(Long id);
 }

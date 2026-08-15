@@ -1,84 +1,85 @@
-import { Pagination } from "react-bootstrap";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import "./AdminPagination.css";
 
 function AdminPagination({ page = 0, totalPages, onPageChange }) {
-  const renderPaginationItems = () => {
-    let items = [];
+  if (totalPages <= 0) return null;
 
-    if (totalPages <= 0) return items;
+  const getPageNumbers = () => {
+    const pages = [];
 
-    let startPage = Math.max(2, page - 1);
-    let endPage = Math.min(totalPages - 1, page + 1);
-
-    if (page === 1) {
-      endPage = Math.min(totalPages - 1, page + 2);
-    }
-    if (page === totalPages) {
-      startPage = Math.max(2, page - 2);
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+      return pages;
     }
 
-    items.push(
-      <Pagination.Item
-        key={1}
-        active={page === 1}
-        onClick={() => onPageChange(1)}
-      >
-        1
-      </Pagination.Item>
-    );
+    pages.push(1);
 
-    if (startPage > 2) {
-      items.push(<Pagination.Ellipsis key="ellipsis-start" disabled />);
+    if (page <= 3) {
+      pages.push(2, 3, 4, "…end");
+    } else if (page >= totalPages - 2) {
+      pages.push("…start", totalPages - 3, totalPages - 2, totalPages - 1);
+    } else {
+      pages.push("…start", page - 1, page, page + 1, "…end");
     }
 
-    for (let i = startPage; i <= endPage; i++) {
-      items.push(
-        <Pagination.Item
-          key={i}
-          active={page === i}
-          onClick={() => onPageChange(i)}
-        >
-          {i}
-        </Pagination.Item>,
-      );
-    }
-
-    if (endPage < totalPages - 1) {
-      items.push(<Pagination.Ellipsis key="ellipsis-end" disabled />);
-    }
-
-    if (totalPages > 1) {
-      items.push(
-        <Pagination.Item
-          key={totalPages}
-          active={page === totalPages}
-          onClick={() => onPageChange(totalPages)}
-        >
-          {totalPages}
-        </Pagination.Item>,
-      );
-    }
-
-    return items;
+    pages.push(totalPages);
+    return pages;
   };
+
+  const pageNumbers = getPageNumbers();
+
   return (
-    <div className="table-pagination d-flex align-items-center mt-3 pb-3">
-      <div className="d-flex justify-content-center flex-grow-1 basis-0">
-        <Pagination size="sm" className="mb-0">
-          <Pagination.Prev
-            disabled={page <= 1}
-            onClick={() => onPageChange(page - 1)}
-          />
+    <div className="admin-pagination-bar">
+      <nav className="admin-pagination" aria-label="Phân trang">
+        <button
+          type="button"
+          className="pg-btn pg-nav"
+          disabled={page <= 1}
+          onClick={() => onPageChange(page - 1)}
+          aria-label="Trang trước"
+        >
+          <CaretLeft size={16} weight="bold" />
+        </button>
 
-          {renderPaginationItems()}
+        {pageNumbers.map((item, idx) => {
+          if (typeof item === "string") {
+            return (
+              <span key={item + idx} className="pg-ellipsis">
+                …
+              </span>
+            );
+          }
 
-          <Pagination.Next
-            disabled={page >= totalPages}
-            onClick={() => onPageChange(page + 1)}
-          />
-        </Pagination>
-      </div>
+          const isActive = item === page;
+          return (
+            <button
+              key={item}
+              type="button"
+              className={`pg-btn pg-num${isActive ? " pg-active" : ""}`}
+              onClick={() => onPageChange(item)}
+              aria-current={isActive ? "page" : undefined}
+              aria-label={`Trang ${item}`}
+            >
+              {item}
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          className="pg-btn pg-nav"
+          disabled={page >= totalPages}
+          onClick={() => onPageChange(page + 1)}
+          aria-label="Trang sau"
+        >
+          <CaretRight size={16} weight="bold" />
+        </button>
+
+        <span className="pg-indicator">{page}</span>
+      </nav>
     </div>
   );
 }
 
 export default AdminPagination;
+

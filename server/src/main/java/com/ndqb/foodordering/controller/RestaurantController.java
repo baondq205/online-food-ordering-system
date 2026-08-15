@@ -42,8 +42,7 @@ public class RestaurantController {
     }
 
     @PutMapping("/{id}/approval")
-    public ApiResponse<RestaurantResponse> approval(@PathVariable("id") Long id,
-            @RequestParam ApprovalStatus status) {
+    public ApiResponse<RestaurantResponse> approval(@PathVariable Long id, @RequestParam ApprovalStatus status) {
         return ApiResponse.success(restaurantService.approvalRestaurant(id, status));
     }
 
