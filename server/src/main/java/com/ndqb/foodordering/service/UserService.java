@@ -25,4 +25,6 @@ public interface UserService {
     UserResponse removeUserRole(Long userId, Set<Long> roleIds);
 
     void deleteUser(Long id);
+
+    void changePassword(String username, String oldPassword, String newPassword);
 }

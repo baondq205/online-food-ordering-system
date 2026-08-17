@@ -74,6 +74,7 @@ function UserManagement() {
           return {
             id: role.id,
             name: roleLabel,
+            roleName: role.roleName,
           };
         });
         setRoles(formattedRoles);
@@ -134,17 +135,18 @@ function UserManagement() {
         password: newUser.password || "Abc123",
         email: newUser.email,
         phone: newUser.phone,
+        roleIds: newUser.roleIds || [],
       });
 
       if (response.status === 201 || response.data.success === true) {
         showToast("Tạo người dùng thành công", "success", "Thông báo");
         loadUsers();
+        setSelectedUser(null);
       }
     } catch (error) {
-      showToast("Tạo người dùng thất bại", "danger", "Lỗi");
+      showToast(error.response?.data?.error || "Tạo người dùng thất bại", "danger", "Lỗi");
     } finally {
       setLoading(false);
-      setSelectedUser(null);
     }
   };
 
@@ -168,17 +170,13 @@ function UserManagement() {
             user.id === values.id ? { ...user, ...values } : user,
           ),
         );
+        setSelectedUser(null);
       }
     } catch (error) {
-      console.log(error);
-      showToast(
-        `Cập nhật người dùng thất bại: ${error.response.detail}`,
-        "danger",
-        "Lỗi",
-      );
+      console.error(error);
+      showToast(error.response?.data?.error || "Cập nhật người dùng thất bại", "danger", "Lỗi");
     } finally {
       setLoading(false);
-      setSelectedUser(null);
     }
   };
 
@@ -210,12 +208,18 @@ function UserManagement() {
 
   const handleOpenCreate = () => {
     setFormErrors({});
-    setSelectedUser({ password: "Abc123" });
+    setSelectedUser({ password: "Abc123", roleIds: [] });
   };
 
   const handleOpenEdit = (user) => {
     setFormErrors({});
-    setSelectedUser(user);
+    const userRoleIds = roles
+      .filter(
+        (r) =>
+          user.roles?.includes(r.roleName) || user.roles?.includes(r.name),
+      )
+      .map((r) => r.id);
+    setSelectedUser({ ...user, roleIds: userRoleIds });
   };
 
   //==========================================================
@@ -350,7 +354,7 @@ function UserManagement() {
               });
 
               if (isConfirmed) {
-                handleUpdate(userInfo);
+                await handleUpdate(userInfo);
               }
             } else {
               const isConfirmed = await confirm({

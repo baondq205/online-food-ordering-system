@@ -94,6 +94,15 @@ authApis.interceptors.response.use(
         isRefreshing = false;
       }
     }
+
+    const errorData = error.response?.data;
+    if (errorData) {
+      error.customMessage =
+        errorData.message || errorData.error || "Đã xảy ra lỗi!";
+      error.fieldErrors = errorData.errors || null;
+      error.apiStatus = errorData.status || error.response?.status;
+    }
+
     return Promise.reject(error);
   },
 );
@@ -144,4 +153,10 @@ export const ORDER_ENDPOINTS = {
 export const RESTAURANT_ENDPOINTS = {
   BASE: "/restaurants",
   APPROVAL: (id) => `/restaurants/${id}/approval`,
+};
+
+export const SHIPPER_ENDPOINTS = {
+  BASE: "/shippers",
+  UPDATE_LOCATION: "/shippers/location",
+  OFFLINE: "/shippers/offline",
 };

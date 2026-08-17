@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +23,7 @@ public class MenuCategoryController {
     private final DishService dishService;
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<MenuCategoryResponse> create(@RequestBody MenuCategoryRequest request) {
         return ApiResponse.created("Thêm danh mục thành công",
                 menuCategoryService.createCategory(request));

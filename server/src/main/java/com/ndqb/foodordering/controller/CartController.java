@@ -11,15 +11,14 @@ import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 
 @RestController
-@RequestMapping("/api/cart")
+@RequestMapping("/api/carts")
 @RequiredArgsConstructor
 @CrossOrigin
 public class CartController {
     private final CartService cartService;
 
-    @PostMapping
+    @PostMapping("/items")
     public ApiResponse<CartResponse> addToCart(Principal principal, @Valid @RequestBody CartItemRequest request) {
-        System.out.println(principal.getName());
         return ApiResponse.success(
                 "Thêm món vào giỏ thành công",
                 cartService.addToCart(
@@ -30,14 +29,13 @@ public class CartController {
         );
     }
 
-    @DeleteMapping("/{dishId}")
-    public ResponseEntity<Void> removeItemFromCart(Principal principal,
-                                             @PathVariable("dishId") Long dishId) {
+    @DeleteMapping("/items/{dishId}")
+    public ResponseEntity<Void> removeItemFromCart(Principal principal, @PathVariable Long dishId) {
         cartService.removeItem(principal.getName(),dishId);
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping
+    @DeleteMapping("/items")
     public ResponseEntity<Void> clearCart(Principal principal) {
         cartService.clearAllCart(principal.getName());
         return ResponseEntity.noContent().build();

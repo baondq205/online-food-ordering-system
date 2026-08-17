@@ -96,9 +96,17 @@ export const validateUserData = (userData = {}, options = {}) => {
     if (passwordError) errors.password = passwordError;
   }
 
-  if (userData.role !== undefined || options.checkRole) {
-    const roleError = validateRole(userData.role);
-    if (roleError) errors.role = roleError;
+  const roleValue =
+    userData.roleIds !== undefined ? userData.roleIds : userData.role;
+  if (roleValue !== undefined || options.checkRole) {
+    const roleError = validateRole(roleValue);
+    if (roleError) {
+      if (userData.roleIds !== undefined) {
+        errors.roleIds = roleError;
+      } else {
+        errors.role = roleError;
+      }
+    }
   }
 
   return {

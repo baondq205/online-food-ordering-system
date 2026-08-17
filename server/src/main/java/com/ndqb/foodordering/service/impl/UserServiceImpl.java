@@ -43,8 +43,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public User getUserById(Long id) {
-        return userRepo.findById(id).orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
+        return userRepo.findById(id)
+        .orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
     }
 
     @Override
@@ -57,20 +59,28 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserResponse createUser(UserRequest rq) {
-        User user = new User();
-        if (userRepo.existsByUsername(rq.getUsername())) {
+    public UserResponse createUser(UserRequest request) {
+        if (userRepo.existsByUsername(request.getUsername())) {
             throw new DuplicateResourceException("Tên tài khoản đã tồn tại");
         }
+        User user = new User();
+        user.setFullName(request.getFullName());
+        user.setUsername(request.getUsername());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setEmail(request.getEmail());
+        user.setPhone(request.getPhone());
+        if (request.getRoleIds() != null) {
+            List<Role> roles = new ArrayList<>();
+            for (Long roleId : request.getRoleIds()) {
+                roleRepository.findById(roleId).ifPresent(roles::add);
+            }
+            user.getRoles().addAll(roles);
+        } else {
+            Role customerRole = roleRepository.findById(2L)
+                    .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại"));
+            user.getRoles().add(customerRole);
+        }
 
-        user.setFullName(rq.getFullName());
-        user.setUsername(rq.getUsername());
-        user.setPassword(passwordEncoder.encode(rq.getPassword()));
-        user.setEmail(rq.getEmail());
-        user.setPhone(rq.getPhone());
-        Role customerRole = roleRepository.findById(2L)
-                .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại"));
-        user.getRoles().add(customerRole);
         user.setCreatedAt(LocalDateTime.now());
         User savedUser = userRepo.save(user);
         customerService.createCustomer(savedUser);
@@ -155,6 +165,22 @@ public class UserServiceImpl implements UserService {
        userRepo.save(user);
     }
 
-    
+    @Override
+    @Transactional
+    public void changePassword(String username, String oldPassword, String newPassword) {
+        User user = userRepo.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException("Người dùng không tồn tại"));
 
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Mật khẩu không trùng khớp");
+        }
+
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Mật khẩu mới không thể trùng với mật khẩu cũ");
+        }
+        else {
+            user.setPassword(passwordEncoder.encode(newPassword));
+        }
+        userRepo.save(user);
+    }
 }

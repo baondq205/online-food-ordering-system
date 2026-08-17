@@ -2,12 +2,14 @@ package com.ndqb.foodordering.controller;
 
 import java.security.Principal;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ndqb.foodordering.dto.request.OrderRequest;
@@ -20,7 +22,7 @@ import com.ndqb.foodordering.service.OrderService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("api/orders")
+@RequestMapping("/api/orders")
 @RequiredArgsConstructor
 @CrossOrigin
 public class OrderController {
@@ -28,6 +30,7 @@ public class OrderController {
     private final CustomerService customerService;
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<OrderResponse> order(@RequestBody OrderRequest request, Principal principal) {
         Customer customer = customerService.getCustomerByUserName(principal.getName()); 
         OrderResponse response = orderService.createOrder(customer.getId(), request);
