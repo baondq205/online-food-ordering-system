@@ -151,7 +151,8 @@ export const ORDER_ENDPOINTS = {
 };
 
 export const RESTAURANT_ENDPOINTS = {
-  BASE: "/restaurants",
+  GET: "/restaurants",
+  CREATE: "/restaurants",
   APPROVAL: (id) => `/restaurants/${id}/approval`,
 };
 
@@ -159,4 +160,10 @@ export const SHIPPER_ENDPOINTS = {
   BASE: "/shippers",
   UPDATE_LOCATION: "/shippers/location",
   OFFLINE: "/shippers/offline",
-};
+};
+
+export const MAPBOX_ENDPOINTS = {
+  SUGGEST: "/mapbox/suggest",
+  RETRIEVE: (id) => `/mapbox/retrieve/${id}`,
+  DIRECTION: "/mapbox/directions"
+}

@@ -23,19 +23,13 @@ public class Restaurant {
     @Column(name = "name", nullable = false, length = Integer.MAX_VALUE)
     private String name;
 
-    @Column(name = "street", nullable = false, length = Integer.MAX_VALUE)
-    private String street;
+    @Column(name = "address", length = Integer.MAX_VALUE)
+    private String address;
 
-    @Column(name = "district", nullable = false, length = Integer.MAX_VALUE)
-    private String district;
-
-    @Column(name = "city", nullable = false, length = Integer.MAX_VALUE)
-    private String city;
-
-    @Column(name = "latitude", nullable = false)
+    @Column(name = "latitude")
     private BigDecimal latitude;
 
-    @Column(name = "longitude", nullable = false)
+    @Column(name = "longitude")
     private BigDecimal longitude;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

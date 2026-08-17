@@ -1,6 +1,6 @@
 package com.ndqb.foodordering.service.impl;
 
-import com.ndqb.foodordering.dto.request.RestaurantRequest;
+import com.ndqb.foodordering.dto.request.RegisterRestaurantRequest;
 import com.ndqb.foodordering.dto.response.RestaurantResponse;
 import com.ndqb.foodordering.enums.ApprovalStatus;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
@@ -45,20 +45,16 @@ public class RestaurantServiceImpl implements RestaurantService {
 
     @Override
     @Transactional
-    public RestaurantResponse createRestaurant(RestaurantRequest request) {
+    public RestaurantResponse createRestaurant(RegisterRestaurantRequest request) {
         Merchant owner = merchantService.createMerchant(request.getOwner());
-
         Restaurant restaurant = new Restaurant();
-
-        restaurant.setName(request.getName());
-        restaurant.setStreet(request.getStreet());
-        restaurant.setDistrict(request.getDistrict());
-        restaurant.setCity(request.getCity());
         restaurant.setOwner(owner);
+        restaurant.setName(request.getName());
+        restaurant.setAddress(request.getAddress());
+        restaurant.setLatitude(request.getLatitude());
+        restaurant.setLongitude(request.getLongitude());
         restaurant.setApprovalStatus(ApprovalStatus.PENDING);
-
-        restaurant = restaurantRepository.save(restaurant);
-        return restaurantMapper.toResponse(restaurant);
+        return restaurantMapper.toResponse(restaurantRepository.save(restaurant));
     }
 
     @Override
@@ -69,7 +65,6 @@ public class RestaurantServiceImpl implements RestaurantService {
         if (status == ApprovalStatus.APPROVED) {
             restaurant.setCreatedAt(LocalDate.now());
         }
-
         Restaurant savedRestaurant = restaurantRepository.save(restaurant);
         return restaurantMapper.toResponse(savedRestaurant);
     }

@@ -1,6 +1,6 @@
 package com.ndqb.foodordering.controller;
 
-import com.ndqb.foodordering.dto.request.RestaurantRequest;
+import com.ndqb.foodordering.dto.request.RegisterRestaurantRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.RestaurantResponse;
 import com.ndqb.foodordering.enums.ApprovalStatus;
@@ -38,7 +38,7 @@ public class RestaurantController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<RestaurantResponse> create(@Valid @RequestBody RestaurantRequest request) {
+    public ApiResponse<RestaurantResponse> create(@Valid @RequestBody RegisterRestaurantRequest request) {
         return ApiResponse.created("Đăng kí quán thành công",
                 restaurantService.createRestaurant(request));
     }

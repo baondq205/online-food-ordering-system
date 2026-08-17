@@ -1,6 +1,6 @@
 package com.ndqb.foodordering.service;
 
-import com.ndqb.foodordering.dto.request.RestaurantRequest;
+import com.ndqb.foodordering.dto.request.RegisterRestaurantRequest;
 import com.ndqb.foodordering.dto.response.RestaurantResponse;
 import com.ndqb.foodordering.enums.ApprovalStatus;
 import com.ndqb.foodordering.pojo.Restaurant;
@@ -15,7 +15,7 @@ public interface RestaurantService {
 
     Restaurant getRestaurantById(Long restaurantId);
 
-    RestaurantResponse createRestaurant(RestaurantRequest request);
+    RestaurantResponse createRestaurant(RegisterRestaurantRequest request);
 
     RestaurantResponse approvalRestaurant(Long restaurantId, ApprovalStatus status);
 }
