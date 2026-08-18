@@ -7,10 +7,13 @@ import {
   PlusCircleIcon,
   XIcon,
 } from "@phosphor-icons/react";
+import AddressSearchInput from "../AddressSearchInput";
+
+const DEFAULT_INITIAL_VALUES = {};
 
 function FormField({
   fields = [],
-  initialValues = {},
+  initialValues = DEFAULT_INITIAL_VALUES,
   isCreate = false,
   isEdit = false,
   isView = true,
@@ -22,8 +25,11 @@ function FormField({
 
   useEffect(() => {
     setValues({ ...initialValues });
+  }, [initialValues]);
+
+  useEffect(() => {
     setIsEditing(isEdit);
-  }, [initialValues, isEdit]);
+  }, [isEdit]);
 
   const handleChange = (name, newValue) => {
     setValues((prevValues) => ({
@@ -76,7 +82,24 @@ function FormField({
               <Form.Label className="fw-semibold">{field.label}</Form.Label>
             )}
 
-            {field.type === "textarea" ? (
+            {field.type === "address-suggest" ? (
+              <AddressSearchInput
+                value={value}
+                disabled={isDisabled}
+                isInvalid={Boolean(fieldError)}
+                placeholder={field.placeholder}
+                onChangeText={(text) => {
+                  handleChange(field.name, text);
+                  handleChange("latitude", null);
+                  handleChange("longitude", null);
+                }}
+                onSelectAddress={(detail) => {
+                  handleChange(field.name, detail.fullAddress || detail.name || "");
+                  handleChange("latitude", detail.latitude);
+                  handleChange("longitude", detail.longitude);
+                }}
+              />
+            ) : field.type === "textarea" ? (
               <Form.Control
                 as="textarea"
                 rows={field.rows || 3}
