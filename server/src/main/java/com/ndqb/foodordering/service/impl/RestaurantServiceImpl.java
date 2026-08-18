@@ -47,25 +47,19 @@ public class RestaurantServiceImpl implements RestaurantService {
     @Transactional
     public RestaurantResponse createRestaurant(RegisterRestaurantRequest request) {
         Merchant owner = merchantService.createMerchant(request.getOwner());
-        Restaurant restaurant = new Restaurant();
-        restaurant.setOwner(owner);
-        restaurant.setName(request.getName());
-        restaurant.setAddress(request.getAddress());
-        restaurant.setLatitude(request.getLatitude());
-        restaurant.setLongitude(request.getLongitude());
-        restaurant.setApprovalStatus(ApprovalStatus.PENDING);
+        Restaurant restaurant = restaurantMapper.toEntity(request, owner);
         return restaurantMapper.toResponse(restaurantRepository.save(restaurant));
     }
 
     @Override
-    public RestaurantResponse approvalRestaurant(Long restaurantId, ApprovalStatus status) {
+    @Transactional
+    public RestaurantResponse approvalRestaurant(Long restaurantId, String status) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Quán không tồn tại"));
-        restaurant.setApprovalStatus(status);
-        if (status == ApprovalStatus.APPROVED) {
+        restaurant.setApprovalStatus(ApprovalStatus.valueOf(status));
+        if (ApprovalStatus.valueOf(status) == ApprovalStatus.APPROVED) {
             restaurant.setCreatedAt(LocalDate.now());
         }
-        Restaurant savedRestaurant = restaurantRepository.save(restaurant);
-        return restaurantMapper.toResponse(savedRestaurant);
+        return restaurantMapper.toResponse(restaurant);
     }
 }

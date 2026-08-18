@@ -3,7 +3,6 @@ package com.ndqb.foodordering.controller;
 import com.ndqb.foodordering.dto.request.RegisterRestaurantRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.RestaurantResponse;
-import com.ndqb.foodordering.enums.ApprovalStatus;
 import com.ndqb.foodordering.service.RestaurantService;
 import com.ndqb.foodordering.utils.PageableUtil;
 
@@ -43,8 +42,8 @@ public class RestaurantController {
                 restaurantService.createRestaurant(request));
     }
 
-    @PutMapping("/{id}/approval")
-    public ApiResponse<RestaurantResponse> approval(@PathVariable Long id, @RequestParam ApprovalStatus status) {
+    @PatchMapping("/{id}/approval")
+    public ApiResponse<RestaurantResponse> approval(@PathVariable Long id, @RequestParam String status) {
         return ApiResponse.success(restaurantService.approvalRestaurant(id, status));
     }
 

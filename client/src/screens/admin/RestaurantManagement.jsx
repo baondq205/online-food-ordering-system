@@ -164,7 +164,7 @@ function RestaurantManagement() {
     const loadRestaurants = async () => {
       setLoading(true);
       try {
-        const response = await authApis.get(RESTAURANT_ENDPOINTS.BASE, {
+        const response = await authApis.get(RESTAURANT_ENDPOINTS.GET, {
           params: {
             ...filters,
             ...apiSortConfig,
@@ -199,13 +199,53 @@ function RestaurantManagement() {
     return restaurants;
   }, [restaurants, sortConfig]);
 
-  const isPendingRestaurant = selectedRestaurant?.status === "PENDING";
-  const isApprovedRestaurant = selectedRestaurant?.status === "APPROVED" 
+  const isPendingRestaurant = selectedRestaurant?.approvalStatus === "PENDING";
+  const isApprovedRestaurant = selectedRestaurant?.approvalStatus === "APPROVED" 
 
   const handleReasonAction = () => {
     setReasonDialogTitle(
       isPendingRestaurant ? "Từ chối nhà hàng" : "Khóa nhà hàng",
     );
+  };
+
+  const confirmApprovalStatus = async (approvalStatus) => {
+    if (!selectedRestaurant) return;
+    setLoading(true);
+
+    try {
+      await authApis.patch(
+        RESTAURANT_ENDPOINTS.APPROVAL(selectedRestaurant.id),
+        null,
+        {
+          params: {
+            status: approvalStatus,
+          },
+        }
+      );
+      if (approvalStatus === "APPROVED") {
+        showToast("Đã chấp nhận yêu cầu đăng ký quán", "success", "Thông báo");
+      } else if (approvalStatus === "REJECTED") {
+        showToast("Đã từ chối yêu cầu đăng ký quán", "success", "Thông báo");
+      } else {
+        showToast("Đã khóa hoạt động của quán", "success", "Thông báo");
+      }
+      setRestaurants((prev) =>
+        prev.map((r) =>
+          r.id === selectedRestaurant.id
+            ? { ...r, approvalStatus: approvalStatus }
+            : r
+        )
+      );
+      setSelectedRestaurant(null);
+    } catch (error) {
+      showToast(
+        `Lỗi ${error.response?.data?.error || error.response?.data?.message || error.message}`,
+        "danger",
+        "Đã xảy ra lỗi"
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -277,13 +317,21 @@ function RestaurantManagement() {
         />
         <div className="d-flex justify-content-end mt-3 gap-2">
           {isPendingRestaurant && (
-            <CustomButton variant="success" loading={loading}>
-              <CheckIcon/>
+            <CustomButton
+              variant="success"
+              loading={loading}
+              onClick={() => confirmApprovalStatus("APPROVED")}
+            >
+              <CheckIcon />
               Xét duyệt
             </CustomButton>
           )}
           {isApprovedRestaurant && (
-            <CustomButton variant="danger" loading={loading}>
+            <CustomButton
+              variant="danger"
+              loading={loading}
+              onClick={() => confirmApprovalStatus("SUSPENDED")}
+            >
               <LockKeyIcon />
               Dừng hoạt động
             </CustomButton>

@@ -1,7 +1,8 @@
 import FormField from "../../components/admin/FormField";
 import { authApis, RESTAURANT_ENDPOINTS } from "../../configs/Apis";
-import Header from "../../components/Header"
-import Footer from "../../components/Footer"
+import Header from "../../components/Header";
+import Footer from "../../components/Footer";
+import { useMyUser } from "../../contexts/MyUserContext";
 
 const REGISTER_FORM = [
   {
@@ -19,14 +20,21 @@ const REGISTER_FORM = [
   {
     name: "address",
     label: "Địa chỉ",
-    type: "address-suggest", // <-- Kích hoạt gợi ý Mapbox
+    type: "address-suggest",
     placeholder: "Nhập địa chỉ quán để tìm kiếm gợi ý...",
     required: true,
   },
 ];
 
 function RegisterRestaurant() {
+  const { user } = useMyUser();
+
   const handleRegister = async (formValues) => {
+    if (!user || !user.id) {
+      alert("Vui lòng đăng nhập trước khi đăng ký thông tin kinh doanh!");
+      return;
+    }
+
     if (!formValues.latitude || !formValues.longitude) {
       alert(
         "Vui lòng chọn một địa chỉ cụ thể từ danh sách gợi ý để có tọa độ quán!",
@@ -36,6 +44,7 @@ function RegisterRestaurant() {
     try {
       const payload = {
         owner: {
+          id: user.id,
           cccd: formValues.cccd?.trim(),
         },
         name: formValues.name?.trim(),
@@ -69,6 +78,6 @@ function RegisterRestaurant() {
       <Footer />
     </>
   );
-}
+};
 
 export default RegisterRestaurant;

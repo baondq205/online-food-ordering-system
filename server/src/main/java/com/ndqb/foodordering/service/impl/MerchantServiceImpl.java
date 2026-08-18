@@ -29,13 +29,22 @@ public class MerchantServiceImpl implements MerchantService {
     @Override
     @Transactional
     public Merchant createMerchant(MerchantRequest request) {
-        User user = userService.getUserById(request.getId());
-        Merchant merchant = new Merchant();
+        return merchantRepository.findById(request.getId())
+                .map(existingMerchant -> {
+                    if (request.getCccd() != null && !request.getCccd().isBlank()) {
+                        existingMerchant.setCccd(request.getCccd());
+                    }
+                    return merchantRepository.save(existingMerchant);
+                })
+                .orElseGet(() -> {
+                    User user = userService.getUserById(request.getId());
+                    Merchant merchant = new Merchant();
 
-        merchant.setUser(user);
-        merchant.setName(user.getFullName());
-        merchant.setCccd(request.getCccd());
-        user.getRoles().add(roleService.getRoleById(3L));
-        return merchantRepository.save(merchant);
+                    merchant.setUser(user);
+                    merchant.setName(user.getFullName());
+                    merchant.setCccd(request.getCccd());
+                    user.getRoles().add(roleService.getRoleById(3L));
+                    return merchantRepository.save(merchant);
+                });
     }
 }

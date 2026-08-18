@@ -43,7 +43,7 @@ function AddressSearchInput({
       } finally {
         setIsLoading(false);
       }
-    }, 400);
+    }, 500);
 
     return () => clearTimeout(timer);
   }, [query, sessionToken]);

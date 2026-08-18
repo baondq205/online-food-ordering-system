@@ -15,9 +15,7 @@ import lombok.Setter;
 public class RestaurantResponse {
     private Long id;
     private String name;
-    private String street;
-    private String district;
-    private String city;
+    private String address;
     private String ownerName;
     private ApprovalStatus approvalStatus;
     private Boolean isOpen;

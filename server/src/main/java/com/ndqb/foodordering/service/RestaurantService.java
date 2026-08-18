@@ -2,7 +2,6 @@ package com.ndqb.foodordering.service;
 
 import com.ndqb.foodordering.dto.request.RegisterRestaurantRequest;
 import com.ndqb.foodordering.dto.response.RestaurantResponse;
-import com.ndqb.foodordering.enums.ApprovalStatus;
 import com.ndqb.foodordering.pojo.Restaurant;
 
 import java.util.Map;
@@ -17,5 +16,5 @@ public interface RestaurantService {
 
     RestaurantResponse createRestaurant(RegisterRestaurantRequest request);
 
-    RestaurantResponse approvalRestaurant(Long restaurantId, ApprovalStatus status);
+    RestaurantResponse approvalRestaurant(Long restaurantId, String status);
 }
