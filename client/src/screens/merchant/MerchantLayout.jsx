@@ -92,7 +92,7 @@ export default function MerchantLayout() {
 
         {/* Content Area */}
         <main className="admin-main">
-          <Outlet />
+          <Outlet context={{ restaurant }}/>
         </main>
       </div>
     </div>

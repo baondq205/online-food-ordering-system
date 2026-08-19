@@ -153,6 +153,7 @@ export const RESTAURANT_ENDPOINTS = {
   GET: "/restaurants",
   INFO: "/restaurants/info",
   CREATE: "/restaurants",
+  GET_CATES: (id) => `/restaurants/${id}/categories`,
   APPROVAL: (id) => `/restaurants/${id}/approval`,
 };
 

@@ -1,14 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { Button, Form, Modal, Badge, InputGroup, Table } from "react-bootstrap";
 import {
-  Button,
-  Form,
-  Modal,
-  Badge,
-  InputGroup,
-  Table,
-} from "react-bootstrap";
-import {
-  Plus,
   PencilSimple,
   Trash,
   Eye,
@@ -26,9 +18,16 @@ import {
 import { PageHeader, AddButton, EmptyState } from "../admin/AdminComponents";
 import { useToast } from "../../contexts/ToastContext";
 import { useConfirm } from "../../contexts/ConfirmContext";
-import { authApis, CATE_ENDPOINTS, DISH_ENDPOINTS } from "../../configs/Apis";
+import {
+  authApis,
+  CATE_ENDPOINTS,
+  DISH_ENDPOINTS,
+  RESTAURANT_ENDPOINTS,
+} from "../../configs/Apis";
 import { formatVND } from "../admin/mockData";
 import "./MenuManagement.css";
+import { useOutletContext } from "react-router-dom";
+import CategoryPanel from "../../components/restaurant/CategoryPanel";
 
 // Dữ liệu mẫu khởi tạo phong phú
 const INITIAL_CATEGORIES = [
@@ -46,8 +45,10 @@ const INITIAL_DISHES = [
     categoryId: 1,
     categoryName: "Món chính & Cơm",
     price: 55000,
-    description: "Cơm tấm hạt dẻo thơm, sườn nướng mật ong đậm đà, bì giòn, chả trứng hấp béo ngậy kèm nước mắm chua ngọt.",
-    imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+    description:
+      "Cơm tấm hạt dẻo thơm, sườn nướng mật ong đậm đà, bì giòn, chả trứng hấp béo ngậy kèm nước mắm chua ngọt.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
     isAvailable: true,
     createdAt: "2026-08-10",
   },
@@ -57,8 +58,10 @@ const INITIAL_DISHES = [
     categoryId: 2,
     categoryName: "Bún - Phở - Mì",
     price: 60000,
-    description: "Nước dùng ninh xương 24h thơm hương quế hồi, thịt bò tái mềm tươi ngon và nạm giòn sần sật.",
-    imageUrl: "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=600&q=80",
+    description:
+      "Nước dùng ninh xương 24h thơm hương quế hồi, thịt bò tái mềm tươi ngon và nạm giòn sần sật.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=600&q=80",
     isAvailable: true,
     createdAt: "2026-08-11",
   },
@@ -68,8 +71,10 @@ const INITIAL_DISHES = [
     categoryId: 2,
     categoryName: "Bún - Phở - Mì",
     price: 50000,
-    description: "Chả viên nướng than hoa thơm lừng ăn kèm bún tươi, đu đủ cà rốt giòn ngọt và rau sống các loại.",
-    imageUrl: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80",
+    description:
+      "Chả viên nướng than hoa thơm lừng ăn kèm bún tươi, đu đủ cà rốt giòn ngọt và rau sống các loại.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80",
     isAvailable: true,
     createdAt: "2026-08-12",
   },
@@ -79,8 +84,10 @@ const INITIAL_DISHES = [
     categoryId: 3,
     categoryName: "Món khai vị & Ăn vặt",
     price: 45000,
-    description: "Vỏ nem giòn tan, nhân thịt băm, mộc nhĩ, miến xào thơm ngon ăn kèm sốt chấm hảo hạng.",
-    imageUrl: "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80",
+    description:
+      "Vỏ nem giòn tan, nhân thịt băm, mộc nhĩ, miến xào thơm ngon ăn kèm sốt chấm hảo hạng.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80",
     isAvailable: true,
     createdAt: "2026-08-13",
   },
@@ -90,8 +97,10 @@ const INITIAL_DISHES = [
     categoryId: 4,
     categoryName: "Đồ uống & Trà sữa",
     price: 35000,
-    description: "Trà đào thơm nức hòa quyện cùng vị thanh mát của cam tươi và hương thơm sả dễ chịu.",
-    imageUrl: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80",
+    description:
+      "Trà đào thơm nức hòa quyện cùng vị thanh mát của cam tươi và hương thơm sả dễ chịu.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80",
     isAvailable: true,
     createdAt: "2026-08-14",
   },
@@ -101,8 +110,10 @@ const INITIAL_DISHES = [
     categoryId: 5,
     categoryName: "Tráng miệng",
     price: 32000,
-    description: "Từng miếng khúc bạch phô mai béo ngậy, hạt hạnh nhân giòn rụm kết hợp nước đường phèn nhãn ngọt mát.",
-    imageUrl: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
+    description:
+      "Từng miếng khúc bạch phô mai béo ngậy, hạt hạnh nhân giòn rụm kết hợp nước đường phèn nhãn ngọt mát.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
     isAvailable: false,
     createdAt: "2026-08-15",
   },
@@ -113,20 +124,14 @@ export default function MenuManagement() {
   const confirm = useConfirm();
 
   // States
-  const [categories, setCategories] = useState(INITIAL_CATEGORIES);
+  const [categories, setCategories] = useState([]);
   const [dishes, setDishes] = useState(INITIAL_DISHES);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [availabilityFilter, setAvailabilityFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState("default");
   const [viewMode, setViewMode] = useState("grid"); // 'grid' | 'table'
-
-  // Modal States
-  const [categoryModal, setCategoryModal] = useState({
-    show: false,
-    mode: "create", // 'create' | 'edit'
-    category: null,
-  });
+  const { restaurant } = useOutletContext();
   const [dishModal, setDishModal] = useState({
     show: false,
     mode: "create", // 'create' | 'edit'
@@ -136,9 +141,31 @@ export default function MenuManagement() {
     show: false,
     dish: null,
   });
+  
+  //code cua toi
+  useEffect(() => {
+    const loadCategories = async () => {
+      if (!restaurant?.id) return;
+      try {
+        const response = await authApis.get(
+          RESTAURANT_ENDPOINTS.GET_CATES(restaurant.id),
+        );
+        if (response?.data) {
+          setCategories(response.data);
+        }
+      } catch (error) {
+        showToast(
+          `Tải danh mục thất bại: ${error?.response?.data?.error}`,
+          "danger",
+          "Đã xảy ra lỗi",
+        );
+      }
+    };
 
-  // Form States for Category
-  const [categoryForm, setCategoryForm] = useState({ name: "" });
+    loadCategories();
+  }, [restaurant?.id, showToast]);
+
+
 
   // Form States for Dish
   const [dishForm, setDishForm] = useState({
@@ -175,12 +202,17 @@ export default function MenuManagement() {
     return dishes
       .filter((dish) => {
         // Filter by category
-        if (selectedCategory !== "all" && dish.categoryId !== Number(selectedCategory)) {
+        if (
+          selectedCategory !== "all" &&
+          dish.categoryId !== Number(selectedCategory)
+        ) {
           return false;
         }
         // Filter by availability
-        if (availabilityFilter === "available" && !dish.isAvailable) return false;
-        if (availabilityFilter === "unavailable" && dish.isAvailable) return false;
+        if (availabilityFilter === "available" && !dish.isAvailable)
+          return false;
+        if (availabilityFilter === "unavailable" && dish.isAvailable)
+          return false;
 
         // Filter by search query
         if (searchQuery.trim()) {
@@ -200,61 +232,39 @@ export default function MenuManagement() {
   }, [dishes, selectedCategory, availabilityFilter, searchQuery, sortOrder]);
 
   // --- Category Actions ---
-  const handleOpenCreateCategory = () => {
-    setCategoryForm({ name: "" });
-    setCategoryModal({ show: true, mode: "create", category: null });
-  };
-
-  const handleOpenEditCategory = (cate, e) => {
-    e?.stopPropagation();
-    setCategoryForm({ name: cate.name });
-    setCategoryModal({ show: true, mode: "edit", category: cate });
-  };
-
-  const handleSaveCategory = async (e) => {
-    e.preventDefault();
-    if (!categoryForm.name.trim()) {
-      showToast?.("Vui lòng nhập tên danh mục", "danger", "Lỗi");
-      return;
-    }
-
+  const handleSaveCategory = async (name) => {
     try {
-      if (categoryModal.mode === "create") {
-        const newCategory = {
-          id: Date.now(),
-          name: categoryForm.name.trim(),
-        };
+      const response = await authApis.post(CATE_ENDPOINTS.CREATE, {
+        name,
+        restaurantId: restaurant.id,
+      });
+      const newCategory = response?.data;
+      setCategories((prev) => [...prev, newCategory]);
+      showToast(`Đã thêm danh mục: ${newCategory.name}`, "success", "Thông báo");
+    } catch (error) {
+      showToast(
+        `Tạo danh mục thất bại: ${error?.response?.data?.error}`,
+        "danger",
+        "Đã xảy ra lỗi",
+      );
+    }
+  };
 
-        // Call API if available
-        try {
-          await authApis.post(CATE_ENDPOINTS.CREATE, {
-            name: categoryForm.name.trim(),
-          });
-        } catch {
-          // Fallback
-        }
-
-        setCategories((prev) => [...prev, newCategory]);
-        showToast?.("Đã tạo danh mục mới thành công!", "success", "Thông báo");
-      } else {
-        const updatedCategory = {
-          ...categoryModal.category,
-          name: categoryForm.name.trim(),
-        };
-        setCategories((prev) =>
-          prev.map((c) => (c.id === updatedCategory.id ? updatedCategory : c))
-        );
-        // Cập nhật tên danh mục trong các món
-        setDishes((prev) =>
-          prev.map((d) =>
-            d.categoryId === updatedCategory.id
-              ? { ...d, categoryName: updatedCategory.name }
-              : d
-          )
-        );
-        showToast?.("Đã cập nhật danh mục thành công!", "success", "Thông báo");
-      }
-      setCategoryModal({ show: false, mode: "create", category: null });
+  const handleUpdateCategory = async (cateId, newName) => {
+    try {
+      const cate = categories.find((c) => c.id === cateId);
+      const updatedCategory = { ...cate, name: newName };
+      setCategories((prev) =>
+        prev.map((c) => (c.id === cateId ? updatedCategory : c)),
+      );
+      setDishes((prev) =>
+        prev.map((d) =>
+          d.categoryId === cateId
+            ? { ...d, categoryName: newName }
+            : d,
+        ),
+      );
+      showToast?.("Đã cập nhật danh mục thành công!", "success", "Thông báo");
     } catch {
       showToast?.("Thao tác danh mục thất bại!", "danger", "Lỗi");
     }
@@ -290,7 +300,8 @@ export default function MenuManagement() {
   const handleOpenCreateDish = () => {
     setDishForm({
       name: "",
-      categoryId: selectedCategory !== "all" ? selectedCategory : (categories[0]?.id || ""),
+      categoryId:
+        selectedCategory !== "all" ? selectedCategory : categories[0]?.id || "",
       price: "",
       description: "",
       imageUrl: "",
@@ -340,7 +351,9 @@ export default function MenuManagement() {
       return;
     }
 
-    const matchedCate = categories.find((c) => c.id === Number(dishForm.categoryId));
+    const matchedCate = categories.find(
+      (c) => c.id === Number(dishForm.categoryId),
+    );
 
     try {
       if (dishModal.mode === "create") {
@@ -351,7 +364,9 @@ export default function MenuManagement() {
           categoryName: matchedCate?.name || "Chung",
           price: Number(dishForm.price),
           description: dishForm.description.trim(),
-          imageUrl: imagePreview || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+          imageUrl:
+            imagePreview ||
+            "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
           isAvailable: dishForm.isAvailable,
           createdAt: new Date().toISOString().split("T")[0],
         };
@@ -404,7 +419,7 @@ export default function MenuManagement() {
         }
 
         setDishes((prev) =>
-          prev.map((d) => (d.id === updatedDish.id ? updatedDish : d))
+          prev.map((d) => (d.id === updatedDish.id ? updatedDish : d)),
         );
         showToast?.("Đã cập nhật món ăn thành công!", "success", "Thông báo");
       }
@@ -422,12 +437,12 @@ export default function MenuManagement() {
           showToast?.(
             `Đã đổi trạng thái sang "${nextStatus ? "Còn món" : "Tạm hết"}"`,
             nextStatus ? "success" : "warning",
-            "Cập nhật"
+            "Cập nhật",
           );
           return { ...d, isAvailable: nextStatus };
         }
         return d;
-      })
+      }),
     );
   };
 
@@ -448,7 +463,8 @@ export default function MenuManagement() {
   const activeCategoryName =
     selectedCategory === "all"
       ? "Tất cả món ăn"
-      : categories.find((c) => c.id === Number(selectedCategory))?.name || "Danh mục";
+      : categories.find((c) => c.id === Number(selectedCategory))?.name ||
+        "Danh mục";
 
   return (
     <div className="menu-management admin-container">
@@ -458,14 +474,6 @@ export default function MenuManagement() {
         description="Quản lý danh mục, cập nhật giá bán, hình ảnh món ăn và trạng thái phục vụ của nhà hàng."
         actions={
           <div className="d-flex gap-2">
-            <Button
-              variant="outline-dark"
-              className="d-flex align-items-center gap-2"
-              onClick={handleOpenCreateCategory}
-            >
-              <FolderPlus size={18} weight="bold" />
-              Thêm danh mục
-            </Button>
             <AddButton onClick={handleOpenCreateDish} />
           </div>
         }
@@ -517,72 +525,16 @@ export default function MenuManagement() {
       {/* Main Dual Layout: Category Panel + Dishes Area */}
       <div className="menu-layout">
         {/* Left: Category Sidebar Panel */}
-        <div className="category-panel">
-          <div className="category-panel-header">
-            <h3>Danh mục món</h3>
-            <Button
-              variant="link"
-              size="sm"
-              className="p-0 text-decoration-none fw-bold"
-              style={{ color: "var(--admin-accent, var(--color-primary, #16A34A))" }}
-              onClick={handleOpenCreateCategory}
-            >
-              <Plus size={16} weight="bold" className="me-1" />
-              Thêm mới
-            </Button>
-          </div>
-
-          <div className="category-list">
-            {/* All Category Pill */}
-            <div
-              className={`category-item ${selectedCategory === "all" ? "active" : ""}`}
-              onClick={() => setSelectedCategory("all")}
-            >
-              <div className="category-item-content">
-                <SquaresFour size={18} weight="regular" />
-                <span>Tất cả món</span>
-              </div>
-              <span className="category-badge">{dishes.length}</span>
-            </div>
-
-            {/* Category Items */}
-            {categories.map((cate) => (
-              <div
-                key={cate.id}
-                className={`category-item ${selectedCategory === cate.id ? "active" : ""}`}
-                onClick={() => setSelectedCategory(cate.id)}
-              >
-                <div className="category-item-content">
-                  <Tag size={18} weight="regular" />
-                  <span title={cate.name}>{cate.name}</span>
-                </div>
-                <div className="d-flex align-items-center gap-2">
-                  <span className="category-badge">
-                    {categoryDishCount[cate.id] || 0}
-                  </span>
-                  <div className="category-actions">
-                    <button
-                      type="button"
-                      className="category-action-btn"
-                      title="Sửa tên danh mục"
-                      onClick={(e) => handleOpenEditCategory(cate, e)}
-                    >
-                      <PencilSimple size={14} weight="bold" />
-                    </button>
-                    <button
-                      type="button"
-                      className="category-action-btn text-danger"
-                      title="Xóa danh mục"
-                      onClick={(e) => handleDeleteCategory(cate, e)}
-                    >
-                      <Trash size={14} weight="bold" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <CategoryPanel
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+          dishesCount={dishes.length}
+          categoryDishCount={categoryDishCount}
+          onSave={handleSaveCategory}
+          onUpdate={handleUpdateCategory}
+          onDelete={handleDeleteCategory}
+        />
 
         {/* Right: Dishes Main Area */}
         <div className="dishes-panel">
@@ -601,7 +553,12 @@ export default function MenuManagement() {
 
               {/* Status Filter */}
               <Form.Select
-                style={{ width: "auto", minWidth: "140px", height: "42px", borderRadius: "8px" }}
+                style={{
+                  width: "auto",
+                  minWidth: "140px",
+                  height: "42px",
+                  borderRadius: "8px",
+                }}
                 value={availabilityFilter}
                 onChange={(e) => setAvailabilityFilter(e.target.value)}
               >
@@ -612,7 +569,12 @@ export default function MenuManagement() {
 
               {/* Sort Filter */}
               <Form.Select
-                style={{ width: "auto", minWidth: "145px", height: "42px", borderRadius: "8px" }}
+                style={{
+                  width: "auto",
+                  minWidth: "145px",
+                  height: "42px",
+                  borderRadius: "8px",
+                }}
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value)}
               >
@@ -685,7 +647,8 @@ export default function MenuManagement() {
                         className="dish-card-image"
                         loading="lazy"
                         onError={(e) => {
-                          e.target.src = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80";
+                          e.target.src =
+                            "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80";
                         }}
                       />
                     ) : (
@@ -701,14 +664,20 @@ export default function MenuManagement() {
                   </div>
 
                   <div className="dish-card-body">
-                    <span className="dish-category-label">{dish.categoryName}</span>
+                    <span className="dish-category-label">
+                      {dish.categoryName}
+                    </span>
                     <h5 className="dish-name" title={dish.name}>
                       {dish.name}
                     </h5>
-                    <p className="dish-description">{dish.description || "Chưa có mô tả chi tiết."}</p>
+                    <p className="dish-description">
+                      {dish.description || "Chưa có mô tả chi tiết."}
+                    </p>
 
                     <div className="dish-card-footer">
-                      <span className="dish-price">{formatVND(dish.price)}</span>
+                      <span className="dish-price">
+                        {formatVND(dish.price)}
+                      </span>
                       <div className="dish-actions">
                         <button
                           type="button"
@@ -771,7 +740,10 @@ export default function MenuManagement() {
                       </td>
                       <td>
                         <strong className="d-block">{dish.name}</strong>
-                        <small className="text-muted text-truncate d-inline-block" style={{ maxWidth: "260px" }}>
+                        <small
+                          className="text-muted text-truncate d-inline-block"
+                          style={{ maxWidth: "260px" }}
+                        >
                           {dish.description}
                         </small>
                       </td>
@@ -833,49 +805,7 @@ export default function MenuManagement() {
         </div>
       </div>
 
-      {/* --- MODAL 1: Tạo / Sửa Danh mục --- */}
-      <Modal
-        show={categoryModal.show}
-        onHide={() => setCategoryModal({ show: false, mode: "create", category: null })}
-        centered
-      >
-        <Form onSubmit={handleSaveCategory}>
-          <Modal.Header closeButton>
-            <Modal.Title className="fs-5 fw-bold">
-              {categoryModal.mode === "create" ? "Tạo danh mục mới" : "Đổi tên danh mục"}
-            </Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">
-                Tên danh mục <span className="text-danger">*</span>
-              </Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="Ví dụ: Món khai vị, Đồ uống, Món chính..."
-                value={categoryForm.name}
-                onChange={(e) => setCategoryForm({ name: e.target.value })}
-                autoFocus
-                required
-              />
-              <Form.Text className="text-muted">
-                Danh mục giúp khách hàng dễ dàng tìm kiếm và chọn món hơn.
-              </Form.Text>
-            </Form.Group>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button
-              variant="light"
-              onClick={() => setCategoryModal({ show: false, mode: "create", category: null })}
-            >
-              Hủy
-            </Button>
-            <Button variant="dark" type="submit">
-              {categoryModal.mode === "create" ? "Tạo danh mục" : "Lưu thay đổi"}
-            </Button>
-          </Modal.Footer>
-        </Form>
-      </Modal>
+
 
       {/* --- MODAL 2: Tạo / Sửa Món ăn --- */}
       <Modal
@@ -887,7 +817,9 @@ export default function MenuManagement() {
         <Form onSubmit={handleSaveDish}>
           <Modal.Header closeButton>
             <Modal.Title className="fs-5 fw-bold">
-              {dishModal.mode === "create" ? "Thêm món ăn mới vào thực đơn" : "Chỉnh sửa thông tin món ăn"}
+              {dishModal.mode === "create"
+                ? "Thêm món ăn mới vào thực đơn"
+                : "Chỉnh sửa thông tin món ăn"}
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
@@ -902,7 +834,9 @@ export default function MenuManagement() {
                     type="text"
                     placeholder="Ví dụ: Cơm tấm sườn bì chả, Phở bò tái nạm..."
                     value={dishForm.name}
-                    onChange={(e) => setDishForm({ ...dishForm, name: e.target.value })}
+                    onChange={(e) =>
+                      setDishForm({ ...dishForm, name: e.target.value })
+                    }
                     required
                   />
                 </Form.Group>
@@ -916,7 +850,9 @@ export default function MenuManagement() {
                   </Form.Label>
                   <Form.Select
                     value={dishForm.categoryId}
-                    onChange={(e) => setDishForm({ ...dishForm, categoryId: e.target.value })}
+                    onChange={(e) =>
+                      setDishForm({ ...dishForm, categoryId: e.target.value })
+                    }
                     required
                   >
                     <option value="">-- Chọn danh mục --</option>
@@ -942,7 +878,9 @@ export default function MenuManagement() {
                       step="500"
                       placeholder="50000"
                       value={dishForm.price}
-                      onChange={(e) => setDishForm({ ...dishForm, price: e.target.value })}
+                      onChange={(e) =>
+                        setDishForm({ ...dishForm, price: e.target.value })
+                      }
                       required
                     />
                     <InputGroup.Text>₫</InputGroup.Text>
@@ -957,7 +895,9 @@ export default function MenuManagement() {
                   id="modal-dish-available-switch"
                   label="Món ăn đang sẵn sàng phục vụ khách"
                   checked={dishForm.isAvailable}
-                  onChange={(e) => setDishForm({ ...dishForm, isAvailable: e.target.checked })}
+                  onChange={(e) =>
+                    setDishForm({ ...dishForm, isAvailable: e.target.checked })
+                  }
                   className="fw-semibold"
                 />
               </div>
@@ -971,7 +911,9 @@ export default function MenuManagement() {
                     rows={3}
                     placeholder="Mô tả nguyên liệu, hương vị đặc trưng của món..."
                     value={dishForm.description}
-                    onChange={(e) => setDishForm({ ...dishForm, description: e.target.value })}
+                    onChange={(e) =>
+                      setDishForm({ ...dishForm, description: e.target.value })
+                    }
                   />
                 </Form.Group>
               </div>
@@ -979,16 +921,26 @@ export default function MenuManagement() {
               {/* Tải ảnh món ăn */}
               <div className="col-12">
                 <Form.Group>
-                  <Form.Label className="fw-semibold">Hình ảnh món ăn</Form.Label>
+                  <Form.Label className="fw-semibold">
+                    Hình ảnh món ăn
+                  </Form.Label>
                   {imagePreview ? (
                     <div className="image-preview-wrapper mb-2">
-                      <img src={imagePreview} alt="Preview" className="image-preview-img" />
+                      <img
+                        src={imagePreview}
+                        alt="Preview"
+                        className="image-preview-img"
+                      />
                       <button
                         type="button"
                         className="image-remove-btn"
                         onClick={() => {
                           setImagePreview("");
-                          setDishForm((prev) => ({ ...prev, imageFile: null, imageUrl: "" }));
+                          setDishForm((prev) => ({
+                            ...prev,
+                            imageFile: null,
+                            imageUrl: "",
+                          }));
                         }}
                       >
                         <X size={16} weight="bold" />
@@ -1002,9 +954,17 @@ export default function MenuManagement() {
                         onChange={handleImageChange}
                         className="d-none"
                       />
-                      <UploadSimple size={32} weight="regular" className="text-muted mb-2" />
-                      <div className="fw-semibold text-dark">Nhấp để tải lên ảnh món ăn</div>
-                      <small className="text-muted">Hỗ trợ PNG, JPG, WEBP (Khuyên dùng tỉ lệ 4:3 hoặc 1:1)</small>
+                      <UploadSimple
+                        size={32}
+                        weight="regular"
+                        className="text-muted mb-2"
+                      />
+                      <div className="fw-semibold text-dark">
+                        Nhấp để tải lên ảnh món ăn
+                      </div>
+                      <small className="text-muted">
+                        Hỗ trợ PNG, JPG, WEBP (Khuyên dùng tỉ lệ 4:3 hoặc 1:1)
+                      </small>
                     </label>
                   )}
                 </Form.Group>
@@ -1014,12 +974,16 @@ export default function MenuManagement() {
           <Modal.Footer>
             <Button
               variant="light"
-              onClick={() => setDishModal({ show: false, mode: "create", dish: null })}
+              onClick={() =>
+                setDishModal({ show: false, mode: "create", dish: null })
+              }
             >
               Hủy
             </Button>
             <Button variant="dark" type="submit">
-              {dishModal.mode === "create" ? "Thêm món vào thực đơn" : "Lưu thay đổi"}
+              {dishModal.mode === "create"
+                ? "Thêm món vào thực đơn"
+                : "Lưu thay đổi"}
             </Button>
           </Modal.Footer>
         </Form>
@@ -1034,10 +998,18 @@ export default function MenuManagement() {
         {detailModal.dish && (
           <>
             <Modal.Header closeButton>
-              <Modal.Title className="fs-5 fw-bold">Chi tiết món ăn</Modal.Title>
+              <Modal.Title className="fs-5 fw-bold">
+                Chi tiết món ăn
+              </Modal.Title>
             </Modal.Header>
             <Modal.Body className="p-0">
-              <div style={{ maxHeight: "240px", overflow: "hidden", background: "#f7f5f3" }}>
+              <div
+                style={{
+                  maxHeight: "240px",
+                  overflow: "hidden",
+                  background: "#f7f5f3",
+                }}
+              >
                 <img
                   src={detailModal.dish.imageUrl}
                   alt={detailModal.dish.name}
@@ -1057,12 +1029,18 @@ export default function MenuManagement() {
                   </span>
                 </div>
 
-                <p className="text-secondary mb-3">{detailModal.dish.description || "Chưa có mô tả."}</p>
+                <p className="text-secondary mb-3">
+                  {detailModal.dish.description || "Chưa có mô tả."}
+                </p>
 
                 <div className="border-top pt-2 d-flex justify-content-between align-items-center">
                   <span className="text-muted fs-6">Trạng thái phục vụ:</span>
-                  <Badge bg={detailModal.dish.isAvailable ? "success" : "danger"}>
-                    {detailModal.dish.isAvailable ? "Đang phục vụ" : "Tạm hết món"}
+                  <Badge
+                    bg={detailModal.dish.isAvailable ? "success" : "danger"}
+                  >
+                    {detailModal.dish.isAvailable
+                      ? "Đang phục vụ"
+                      : "Tạm hết món"}
                   </Badge>
                 </div>
               </div>
