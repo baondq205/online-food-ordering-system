@@ -31,29 +31,44 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className={`admin-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
-      <aside id="admin-navigation" className="admin-sidebar d-none d-lg-flex">
-        <SidebarContent collapsed={collapsed} toggleSidebar={toggleSidebar} />
-      </aside>
-      <Offcanvas
-        show={mobileOpen}
-        onHide={() => setMobileOpen(false)}
-        placement="start"
-        backdrop
-        scroll={false}
-        className="admin-mobile-nav"
-      >
-        <Offcanvas.Header closeButton closeLabel="Đóng menu" />
-        <Offcanvas.Body>
-          <SidebarContent closeMobile={() => setMobileOpen(false)} />
-        </Offcanvas.Body>
-      </Offcanvas>
-      <div className="admin-workspace">
-        <DashboardHeader
-          sectionTitle="Quản trị"
-          pageTitle={current}
-          onToggleMobile={() => setMobileOpen(true)}
-        />
+    <div className={`admin-app ${collapsed ? "sidebar-collapsed" : ""}`}>
+      {/* Full-width Top Header */}
+      <DashboardHeader
+        sectionTitle="Quản trị"
+        pageTitle={current}
+        onToggleMobile={() => setMobileOpen(true)}
+        onToggleSidebar={toggleSidebar}
+        collapsed={collapsed}
+      />
+
+      {/* Main Layout below Header */}
+      <div className="admin-layout">
+        {/* Desktop Sidebar */}
+        <aside id="admin-navigation" className="admin-sidebar d-none d-lg-flex">
+          <SidebarContent collapsed={collapsed} navLinks={adminNavLinks} />
+        </aside>
+
+        {/* Mobile Sidebar Offcanvas */}
+        <Offcanvas
+          show={mobileOpen}
+          onHide={() => setMobileOpen(false)}
+          placement="start"
+          backdrop
+          scroll={false}
+          className="admin-mobile-nav"
+        >
+          <Offcanvas.Header closeButton closeLabel="Đóng menu">
+            <Offcanvas.Title className="fs-6 fw-bold text-white">Menu Quản Trị</Offcanvas.Title>
+          </Offcanvas.Header>
+          <Offcanvas.Body>
+            <SidebarContent
+              closeMobile={() => setMobileOpen(false)}
+              navLinks={adminNavLinks}
+            />
+          </Offcanvas.Body>
+        </Offcanvas>
+
+        {/* Content Area */}
         <main className="admin-main">
           <Outlet />
         </main>

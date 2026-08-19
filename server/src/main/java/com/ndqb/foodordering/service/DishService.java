@@ -3,11 +3,16 @@ package com.ndqb.foodordering.service;
 import com.ndqb.foodordering.dto.request.DishRequest;
 import com.ndqb.foodordering.dto.response.DishResponse;
 import com.ndqb.foodordering.pojo.Dish;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 public interface DishService {
+    Page<DishResponse> getDishes(Map<String, String> params, Pageable pageable);
     Dish getDishById(Long dishId);
     List<DishResponse> getDishesByCateId(Long cateId);
     DishResponse createDish(DishRequest request, MultipartFile image);

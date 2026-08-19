@@ -1,13 +1,10 @@
 package com.ndqb.foodordering.controller;
 
-import com.cloudinary.Api;
-import com.ndqb.foodordering.aspect.annotation.CheckOwner;
 import com.ndqb.foodordering.aspect.annotation.CheckPermission;
 import com.ndqb.foodordering.dto.request.UserRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.UserResponse;
 import com.ndqb.foodordering.mapper.UserMapper;
-import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.service.UserService;
 import com.ndqb.foodordering.utils.PageableUtil;
 

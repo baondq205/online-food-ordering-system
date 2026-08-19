@@ -8,16 +8,22 @@ import com.ndqb.foodordering.mapper.DishMapper;
 import com.ndqb.foodordering.pojo.Dish;
 import com.ndqb.foodordering.pojo.MenuCategory;
 import com.ndqb.foodordering.repository.DishRepository;
+import com.ndqb.foodordering.repository.specification.DishSpecification;
 import com.ndqb.foodordering.service.CloudinaryService;
 import com.ndqb.foodordering.service.DishService;
 import com.ndqb.foodordering.service.MenuCategoryService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -29,12 +35,14 @@ public class DishServiceImpl implements DishService {
     private final CloudinaryService cloudinaryService;
 
     @Override
+    @Transactional(readOnly = true)
     public Dish getDishById(Long dishId) {
         return dishRepository.findById(dishId)
                 .orElseThrow(()-> new DishNotFoundException("Món không tồn tại"));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<DishResponse> getDishesByCateId(Long cateId) {
         MenuCategory category = menuCategoryService.getCategoryById(cateId);
         List<Dish> dishes = dishRepository.findByCategory_Id(category.getId());
@@ -83,5 +91,12 @@ public class DishServiceImpl implements DishService {
         }
 
         return dishMapper.toResponse(dish);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<DishResponse> getDishes(Map<String, String> params, Pageable pageable) {
+        Specification<Dish> spec = DishSpecification.getDishes(params);
+        return dishRepository.findAll(spec, pageable).map(dishMapper::toResponse);
     }
 }

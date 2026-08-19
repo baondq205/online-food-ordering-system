@@ -80,7 +80,7 @@
 .role-tag {
   display: inline-block;
   padding: 3px 10px;
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--brand-soft);
   color: var(--brand-dark);
   font-size: 12px;
@@ -93,7 +93,7 @@
   align-items: center;
   gap: 6px;
   padding: 8px 16px !important;
-  border-radius: 10px !important;
+  border-radius: 12px !important;
   font-size: 13.5px !important;
   font-weight: 600 !important;
 }
@@ -113,7 +113,7 @@
 .profile-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 28px;
 }
 
@@ -144,7 +144,7 @@
   width: 38px;
   height: 38px;
   flex-shrink: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #f3efec;
   color: var(--muted);
 }
@@ -175,7 +175,7 @@
 .profile-input {
   height: 40px;
   font-size: 14px !important;
-  border-radius: 8px !important;
+  border-radius: 12px !important;
   border-color: var(--line) !important;
 }
 
@@ -224,14 +224,14 @@
   justify-content: center;
   gap: 8px;
   padding: 10px 16px !important;
-  border-radius: 10px !important;
+  border-radius: 12px !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
 
 /* Alert */
 .profile-alert {
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 14px;
   margin-bottom: 20px;
 }

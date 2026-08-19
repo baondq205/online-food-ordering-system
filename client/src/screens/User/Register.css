@@ -185,7 +185,7 @@
   place-items: center;
   transform: translateY(-50%);
   border: 0;
-  border-radius: 9px;
+  border-radius: 12px;
   color: var(--login-muted);
   background: transparent;
   cursor: pointer;
@@ -196,7 +196,7 @@
   margin: 0;
   padding: 11px 14px;
   border-left: 4px solid #dc2626;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   background: #fef2f2;
   color: #991b1b;
   font-size: 13.5px;
@@ -207,7 +207,7 @@
   margin: 0;
   padding: 11px 14px;
   border-left: 4px solid #16a34a;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   background: #f0fdf4;
   color: #166534;
   font-size: 13.5px;
@@ -283,7 +283,7 @@
   min-height: calc(100dvh - 32px);
   margin: 16px 16px 16px 0;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 12px;
   background: #252522;
 }
 
@@ -342,7 +342,7 @@
   color: #ffffff;
   background: rgba(22, 163, 74, .85);
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .visual-note p {

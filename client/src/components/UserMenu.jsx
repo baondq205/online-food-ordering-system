@@ -31,8 +31,8 @@ function UserMenu() {
   return (
     <Dropdown align="end" className="user-dropdown">
       <Dropdown.Toggle
-        id="user-menu-dropdown"
-        className="user-menu-toggle"
+        variant="light"
+        className="admin-account user-menu-toggle"
       >
         <div className="user-avatar-badge">
           {getInitial(user.fullName || user.username)}
@@ -55,7 +55,11 @@ function UserMenu() {
           <ReceiptIcon size={18} weight="regular" />
           <span>Đơn hàng của tôi</span>
         </Dropdown.Item>
-        <Dropdown.Item as={Link} to="/register-restaurant" className="dropdown-action-item">
+        <Dropdown.Item
+          as={Link}
+          to="/register-restaurant"
+          className="dropdown-action-item"
+        >
           <NewspaperClippingIcon size={18} />
           <span>Đăng ký kinh doanh</span>
         </Dropdown.Item>
@@ -66,13 +70,20 @@ function UserMenu() {
           </Dropdown.Item>
         )}
         {(user.role === "MERCHANT" || user.roles?.includes("MERCHANT")) && (
-          <Dropdown.Item as={Link} to="/merchant" className="dropdown-action-item">
+          <Dropdown.Item
+            as={Link}
+            to="/merchant"
+            className="dropdown-action-item"
+          >
             <ShoppingBagIcon size={18} weight="regular" />
             <span>Quán của tôi</span>
           </Dropdown.Item>
         )}
         <Dropdown.Divider />
-        <Dropdown.Item onClick={handleLogout} className="dropdown-action-item logout-item">
+        <Dropdown.Item
+          onClick={handleLogout}
+          className="dropdown-action-item logout-item"
+        >
           <SignOutIcon size={18} weight="regular" />
           <span>Đăng xuất</span>
         </Dropdown.Item>

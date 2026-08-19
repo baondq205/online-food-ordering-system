@@ -1,0 +1,38 @@
+package com.ndqb.foodordering.repository.specification;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.data.jpa.domain.Specification;
+
+import com.ndqb.foodordering.pojo.Dish;
+
+import jakarta.persistence.criteria.Predicate;
+
+public class DishSpecification {
+    public static Specification<Dish> getDishes(Map<String, String> params) {
+        return (root, query, criteriaBuilder) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            String name = params.get("name");
+            if (name != null && !name.isEmpty()) {
+                predicates.add(criteriaBuilder.like(
+                        criteriaBuilder.lower(root.get("name")),
+                        "%" + name.toLowerCase() + "%"));
+            }
+
+            String roleId = params.get("categoryId");
+            if (roleId != null && !roleId.isEmpty() && !roleId.equals("0")) {
+                predicates.add(criteriaBuilder.equal(root.get("category").get("id"), Long.parseLong(roleId)));
+            }
+
+            String isAvailable = params.get("isAvailable");
+            if (isAvailable != null && !isAvailable.isEmpty()) {
+                predicates.add(criteriaBuilder.equal(root.get("isAvailable"), Boolean.parseBoolean(isAvailable)));
+            }
+
+            return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
+        };
+    }
+}

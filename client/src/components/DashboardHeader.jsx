@@ -1,4 +1,4 @@
-import { Dropdown, Button } from "react-bootstrap";
+import { Dropdown } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import {
   UserCircleCheckIcon,
@@ -9,6 +9,7 @@ import {
   BellIcon,
   ListIcon,
   MagnifyingGlassIcon,
+  SidebarSimpleIcon,
 } from "@phosphor-icons/react";
 import { useMyUser } from "../contexts/MyUserContext";
 
@@ -24,6 +25,8 @@ export default function DashboardHeader({
   pageTitle = "Tổng quan",
   breadcrumbs,
   onToggleMobile,
+  onToggleSidebar,
+  collapsed = false,
   roleLabel,
   user: propUser,
   onLogout,
@@ -63,17 +66,37 @@ export default function DashboardHeader({
 
   return (
     <header className={`admin-topbar ${className}`.trim()}>
-      {/* Khối bên trái: Nút mở menu mobile & Breadcrumb / Tiêu đề */}
       <div className="topbar-left">
+        {onToggleSidebar && (
+          <button
+            type="button"
+            className="sidebar-toggle-btn desktop-toggle me-2"
+            onClick={onToggleSidebar}
+            aria-label={
+              collapsed
+                ? "Mở rộng thanh điều hướng"
+                : "Thu gọn thanh điều hướng"
+            }
+            title={
+              collapsed
+                ? "Mở rộng thanh điều hướng"
+                : "Thu gọn thanh điều hướng"
+            }
+          >
+            <SidebarSimpleIcon size={20} />
+          </button>
+        )}
+
         {onToggleMobile && (
-          <Button
-            variant="light"
-            className="icon-button d-lg-none me-2"
+          <button
+            type="button"
+            className="sidebar-toggle-btn mobile-toggle me-2"
             onClick={onToggleMobile}
             aria-label="Mở thanh điều hướng"
+            title="Mở menu điều hướng"
           >
             <ListIcon size={20} weight="bold" />
-          </Button>
+          </button>
         )}
 
         <div className="breadcrumb-title">
@@ -96,7 +119,7 @@ export default function DashboardHeader({
         </div>
       </div>
 
-      {/* Khối ở giữa: Tìm kiếm nhanh hoặc các widget tùy biến */}
+      
       {centerSlot ? (
         <div className="topbar-center d-none d-md-flex align-items-center">
           {centerSlot}
@@ -117,11 +140,11 @@ export default function DashboardHeader({
         </div>
       ) : null}
 
-      {/* Khối bên phải: Actions, Thông báo & Menu tài khoản */}
+      
       <div className="topbar-actions">
         {actionsSlot}
 
-        {/* Nút thông báo */}
+        
         {notifications && (
           <button
             type="button"
@@ -134,7 +157,7 @@ export default function DashboardHeader({
           </button>
         )}
 
-        {/* Menu tài khoản người dùng */}
+        
         <Dropdown align="end" className="admin-user-dropdown">
           <Dropdown.Toggle
             variant="light"

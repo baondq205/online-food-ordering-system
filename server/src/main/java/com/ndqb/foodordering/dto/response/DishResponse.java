@@ -19,4 +19,5 @@ public class DishResponse {
     private String imageUrl;
     private String restaurantName;
     private BigDecimal rating;
+    private Boolean isAvailable;
 }

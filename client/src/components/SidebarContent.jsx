@@ -1,5 +1,5 @@
-import { NavLink, Link } from "react-router-dom";
-import { Button, Image, Nav } from "react-bootstrap";
+import { NavLink } from "react-router-dom";
+import { Nav } from "react-bootstrap";
 import {
   SquaresFourIcon,
   ReceiptIcon,
@@ -12,9 +12,7 @@ import {
   StarAndCrescentIcon,
   ShieldCheckIcon,
   ChartBarHorizontalIcon,
-  SidebarSimpleIcon,
 } from "@phosphor-icons/react";
-import defaultLogo from "../assets/bufu-food-logo.png";
 
 export const adminNavLinks = [
   ["Tổng quan", "/admin", SquaresFourIcon],
@@ -43,52 +41,13 @@ export const merchantNavLinks = [
 export default function SidebarContent({
   collapsed = false,
   closeMobile,
-  toggleSidebar,
   navLinks = adminNavLinks,
-  brandLogo = defaultLogo,
-  brandAlt = "BUFU FOOD",
-  brandLink,
-  brandBadge,
   headerSlot,
   footerSlot,
   className = "",
 }) {
-  const BrandContainer = brandLink ? Link : "div";
-  const brandProps = brandLink
-    ? { to: brandLink, className: "admin-brand__mark text-decoration-none" }
-    : { className: "admin-brand__mark" };
-
   return (
     <div className={`sidebar-content ${className}`.trim()}>
-      <div className="admin-brand d-flex align-items-center justify-content-between flex-nowrap">
-        {toggleSidebar && (
-          <Button
-            variant="link"
-            className="sidebar-toggle d-none d-lg-inline-flex"
-            onClick={toggleSidebar}
-            aria-label={
-              collapsed
-                ? "Mở rộng thanh điều hướng"
-                : "Thu gọn thanh điều hướng"
-            }
-          >
-            <SidebarSimpleIcon size={20} />
-          </Button>
-        )}
-        {!collapsed && (
-          <BrandContainer {...brandProps}>
-            <Image
-              className="admin-brand__logo"
-              src={brandLogo}
-              alt={brandAlt}
-            />
-            {brandBadge && (
-              <span className="badge admin-brand__badge ms-2">{brandBadge}</span>
-            )}
-          </BrandContainer>
-        )}
-      </div>
-
       {headerSlot}
 
       <Nav className="admin-nav flex-column">
@@ -109,8 +68,9 @@ export default function SidebarContent({
               key={to || index}
               onClick={closeMobile}
               title={collapsed ? label : undefined}
+              className="sidebar-item"
             >
-              {Icon && <Icon size={20} weight="regular" aria-hidden="true" />}
+              {Icon && <Icon size={20} weight="regular" aria-hidden="true" className="sidebar-item-icon" />}
               {!collapsed && (
                 <>
                   <span className="nav-label">{label}</span>

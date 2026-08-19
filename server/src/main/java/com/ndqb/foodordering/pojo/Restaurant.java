@@ -9,6 +9,8 @@ import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -32,17 +34,9 @@ public class Restaurant {
     @Column(name = "longitude")
     private BigDecimal longitude;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "owner_id", nullable = false)
-    private Merchant owner;
-
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(
-            name = "approval_status",
-            nullable = false,
-            columnDefinition = "approval_state"
-    )
+    @Column(name = "approval_status", nullable = false, columnDefinition = "approval_state")
     private ApprovalStatus approvalStatus;
 
     @Column(name = "image_url", length = Integer.MAX_VALUE)
@@ -54,5 +48,10 @@ public class Restaurant {
     @Column(name = "created_at")
     private LocalDate createdAt;
 
+    @OneToMany(mappedBy = "restaurant", fetch = FetchType.LAZY)
+    private List<MenuCategory> categories = new ArrayList<>();
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private Merchant owner;
 }

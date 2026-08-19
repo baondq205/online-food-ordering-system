@@ -16,14 +16,6 @@ public class FoodReview {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "order_id", nullable = false)
-    private Order order;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "menu_item_id", nullable = false)
-    private Dish dish;
-
     @Column(name = "rating")
     private Short rating;
 
@@ -38,5 +30,7 @@ public class FoodReview {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_detail_id", unique = true)
+    private OrderDetail orderDetail;
 }

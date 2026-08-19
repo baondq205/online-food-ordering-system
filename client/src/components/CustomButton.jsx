@@ -63,7 +63,7 @@ function CustomButton({
       disabled={disabled || loading}
       className={`custom-btn d-inline-flex align-items-center justify-content-center gap-2 border fw-semibold ${className}`}
       style={{
-        borderRadius: "10px",
+        borderRadius: "12px",
         cursor: disabled || loading ? "not-allowed" : "pointer",
         opacity: disabled ? 0.65 : 1,
         transition: "all 0.2s ease-in-out",

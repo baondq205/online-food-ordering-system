@@ -31,46 +31,48 @@ export default function MerchantLayout() {
   };
 
   return (
-    <div className={`admin-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
-      {/* Desktop Sidebar */}
-      <aside id="merchant-navigation" className="admin-sidebar d-none d-lg-flex">
-        <SidebarContent
-          collapsed={collapsed}
-          toggleSidebar={toggleSidebar}
-          navLinks={merchantNavLinks}
-          brandLink="/merchant"
-          brandBadge="Merchant"
-        />
-      </aside>
+    <div className={`admin-app ${collapsed ? "sidebar-collapsed" : ""}`}>
+      {/* Full-width Top Header */}
+      <DashboardHeader
+        sectionTitle="Kênh Quán Ăn"
+        pageTitle={current}
+        roleLabel="Chủ nhà hàng"
+        onToggleMobile={() => setMobileOpen(true)}
+        onToggleSidebar={toggleSidebar}
+        collapsed={collapsed}
+      />
 
-      {/* Mobile Sidebar */}
-      <Offcanvas
-        show={mobileOpen}
-        onHide={() => setMobileOpen(false)}
-        placement="start"
-        backdrop
-        scroll={false}
-        className="admin-mobile-nav"
-      >
-        <Offcanvas.Header closeButton closeLabel="Đóng menu" />
-        <Offcanvas.Body>
+      {/* Main Layout below Header */}
+      <div className="admin-layout">
+        {/* Desktop Sidebar */}
+        <aside id="merchant-navigation" className="admin-sidebar d-none d-lg-flex">
           <SidebarContent
-            closeMobile={() => setMobileOpen(false)}
+            collapsed={collapsed}
             navLinks={merchantNavLinks}
-            brandLink="/merchant"
-            brandBadge="Merchant"
           />
-        </Offcanvas.Body>
-      </Offcanvas>
+        </aside>
 
-      {/* Workspace */}
-      <div className="admin-workspace">
-        <DashboardHeader
-          sectionTitle="Kênh Quán Ăn"
-          pageTitle={current}
-          roleLabel="Chủ nhà hàng"
-          onToggleMobile={() => setMobileOpen(true)}
-        />
+        {/* Mobile Sidebar Offcanvas */}
+        <Offcanvas
+          show={mobileOpen}
+          onHide={() => setMobileOpen(false)}
+          placement="start"
+          backdrop
+          scroll={false}
+          className="admin-mobile-nav"
+        >
+          <Offcanvas.Header closeButton closeLabel="Đóng menu">
+            <Offcanvas.Title className="fs-6 fw-bold text-white">Menu Quán Ăn</Offcanvas.Title>
+          </Offcanvas.Header>
+          <Offcanvas.Body>
+            <SidebarContent
+              closeMobile={() => setMobileOpen(false)}
+              navLinks={merchantNavLinks}
+            />
+          </Offcanvas.Body>
+        </Offcanvas>
+
+        {/* Content Area */}
         <main className="admin-main">
           <Outlet />
         </main>

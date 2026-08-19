@@ -20,7 +20,7 @@
   height: 36px;
   padding: 0 4px;
   border: none;
-  border-radius: 9px;
+  border-radius: 12px;
   background: transparent;
   color: var(--admin-text, #2f2d2b);
   font-family: var(--admin-font, inherit);
@@ -96,7 +96,7 @@
   margin-left: 8px;
   padding: 0 8px;
   border: 1px solid var(--admin-line, #e6e2df);
-  border-radius: 8px;
+  border-radius: 12px;
   background: #faf9f8;
   color: var(--admin-text, #2f2d2b);
   font-family: var(--admin-ff-mono, monospace);

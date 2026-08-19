@@ -33,7 +33,7 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 20px;
   flex-shrink: 0;
 }
@@ -145,7 +145,7 @@
   justify-content: space-between;
   min-height: 56px;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid transparent;
   background: #faf9f8;
   color: var(--admin-text, #2f2d2b);
@@ -195,7 +195,7 @@
   font-size: 11.5px;
   font-weight: 600;
   padding: 2px 7px;
-  border-radius: 6px;
+  border-radius: 12px;
   background: #e6e2df;
   color: #5c5855;
   flex-shrink: 0;
@@ -218,7 +218,7 @@
   background: transparent;
   border: 0;
   padding: 4px;
-  border-radius: 5px;
+  border-radius: 12px;
   color: inherit;
   display: grid;
   place-items: center;
@@ -271,7 +271,7 @@
   display: inline-flex;
   background: #f1efed;
   padding: 2px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--admin-line, #e6e2df);
 }
 
@@ -279,7 +279,7 @@
   border: 0;
   background: transparent;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: 12px;
   color: var(--admin-text-secondary, #6f6b68);
   display: grid;
   place-items: center;
@@ -357,7 +357,7 @@
   font-size: 11.5px;
   font-weight: 600;
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
   z-index: 2;
@@ -438,7 +438,7 @@
   height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 7px;
+  border-radius: 12px;
   border: 1px solid var(--admin-line, #e6e2df);
   background: #ffffff;
   color: var(--admin-text-secondary, #6f6b68);
@@ -462,7 +462,7 @@
 /* Image Upload Preview in Modal */
 .image-upload-zone {
   border: 2px dashed #d5d0cd;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 18px;
   text-align: center;
   cursor: pointer;
@@ -480,7 +480,7 @@
   position: relative;
   width: 100%;
   max-height: 200px;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--admin-line, #e6e2df);
 }
