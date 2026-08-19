@@ -3,34 +3,34 @@ import { Spinner } from "react-bootstrap";
 
 const VARIANT_STYLES = {
   primary: {
-    backgroundColor: "#df451d",
-    borderColor: "#df451d",
-    color: "#ffffff",
+    backgroundColor: "var(--color-primary, #16A34A)",
+    borderColor: "var(--color-primary, #16A34A)",
+    color: "var(--color-text-inverse, #ffffff)",
   },
   secondary: {
-    backgroundColor: "#f4f3f1",
-    borderColor: "#e6e2df",
-    color: "#2f2d2b",
+    backgroundColor: "var(--color-bg-secondary, #f4f3f1)",
+    borderColor: "var(--color-border, #e6e2df)",
+    color: "var(--color-text, #111827)",
   },
   danger: {
-    backgroundColor: "#dc2626",
-    borderColor: "#dc2626",
+    backgroundColor: "var(--color-error, #dc2626)",
+    borderColor: "var(--color-error, #dc2626)",
     color: "#ffffff",
   },
   warning: {
-    backgroundColor: "#d97706",
-    borderColor: "#d97706",
+    backgroundColor: "var(--color-warning, #d97706)",
+    borderColor: "var(--color-warning, #d97706)",
     color: "#ffffff",
   },
   success: {
-    backgroundColor: "#16a34a",
-    borderColor: "#16a34a",
+    backgroundColor: "var(--color-success, #16a34a)",
+    borderColor: "var(--color-success, #16a34a)",
     color: "#ffffff",
   },
   outline: {
     backgroundColor: "transparent",
-    borderColor: "#e6e2df",
-    color: "#2f2d2b",
+    borderColor: "var(--color-border, #e6e2df)",
+    color: "var(--color-text, #111827)",
   },
 };
 
@@ -68,7 +68,7 @@ function CustomButton({
         opacity: disabled ? 0.65 : 1,
         transition: "all 0.2s ease-in-out",
         boxShadow:
-          variant === "primary" ? "0 2px 6px rgba(223, 69, 29, 0.2)" : "none",
+          variant === "primary" ? "0 2px 6px rgba(22, 163, 74, 0.2)" : "none",
         ...variantStyle,
         ...sizeStyle,
         ...style,

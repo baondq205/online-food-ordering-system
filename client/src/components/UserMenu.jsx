@@ -65,10 +65,10 @@ function UserMenu() {
             <span>Trang quản trị</span>
           </Dropdown.Item>
         )}
-        {user.role === "MERCHANT" && (
+        {(user.role === "MERCHANT" || user.roles?.includes("MERCHANT")) && (
           <Dropdown.Item as={Link} to="/merchant" className="dropdown-action-item">
             <ShoppingBagIcon size={18} weight="regular" />
-            <span>Trang quản lý</span>
+            <span>Quán của tôi</span>
           </Dropdown.Item>
         )}
         <Dropdown.Divider />

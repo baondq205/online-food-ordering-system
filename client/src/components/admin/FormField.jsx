@@ -155,8 +155,8 @@ function FormField({
                         padding: "6px 16px",
                         ...(selected
                           ? {
-                              backgroundColor: "var(--admin-accent, #df451d)",
-                              borderColor: "var(--admin-accent, #df451d)",
+                              backgroundColor: "var(--admin-accent, var(--color-primary, #16A34A))",
+                              borderColor: "var(--admin-accent, var(--color-primary, #16A34A))",
                               color: "#fff",
                             }
                           : {}),

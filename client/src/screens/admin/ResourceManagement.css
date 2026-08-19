@@ -1,5 +1,5 @@
 .resource-management-page {
-  --resource-accent-soft: #fff0e8;
+  --resource-accent-soft: var(--color-primary-light, #DCFCE7);
 }
 
 .resource-create-button {

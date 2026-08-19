@@ -1,14 +1,14 @@
 :root {
-  --login-bg: #f8fafc;
-  --login-card-bg: #ffffff;
-  --login-text-main: #0f172a;
-  --login-text-muted: #64748b;
-  --login-border: #e2e8f0;
-  --login-border-hover: #cbd5e1;
-  --login-primary: #e94719;
-  --login-primary-hover: #d03b11;
-  --login-primary-active: #b93212;
-  --login-primary-focus: rgba(233, 71, 25, 0.14);
+  --login-bg: var(--color-bg-secondary, #f8fafc);
+  --login-card-bg: var(--color-surface, #ffffff);
+  --login-text-main: var(--color-text, #0f172a);
+  --login-text-muted: var(--color-text-secondary, #64748b);
+  --login-border: var(--color-border, #e2e8f0);
+  --login-border-hover: var(--color-border-hover, #cbd5e1);
+  --login-primary: var(--color-primary, #16A34A);
+  --login-primary-hover: var(--color-primary-hover, #15803D);
+  --login-primary-active: var(--color-primary-active, #166534);
+  --login-primary-focus: var(--focus-ring, 0 0 0 3px rgba(250, 204, 21, 0.35));
 }
 
 .login-page {
@@ -76,7 +76,7 @@
 .custom-input:focus {
   border-color: var(--login-primary);
   background-color: #ffffff;
-  box-shadow: 0 0 0 3.5px var(--login-primary-focus);
+  box-shadow: var(--login-primary-focus);
   outline: none;
 }
 
@@ -113,8 +113,8 @@
 }
 
 .password-toggle-btn:hover {
-  color: var(--login-primary, #e94719);
-  background-color: rgba(233, 71, 25, 0.08);
+  color: var(--login-primary, #16a34a);
+  background-color: var(--color-primary-light, #dcfce7);
 }
 
 .password-toggle-btn svg {
@@ -143,7 +143,7 @@
 }
 
 .remember-checkbox .form-check-input:focus {
-  box-shadow: 0 0 0 3px var(--login-primary-focus);
+  box-shadow: var(--login-primary-focus);
   border-color: var(--login-primary);
 }
 
@@ -180,14 +180,14 @@
   font-size: 15px;
   font-weight: 600;
   border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(233, 71, 25, 0.2);
+  box-shadow: 0 2px 6px rgba(22, 163, 74, 0.2);
   transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
 }
 
 .submit-btn:hover:not(:disabled) {
   background-color: var(--login-primary-hover) !important;
   border-color: var(--login-primary-hover) !important;
-  box-shadow: 0 4px 12px rgba(233, 71, 25, 0.3);
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
   transform: translateY(-1px);
 }
 
@@ -195,7 +195,7 @@
   background-color: var(--login-primary-active) !important;
   border-color: var(--login-primary-active) !important;
   transform: translateY(0);
-  box-shadow: 0 2px 4px rgba(233, 71, 25, 0.2);
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.2);
 }
 
 .submit-btn:disabled {

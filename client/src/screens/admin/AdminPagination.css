@@ -63,12 +63,12 @@
 
 /* Active page */
 .pg-active {
-  background: var(--admin-accent, #df451d);
+  background: var(--admin-accent, var(--color-primary, #16A34A));
   color: #ffffff;
 }
 
 .pg-active:hover:not(:disabled) {
-  background: #c73b15;
+  background: var(--color-primary-hover, #15803D);
   color: #ffffff;
 }
 

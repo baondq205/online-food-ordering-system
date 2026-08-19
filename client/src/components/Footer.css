@@ -71,7 +71,7 @@
 }
 
 .footer-links a:hover {
-  color: #ff6337;
+  color: var(--color-secondary, #FACC15);
 }
 
 .footer-social-copy {
@@ -98,9 +98,9 @@
 }
 
 .social-links a:hover {
-  border-color: #e94719;
+  border-color: var(--color-primary, #16A34A);
   color: #fff;
-  background: #e94719;
+  background: var(--color-primary, #16A34A);
 }
 
 .footer-bottom {
