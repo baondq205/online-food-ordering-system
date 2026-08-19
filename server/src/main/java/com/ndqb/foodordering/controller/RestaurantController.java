@@ -2,7 +2,9 @@ package com.ndqb.foodordering.controller;
 
 import com.ndqb.foodordering.dto.request.RegisterRestaurantRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
+import com.ndqb.foodordering.dto.response.MenuCategoryResponse;
 import com.ndqb.foodordering.dto.response.RestaurantResponse;
+import com.ndqb.foodordering.service.MenuCategoryService;
 import com.ndqb.foodordering.service.RestaurantService;
 import com.ndqb.foodordering.utils.PageableUtil;
 
@@ -14,6 +16,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -21,6 +25,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RestaurantController {
     private final RestaurantService restaurantService;
+    private final MenuCategoryService menuCategoryService;
 
     @GetMapping
     public ApiResponse<Page<RestaurantResponse>> list(
@@ -35,6 +40,11 @@ public class RestaurantController {
         return ApiResponse.success(restaurantService.getRestaurants(params, pageable));
     }
 
+    @GetMapping("/info")
+    public ApiResponse<RestaurantResponse> retrieve(Principal principal) {
+        return ApiResponse.success(restaurantService.getRestaurantByUsername(principal.getName()));
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<RestaurantResponse> create(@Valid @RequestBody RegisterRestaurantRequest request) {
@@ -47,4 +57,8 @@ public class RestaurantController {
         return ApiResponse.success(restaurantService.approvalRestaurant(id, status));
     }
 
+    @GetMapping("/{id}/categories")
+    public ApiResponse<List<MenuCategoryResponse>> list(@PathVariable Long id) {
+        return ApiResponse.success(menuCategoryService.getCategoryByRestaurantId(id));
+    }
 }

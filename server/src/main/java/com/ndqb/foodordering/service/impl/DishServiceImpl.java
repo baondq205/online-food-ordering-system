@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +39,7 @@ public class DishServiceImpl implements DishService {
     @Transactional(readOnly = true)
     public Dish getDishById(Long dishId) {
         return dishRepository.findById(dishId)
-                .orElseThrow(()-> new DishNotFoundException("Món không tồn tại"));
+                .orElseThrow(() -> new DishNotFoundException("Món không tồn tại"));
     }
 
     @Override
@@ -61,7 +62,13 @@ public class DishServiceImpl implements DishService {
         dish.setPrice(request.getPrice());
         dish.setCreatedAt(LocalDateTime.now());
         dish.setCategory(category);
-        dish.setImageUrl(cloudinaryService.upload(image));
+        if (image != null && !image.isEmpty()) {
+            try {
+                dish.setImageUrl(cloudinaryService.upLoadImage(image));
+            } catch (IOException exception) {
+                throw new RuntimeException("Không thể tải ảnh món ăn", exception);
+            }
+        }
 
         Dish savedDish = dishRepository.save(dish);
         return dishMapper.toResponse(savedDish);
@@ -87,7 +94,11 @@ public class DishServiceImpl implements DishService {
             dish.setCategory(cate);
         }
         if (image != null && !image.isEmpty()) {
-            dish.setImageUrl(cloudinaryService.upload(image));
+            try {
+                dish.setImageUrl(cloudinaryService.upLoadImage(image));
+            } catch (IOException exception) {
+                throw new RuntimeException("Không thể tải ảnh món ăn", exception);
+            }
         }
 
         return dishMapper.toResponse(dish);

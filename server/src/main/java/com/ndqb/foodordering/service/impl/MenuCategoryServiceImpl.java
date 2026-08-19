@@ -11,6 +11,9 @@ import com.ndqb.foodordering.service.MenuCategoryService;
 import com.ndqb.foodordering.service.RestaurantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -43,5 +46,13 @@ public class MenuCategoryServiceImpl implements MenuCategoryService {
     public MenuCategory getCategoryById(Long cateId) {
         return menuCategoryRepository.findById(cateId)
                 .orElseThrow(()->new ResourceNotFoundException("Danh mục không tồn tại"));
+    }
+
+    @Override
+    @Transactional
+    public List<MenuCategoryResponse> getCategoryByRestaurantId(Long restaurantId) {
+        List<MenuCategory> category = menuCategoryRepository.findByRestaurant_Id(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException(""));
+        return category.stream().map(menuCategoryMapper::toResponse).toList();
     }
 }

@@ -14,6 +14,8 @@ public interface RestaurantService {
 
     Restaurant getRestaurantById(Long restaurantId);
 
+    RestaurantResponse getRestaurantByUsername(String username);
+
     RestaurantResponse createRestaurant(RegisterRestaurantRequest request);
 
     RestaurantResponse approvalRestaurant(Long restaurantId, String status);

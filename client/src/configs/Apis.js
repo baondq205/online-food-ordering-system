@@ -1,8 +1,7 @@
 import axios from "axios";
 import Cookies from "js-cookie";
 
-const baseURL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api";
+const baseURL = "http://localhost:8080/api";
 
 export const api = axios.create({ baseURL });
 
@@ -152,6 +151,7 @@ export const ORDER_ENDPOINTS = {
 
 export const RESTAURANT_ENDPOINTS = {
   GET: "/restaurants",
+  INFO: "/restaurants/info",
   CREATE: "/restaurants",
   APPROVAL: (id) => `/restaurants/${id}/approval`,
 };

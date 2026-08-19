@@ -8,6 +8,7 @@ import com.ndqb.foodordering.utils.PageableUtil;
 
 import lombok.RequiredArgsConstructor;
 
+import java.io.IOException;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
@@ -38,7 +39,7 @@ public class DishController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<DishResponse> create(@ModelAttribute DishRequest request,
-            @RequestParam("image") MultipartFile image) {
+            @RequestParam("image") MultipartFile image) throws IOException {
         return ApiResponse.created("Thêm món thành công",
                 dishService.createDish(request, image));
     }

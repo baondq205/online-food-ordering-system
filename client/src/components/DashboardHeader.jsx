@@ -72,11 +72,6 @@ export default function DashboardHeader({
             type="button"
             className="sidebar-toggle-btn desktop-toggle me-2"
             onClick={onToggleSidebar}
-            aria-label={
-              collapsed
-                ? "Mở rộng thanh điều hướng"
-                : "Thu gọn thanh điều hướng"
-            }
             title={
               collapsed
                 ? "Mở rộng thanh điều hướng"

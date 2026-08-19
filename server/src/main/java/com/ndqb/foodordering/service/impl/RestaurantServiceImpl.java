@@ -4,6 +4,7 @@ import com.ndqb.foodordering.dto.request.RegisterRestaurantRequest;
 import com.ndqb.foodordering.dto.response.RestaurantResponse;
 import com.ndqb.foodordering.enums.ApprovalStatus;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
+import com.ndqb.foodordering.exception.RestaurantNotFoundException;
 import com.ndqb.foodordering.mapper.RestaurantMapper;
 import com.ndqb.foodordering.pojo.Merchant;
 import com.ndqb.foodordering.pojo.Restaurant;
@@ -40,7 +41,7 @@ public class RestaurantServiceImpl implements RestaurantService {
     @Override
     public Restaurant getRestaurantById(Long restaurantId) {
         return restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Quán không tồn tại"));
+                .orElseThrow(() -> new RestaurantNotFoundException("Quán không tồn tại"));
     }
 
     @Override
@@ -55,11 +56,19 @@ public class RestaurantServiceImpl implements RestaurantService {
     @Transactional
     public RestaurantResponse approvalRestaurant(Long restaurantId, String status) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Quán không tồn tại"));
+                .orElseThrow(() -> new RestaurantNotFoundException("Quán không tồn tại"));
         restaurant.setApprovalStatus(ApprovalStatus.valueOf(status));
         if (ApprovalStatus.valueOf(status) == ApprovalStatus.APPROVED) {
             restaurant.setCreatedAt(LocalDate.now());
         }
+        return restaurantMapper.toResponse(restaurant);
+    }
+
+    @Override
+    @Transactional
+    public RestaurantResponse getRestaurantByUsername(String username) {
+        Restaurant restaurant = restaurantRepository.findByOwner_User_Username(username)
+                .orElseThrow(() -> new RestaurantNotFoundException("Quán không tồn tại"));
         return restaurantMapper.toResponse(restaurant);
     }
 }

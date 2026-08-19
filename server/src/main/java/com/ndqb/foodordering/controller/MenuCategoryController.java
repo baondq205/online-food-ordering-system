@@ -30,12 +30,12 @@ public class MenuCategoryController {
     }
 
     @GetMapping("/{id}/dishes")
-    public ApiResponse<List<DishResponse>> list(@PathVariable("id") Long cateId) {
-        return ApiResponse.success(dishService.getDishesByCateId(cateId));
+    public ApiResponse<List<DishResponse>> list(@PathVariable Long id) {
+        return ApiResponse.success(dishService.getDishesByCateId(id));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         menuCategoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();
     }

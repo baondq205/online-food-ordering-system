@@ -23,5 +23,6 @@ public interface RestaurantMapper {
     @Mapping(target = "imageUrl", ignore = true)
     @Mapping(target = "isOpen", constant = "false")
     @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "categories", ignore = true)
     Restaurant toEntity(RegisterRestaurantRequest request, Merchant owner);
 }

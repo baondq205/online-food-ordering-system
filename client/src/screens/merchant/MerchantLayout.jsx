@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Offcanvas } from "react-bootstrap";
 import "../admin/admin.css";
@@ -6,6 +6,8 @@ import SidebarContent, {
   merchantNavLinks,
 } from "../../components/SidebarContent";
 import DashboardHeader from "../../components/DashboardHeader";
+import { authApis, RESTAURANT_ENDPOINTS } from "../../configs/Apis";
+import { useToast } from "../../contexts/ToastContext";
 
 export default function MerchantLayout() {
   const [collapsed, setCollapsed] = useState(
@@ -13,6 +15,8 @@ export default function MerchantLayout() {
   );
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const [restaurant, setRestaurant] = useState({});
+  const showToast = useToast();
 
   const current =
     merchantNavLinks.find(([, to]) => to === location.pathname)?.[0] ||
@@ -30,11 +34,25 @@ export default function MerchantLayout() {
     });
   };
 
+  useEffect(() => {
+    const loadRestaurant = async () => {
+      try {
+        const response = await authApis.get(RESTAURANT_ENDPOINTS.INFO);
+        setRestaurant(response?.data);
+      
+      } catch (error) {
+        showToast(`Tải thông tin nhà hàng thất bại: ${error?.response?.data?.error}`,
+          "danger", "Đã xảy ra lỗi");
+      }
+    }
+    loadRestaurant();
+  }, [])
+
   return (
     <div className={`admin-app ${collapsed ? "sidebar-collapsed" : ""}`}>
       {/* Full-width Top Header */}
       <DashboardHeader
-        sectionTitle="Kênh Quán Ăn"
+        sectionTitle={restaurant.name}
         pageTitle={current}
         roleLabel="Chủ nhà hàng"
         onToggleMobile={() => setMobileOpen(true)}
