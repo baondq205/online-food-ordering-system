@@ -22,7 +22,6 @@ export default function CategoryPanel({
   selectedCategory,
   onSelectCategory,
   dishesCount,
-  categoryDishCount,
   onSave,
   onUpdate,
   onDelete,
@@ -91,7 +90,7 @@ export default function CategoryPanel({
       <div className="category-list">
         {/* All Category Pill */}
         <div
-          className={`category-item ${selectedCategory === "all" ? "active" : ""}`}
+          className={`category-item ${selectedCategory === "all" || !selectedCategory ? "active" : ""}`}
           onClick={() => onSelectCategory("all")}
         >
           <div className="category-item-content">
@@ -149,8 +148,8 @@ export default function CategoryPanel({
             /* Normal Display Mode */
             <div
               key={cate.id}
-              className={`category-item ${selectedCategory === cate.id ? "active" : ""}`}
-              onClick={() => onSelectCategory(cate.id)}
+              className={`category-item ${(selectedCategory?.id || selectedCategory) === cate.id ? "active" : ""}`}
+              onClick={() => onSelectCategory(cate)}
             >
               <div className="category-item-content">
                 <TagIcon size={18} weight="regular" />
@@ -158,7 +157,7 @@ export default function CategoryPanel({
               </div>
               <div className="d-flex align-items-center gap-2">
                 <span className="category-badge">
-                  {categoryDishCount[cate.id] || 0}
+                  0
                 </span>
                 <div className="category-actions">
                   <button

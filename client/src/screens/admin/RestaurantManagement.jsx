@@ -16,7 +16,7 @@ import { useConfirm } from "../../contexts/ConfirmContext";
 import SelectFilter from "../../components/admin/SelectFilter";
 import FormField from "../../components/admin/FormField";
 import CustomButton from "../../components/CustomButton";
-import AdminPagination from "./AdminPagination";
+import Pagination from "../../components/Pagination";
 
 const RESTAURANT_STATUSES = {
   PENDING: "Chờ duyệt",
@@ -289,7 +289,7 @@ function RestaurantManagement() {
           onView={setSelectedRestaurant}
         />
 
-         <AdminPagination
+         <Pagination
           page={currentPage}
           totalPages={totalPages}
           onPageChange={(newPage) => setCurrentPage(newPage)}

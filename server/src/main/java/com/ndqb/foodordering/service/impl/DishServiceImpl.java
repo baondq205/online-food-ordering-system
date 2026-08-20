@@ -106,6 +106,13 @@ public class DishServiceImpl implements DishService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<DishResponse> getDishesByRestaurantId(Long restaurantId) {
+        List<Dish> dishes = dishRepository.findByCategory_Restaurant_Id(restaurantId);
+        return dishes.stream().map(dishMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Page<DishResponse> getDishes(Map<String, String> params, Pageable pageable) {
         Specification<Dish> spec = DishSpecification.getDishes(params);
         return dishRepository.findAll(spec, pageable).map(dishMapper::toResponse);

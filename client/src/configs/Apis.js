@@ -129,6 +129,7 @@ export const ROLE_ENDPOINTS = {
 
 export const DISH_ENDPOINTS = {
   CREATE: "/dishes",
+  GET_DISHES: "/dishes",
   UPDATE: (id) => `/dishes/${id}`,
 };
 

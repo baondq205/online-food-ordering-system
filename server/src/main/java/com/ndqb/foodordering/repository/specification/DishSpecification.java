@@ -24,7 +24,17 @@ public class DishSpecification {
 
             String roleId = params.get("categoryId");
             if (roleId != null && !roleId.isEmpty() && !roleId.equals("0")) {
-                predicates.add(criteriaBuilder.equal(root.get("category").get("id"), Long.parseLong(roleId)));
+                predicates.add(criteriaBuilder.equal(root.get("category")
+                                                        .get("id"),
+                                                        Long.parseLong(roleId)));
+            }
+
+            String restaurantId = params.get("restaurantId");
+            if (restaurantId != null && !restaurantId.isEmpty()) {
+                predicates.add(criteriaBuilder.equal(root.get("category")
+                                                        .get("restaurant")
+                                                        .get("id"),
+                                                        Long.parseLong(restaurantId)));
             }
 
             String isAvailable = params.get("isAvailable");

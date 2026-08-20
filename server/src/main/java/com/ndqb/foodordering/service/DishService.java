@@ -18,4 +18,5 @@ public interface DishService {
     List<DishResponse> getDishesByCateId(Long cateId);
     DishResponse createDish(DishRequest request, MultipartFile image) throws IOException;
     DishResponse updateDish(Long dishId, DishRequest request, MultipartFile image);
+    List<DishResponse> getDishesByRestaurantId(Long restaurantId);
 }

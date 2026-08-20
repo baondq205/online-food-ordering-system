@@ -6,11 +6,11 @@ import MySpinner from "../../components/MySpinner";
 import FilterBar from "../../components/admin/FilterBar";
 import { useToast } from "../../contexts/ToastContext";
 import DataTable from "../../components/admin/DataTable";
-import AdminPagination from "./AdminPagination";
 import DetailDrawer from "../../components/admin/DetailDrawer";
 import FormField from "../../components/admin/FormField";
 import { validateUserData } from "../../utils/userValidation";
 import { useConfirm } from "../../contexts/ConfirmContext";
+import Pagination from "../../components/Pagination";
 
 const ROLE_LABELS = {
   ADMIN: "Quản trị viên",
@@ -308,7 +308,7 @@ function UserManagement() {
           onView={handleOpenEdit}
           onDelete={handleDelete}
         />
-        <AdminPagination
+        <Pagination
           page={currentPage}
           totalPages={totalPages}
           onPageChange={(newPage) => setCurrentPage(newPage)}

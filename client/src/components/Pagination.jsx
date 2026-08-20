@@ -1,7 +1,7 @@
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
-import "./AdminPagination.css";
+import "./Pagination.css";
 
-function AdminPagination({ page = 0, totalPages, onPageChange }) {
+function Pagination({ page = 0, totalPages, onPageChange }) {
   if (totalPages <= 0) return null;
 
   const getPageNumbers = () => {
@@ -81,5 +81,5 @@ function AdminPagination({ page = 0, totalPages, onPageChange }) {
   );
 }
 
-export default AdminPagination;
+export default Pagination;
 
