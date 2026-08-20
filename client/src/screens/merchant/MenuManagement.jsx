@@ -1,5 +1,14 @@
 import { useState, useMemo, useEffect } from "react";
-import { Button, Form, Modal, Badge, InputGroup, Table } from "react-bootstrap";
+import {
+  Button,
+  Form,
+  Modal,
+  Badge,
+  InputGroup,
+  Table,
+  Row,
+  Col,
+} from "react-bootstrap";
 import {
   PencilSimple,
   Trash,
@@ -14,6 +23,12 @@ import {
   Tag,
   UploadSimple,
   X,
+  CameraIcon,
+  CurrencyCircleDollarIcon,
+  CheckIcon,
+  NotePencilIcon,
+  BowlFoodIcon,
+  TagIcon,
 } from "@phosphor-icons/react";
 import { PageHeader, AddButton, EmptyState } from "../admin/AdminComponents";
 import { useToast } from "../../contexts/ToastContext";
@@ -28,6 +43,10 @@ import { formatVND } from "../admin/mockData";
 import "./MenuManagement.css";
 import { useOutletContext } from "react-router-dom";
 import CategoryPanel from "../../components/restaurant/CategoryPanel";
+import DishViewCard from "../../components/restaurant/DishViewCard";
+import DishViewTable from "../../components/restaurant/DishViewTable";
+import ViewModal from "../../components/restaurant/ViewModal";
+import EditModal from "../../components/restaurant/EditModal";
 
 // Dữ liệu mẫu khởi tạo phong phú
 const INITIAL_CATEGORIES = [
@@ -141,7 +160,7 @@ export default function MenuManagement() {
     show: false,
     dish: null,
   });
-  
+
   //code cua toi
   useEffect(() => {
     const loadCategories = async () => {
@@ -164,8 +183,6 @@ export default function MenuManagement() {
 
     loadCategories();
   }, [restaurant?.id, showToast]);
-
-
 
   // Form States for Dish
   const [dishForm, setDishForm] = useState({
@@ -240,7 +257,11 @@ export default function MenuManagement() {
       });
       const newCategory = response?.data;
       setCategories((prev) => [...prev, newCategory]);
-      showToast(`Đã thêm danh mục: ${newCategory.name}`, "success", "Thông báo");
+      showToast(
+        `Đã thêm danh mục: ${newCategory.name}`,
+        "success",
+        "Thông báo",
+      );
     } catch (error) {
       showToast(
         `Tạo danh mục thất bại: ${error?.response?.data?.error}`,
@@ -259,9 +280,7 @@ export default function MenuManagement() {
       );
       setDishes((prev) =>
         prev.map((d) =>
-          d.categoryId === cateId
-            ? { ...d, categoryName: newName }
-            : d,
+          d.categoryId === cateId ? { ...d, categoryName: newName } : d,
         ),
       );
       showToast?.("Đã cập nhật danh mục thành công!", "success", "Thông báo");
@@ -628,445 +647,241 @@ export default function MenuManagement() {
             )}
           </div>
 
-          {/* Dishes List Render */}
           {filteredDishes.length === 0 ? (
             <EmptyState
               title="Không tìm thấy món ăn nào"
               description="Thử thay đổi từ khóa tìm kiếm, bộ lọc trạng thái hoặc thêm món ăn mới vào danh mục này."
             />
           ) : viewMode === "grid" ? (
-            /* Grid View (Cards) - Clean, Bright, No Dark Overlays */
-            <div className="dishes-grid">
+            <Row className="g-3">
               {filteredDishes.map((dish) => (
-                <div key={dish.id} className="dish-card">
-                  <div className="dish-card-media">
-                    {dish.imageUrl ? (
-                      <img
-                        src={dish.imageUrl}
-                        alt={dish.name}
-                        className="dish-card-image"
-                        loading="lazy"
-                        onError={(e) => {
-                          e.target.src =
-                            "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80";
-                        }}
-                      />
-                    ) : (
-                      <div className="dish-card-placeholder">
-                        <BowlFood size={42} weight="duotone" />
-                      </div>
-                    )}
-                    <span
-                      className={`dish-status-tag ${dish.isAvailable ? "available" : "unavailable"}`}
-                    >
-                      {dish.isAvailable ? "● Đang bán" : "○ Hết món"}
-                    </span>
-                  </div>
-
-                  <div className="dish-card-body">
-                    <span className="dish-category-label">
-                      {dish.categoryName}
-                    </span>
-                    <h5 className="dish-name" title={dish.name}>
-                      {dish.name}
-                    </h5>
-                    <p className="dish-description">
-                      {dish.description || "Chưa có mô tả chi tiết."}
-                    </p>
-
-                    <div className="dish-card-footer">
-                      <span className="dish-price">
-                        {formatVND(dish.price)}
-                      </span>
-                      <div className="dish-actions">
-                        <button
-                          type="button"
-                          className="dish-btn-icon"
-                          title="Xem chi tiết"
-                          onClick={() => setDetailModal({ show: true, dish })}
-                        >
-                          <Eye size={16} weight="regular" />
-                        </button>
-                        <button
-                          type="button"
-                          className="dish-btn-icon"
-                          title="Chỉnh sửa món"
-                          onClick={() => handleOpenEditDish(dish)}
-                        >
-                          <PencilSimple size={16} weight="regular" />
-                        </button>
-                        <button
-                          type="button"
-                          className="dish-btn-icon delete"
-                          title="Xóa món"
-                          onClick={() => handleDeleteDish(dish)}
-                        >
-                          <Trash size={16} weight="regular" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <Col key={dish.id} xs={12} sm={6} lg={4} xl={4}>
+                  <DishViewCard
+                    dish={dish}
+                    onClickView={() => setDetailModal({ show: true, dish })}
+                    onClickEdit={() => handleOpenEditDish(dish)}
+                    onClickDelete={() => handleDeleteDish(dish)}
+                    onToggleStatus={() => handleToggleAvailability(dish.id)}
+                  />
+                </Col>
               ))}
-            </div>
+            </Row>
           ) : (
-            /* Table View */
             <div className="data-table-wrap table-panel">
-              <Table hover responsive className="admin-table mb-0">
-                <thead>
-                  <tr>
-                    <th style={{ width: "70px" }}>Ảnh</th>
-                    <th>Tên món ăn</th>
-                    <th>Danh mục</th>
-                    <th>Giá bán</th>
-                    <th>Trạng thái</th>
-                    <th className="text-end">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredDishes.map((dish) => (
-                    <tr key={dish.id}>
-                      <td>
-                        <img
-                          src={dish.imageUrl}
-                          alt={dish.name}
-                          style={{
-                            width: "48px",
-                            height: "48px",
-                            borderRadius: "8px",
-                            objectFit: "cover",
-                          }}
-                        />
-                      </td>
-                      <td>
-                        <strong className="d-block">{dish.name}</strong>
-                        <small
-                          className="text-muted text-truncate d-inline-block"
-                          style={{ maxWidth: "260px" }}
-                        >
-                          {dish.description}
-                        </small>
-                      </td>
-                      <td>
-                        <Badge bg="light" text="dark" className="border">
-                          {dish.categoryName}
-                        </Badge>
-                      </td>
-                      <td>
-                        <span className="fw-bold">{formatVND(dish.price)}</span>
-                      </td>
-                      <td>
-                        <Form.Check
-                          type="switch"
-                          id={`dish-switch-${dish.id}`}
-                          label={dish.isAvailable ? "Đang bán" : "Tạm hết"}
-                          checked={dish.isAvailable}
-                          onChange={() => handleToggleAvailability(dish.id)}
-                          className="fw-semibold text-xs"
-                        />
-                      </td>
-                      <td className="text-end">
-                        <div className="d-inline-flex gap-1">
-                          <Button
-                            variant="light"
-                            size="sm"
-                            className="p-1"
-                            title="Xem chi tiết"
-                            onClick={() => setDetailModal({ show: true, dish })}
-                          >
-                            <Eye size={16} />
-                          </Button>
-                          <Button
-                            variant="light"
-                            size="sm"
-                            className="p-1"
-                            title="Chỉnh sửa"
-                            onClick={() => handleOpenEditDish(dish)}
-                          >
-                            <PencilSimple size={16} />
-                          </Button>
-                          <Button
-                            variant="light"
-                            size="sm"
-                            className="p-1 text-danger"
-                            title="Xóa"
-                            onClick={() => handleDeleteDish(dish)}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
+            <DishViewTable
+              dishes={filteredDishes}
+              onClickView={(dish) => setDetailModal({ show: true, dish })}
+              onClickEdit={(dish) => handleOpenEditDish(dish)}
+              onClickDelete={(dish) => handleDeleteDish(dish)}
+              onToggleStatus={(dishId) => handleToggleAvailability(dishId)}
+            />
             </div>
           )}
         </div>
       </div>
 
-
-
-      {/* --- MODAL 2: Tạo / Sửa Món ăn --- */}
-      <Modal
+      {/* --- MODAL Thêm / Chỉnh sửa món ăn (EditModal dùng chung) --- */}
+      <EditModal
         show={dishModal.show}
         onHide={() => setDishModal({ show: false, mode: "create", dish: null })}
-        size="lg"
-        centered
+        onSubmit={handleSaveDish}
+        mode={dishModal.mode}
+        createTitle="Thêm món ăn mới vào thực đơn"
+        editTitle="Chỉnh sửa thông tin món ăn"
+        submitLabel={
+          dishModal.mode === "create"
+            ? "Thêm món vào thực đơn"
+            : "Lưu thay đổi"
+        }
       >
-        <Form onSubmit={handleSaveDish}>
-          <Modal.Header closeButton>
-            <Modal.Title className="fs-5 fw-bold">
-              {dishModal.mode === "create"
-                ? "Thêm món ăn mới vào thực đơn"
-                : "Chỉnh sửa thông tin món ăn"}
-            </Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            <div className="row g-3">
-              {/* Tên món */}
-              <div className="col-md-8">
-                <Form.Group>
-                  <Form.Label className="fw-semibold">
-                    Tên món ăn <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Control
-                    type="text"
-                    placeholder="Ví dụ: Cơm tấm sườn bì chả, Phở bò tái nạm..."
-                    value={dishForm.name}
-                    onChange={(e) =>
-                      setDishForm({ ...dishForm, name: e.target.value })
-                    }
-                    required
-                  />
-                </Form.Group>
-              </div>
-
-              {/* Danh mục */}
-              <div className="col-md-4">
-                <Form.Group>
-                  <Form.Label className="fw-semibold">
-                    Danh mục <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Select
-                    value={dishForm.categoryId}
-                    onChange={(e) =>
-                      setDishForm({ ...dishForm, categoryId: e.target.value })
-                    }
-                    required
-                  >
-                    <option value="">-- Chọn danh mục --</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-              </div>
-
-              {/* Giá bán */}
-              <div className="col-md-6">
-                <Form.Group>
-                  <Form.Label className="fw-semibold">
-                    Giá bán (VNĐ) <span className="text-danger">*</span>
-                  </Form.Label>
-                  <InputGroup>
-                    <Form.Control
-                      type="number"
-                      min="1000"
-                      step="500"
-                      placeholder="50000"
-                      value={dishForm.price}
-                      onChange={(e) =>
-                        setDishForm({ ...dishForm, price: e.target.value })
-                      }
-                      required
-                    />
-                    <InputGroup.Text>₫</InputGroup.Text>
-                  </InputGroup>
-                </Form.Group>
-              </div>
-
-              {/* Trạng thái phục vụ */}
-              <div className="col-md-6 d-flex align-items-center pt-md-4">
-                <Form.Check
-                  type="switch"
-                  id="modal-dish-available-switch"
-                  label="Món ăn đang sẵn sàng phục vụ khách"
-                  checked={dishForm.isAvailable}
+        <div className="row g-3">
+          {/* Tên món */}
+          <div className="col-md-7">
+            <Form.Group>
+              <label className="edit-modal-label">
+                Tên món ăn <span className="required-star">*</span>
+              </label>
+              <div className="edit-input-wrapper">
+                <div className="edit-input-icon-badge">
+                  <BowlFoodIcon size={18} weight="bold" />
+                </div>
+                <Form.Control
+                  type="text"
+                  placeholder="Ví dụ: Chè Khúc Bạch Hạnh Nhân"
+                  className="edit-custom-input"
+                  value={dishForm.name}
                   onChange={(e) =>
-                    setDishForm({ ...dishForm, isAvailable: e.target.checked })
+                    setDishForm({ ...dishForm, name: e.target.value })
                   }
-                  className="fw-semibold"
+                  required
                 />
               </div>
+            </Form.Group>
+          </div>
 
-              {/* Mô tả món ăn */}
-              <div className="col-12">
-                <Form.Group>
-                  <Form.Label className="fw-semibold">Mô tả món ăn</Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    rows={3}
-                    placeholder="Mô tả nguyên liệu, hương vị đặc trưng của món..."
-                    value={dishForm.description}
-                    onChange={(e) =>
-                      setDishForm({ ...dishForm, description: e.target.value })
-                    }
-                  />
-                </Form.Group>
+          {/* Danh mục */}
+          <div className="col-md-5">
+            <Form.Group>
+              <label className="edit-modal-label">
+                Danh mục <span className="required-star">*</span>
+              </label>
+              <div className="edit-input-wrapper">
+                <div className="edit-input-icon-badge">
+                  <TagIcon size={18} weight="bold" />
+                </div>
+                <Form.Select
+                  className="edit-custom-select"
+                  value={dishForm.categoryId}
+                  onChange={(e) =>
+                    setDishForm({ ...dishForm, categoryId: e.target.value })
+                  }
+                  required
+                >
+                  <option value="">-- Chọn danh mục --</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Form.Select>
               </div>
+            </Form.Group>
+          </div>
 
-              {/* Tải ảnh món ăn */}
-              <div className="col-12">
-                <Form.Group>
-                  <Form.Label className="fw-semibold">
-                    Hình ảnh món ăn
-                  </Form.Label>
+          {/* Giá bán */}
+          <div className="col-md-6">
+            <Form.Group>
+              <label className="edit-modal-label">
+                Giá bán (VND) <span className="required-star">*</span>
+              </label>
+              <div className="edit-input-wrapper">
+                <div className="edit-input-icon-badge">
+                  <CurrencyCircleDollarIcon size={18} weight="bold" />
+                </div>
+                <Form.Control
+                  type="number"
+                  min="1000"
+                  step="500"
+                  placeholder="32000"
+                  className="edit-custom-input"
+                  value={dishForm.price}
+                  onChange={(e) =>
+                    setDishForm({ ...dishForm, price: e.target.value })
+                  }
+                  required
+                />
+                <span className="edit-input-suffix">đ</span>
+              </div>
+            </Form.Group>
+          </div>
+
+          {/* Trạng thái phục vụ */}
+          <div className="col-md-6 d-flex align-items-end">
+            <div className="edit-status-row w-100">
+              <Form.Check
+                type="switch"
+                id="modal-dish-available-switch"
+                className="edit-status-switch mb-0"
+                checked={dishForm.isAvailable}
+                onChange={(e) =>
+                  setDishForm({ ...dishForm, isAvailable: e.target.checked })
+                }
+              />
+              <label
+                htmlFor="modal-dish-available-switch"
+                className="edit-status-label-wrap"
+              >
+                <span className="edit-status-check-icon">
+                  <CheckIcon size={13} weight="bold" />
+                </span>
+                <span>Món ăn đang sẵn sàng phục vụ khách</span>
+              </label>
+            </div>
+          </div>
+
+          {/* Hình ảnh món ăn (Bên trái) */}
+          <div className="col-md-5">
+            <Form.Group>
+              <label className="edit-modal-label">Hình ảnh món ăn</label>
+              <div className="edit-dish-image-container">
+                <div className="edit-dish-image-box">
                   {imagePreview ? (
-                    <div className="image-preview-wrapper mb-2">
+                    <>
                       <img
                         src={imagePreview}
                         alt="Preview"
-                        className="image-preview-img"
+                        className="edit-dish-img-preview"
                       />
-                      <button
-                        type="button"
-                        className="image-remove-btn"
-                        onClick={() => {
-                          setImagePreview("");
-                          setDishForm((prev) => ({
-                            ...prev,
-                            imageFile: null,
-                            imageUrl: "",
-                          }));
-                        }}
+                      <label
+                        className="edit-dish-camera-btn"
+                        title="Đổi hình ảnh"
                       >
-                        <X size={16} weight="bold" />
-                      </button>
-                    </div>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageChange}
+                          className="d-none"
+                        />
+                        <CameraIcon size={15} weight="bold" />
+                      </label>
+                    </>
                   ) : (
-                    <label className="image-upload-zone d-block mb-2">
+                    <label
+                      className="edit-dish-image-placeholder"
+                      title="Nhấp để tải ảnh"
+                    >
                       <input
                         type="file"
                         accept="image/*"
                         onChange={handleImageChange}
                         className="d-none"
                       />
-                      <UploadSimple
-                        size={32}
-                        weight="regular"
-                        className="text-muted mb-2"
-                      />
-                      <div className="fw-semibold text-dark">
-                        Nhấp để tải lên ảnh món ăn
-                      </div>
-                      <small className="text-muted">
-                        Hỗ trợ PNG, JPG, WEBP (Khuyên dùng tỉ lệ 4:3 hoặc 1:1)
-                      </small>
+                      <CameraIcon size={24} weight="bold" />
+                      <span style={{ fontSize: "11px", fontWeight: 600 }}>Tải ảnh</span>
                     </label>
                   )}
-                </Form.Group>
-              </div>
-            </div>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button
-              variant="light"
-              onClick={() =>
-                setDishModal({ show: false, mode: "create", dish: null })
-              }
-            >
-              Hủy
-            </Button>
-            <Button variant="dark" type="submit">
-              {dishModal.mode === "create"
-                ? "Thêm món vào thực đơn"
-                : "Lưu thay đổi"}
-            </Button>
-          </Modal.Footer>
-        </Form>
-      </Modal>
+                </div>
 
-      {/* --- MODAL 3: Chi tiết món ăn --- */}
-      <Modal
-        show={detailModal.show}
-        onHide={() => setDetailModal({ show: false, dish: null })}
-        centered
-      >
-        {detailModal.dish && (
-          <>
-            <Modal.Header closeButton>
-              <Modal.Title className="fs-5 fw-bold">
-                Chi tiết món ăn
-              </Modal.Title>
-            </Modal.Header>
-            <Modal.Body className="p-0">
-              <div
-                style={{
-                  maxHeight: "240px",
-                  overflow: "hidden",
-                  background: "#f7f5f3",
-                }}
-              >
-                <img
-                  src={detailModal.dish.imageUrl}
-                  alt={detailModal.dish.name}
-                  style={{ width: "100%", height: "240px", objectFit: "cover" }}
+                <div className="edit-dish-image-hints">
+                  <div>Định dạng: JPG, PNG.</div>
+                  <div>Kích thước tối đa 5MB.</div>
+                  <div>Tỷ lệ 1:1.</div>
+                </div>
+              </div>
+            </Form.Group>
+          </div>
+
+          {/* Mô tả món ăn (Ngang hàng bên phải) */}
+          <div className="col-md-7">
+            <Form.Group>
+              <label className="edit-modal-label">Mô tả món ăn</label>
+              <div className="edit-textarea-wrapper">
+                <div className="edit-textarea-icon-badge">
+                  <NotePencilIcon size={18} weight="bold" />
+                </div>
+                <Form.Control
+                  as="textarea"
+                  placeholder="Mô tả nguyên liệu, hương vị đặc trưng của món..."
+                  className="edit-custom-textarea"
+                  value={dishForm.description}
+                  onChange={(e) =>
+                    setDishForm({ ...dishForm, description: e.target.value })
+                  }
                 />
               </div>
-              <div className="p-3">
-                <div className="d-flex justify-content-between align-items-start mb-2">
-                  <div>
-                    <span className="badge bg-light text-dark border mb-1">
-                      {detailModal.dish.categoryName}
-                    </span>
-                    <h4 className="fw-bold mb-1">{detailModal.dish.name}</h4>
-                  </div>
-                  <span className="fs-4 fw-bold text-danger">
-                    {formatVND(detailModal.dish.price)}
-                  </span>
-                </div>
+            </Form.Group>
+          </div>
+        </div>
+      </EditModal>
 
-                <p className="text-secondary mb-3">
-                  {detailModal.dish.description || "Chưa có mô tả."}
-                </p>
-
-                <div className="border-top pt-2 d-flex justify-content-between align-items-center">
-                  <span className="text-muted fs-6">Trạng thái phục vụ:</span>
-                  <Badge
-                    bg={detailModal.dish.isAvailable ? "success" : "danger"}
-                  >
-                    {detailModal.dish.isAvailable
-                      ? "Đang phục vụ"
-                      : "Tạm hết món"}
-                  </Badge>
-                </div>
-              </div>
-            </Modal.Body>
-            <Modal.Footer>
-              <Button
-                variant="light"
-                onClick={() => setDetailModal({ show: false, dish: null })}
-              >
-                Đóng
-              </Button>
-              <Button
-                variant="dark"
-                onClick={() => {
-                  const d = detailModal.dish;
-                  setDetailModal({ show: false, dish: null });
-                  handleOpenEditDish(d);
-                }}
-              >
-                <PencilSimple size={16} className="me-1" />
-                Chỉnh sửa món này
-              </Button>
-            </Modal.Footer>
-          </>
-        )}
-      </Modal>
+      <ViewModal
+        show={detailModal.show}
+        onHide={() => setDetailModal({ show: false, dish: null })}
+        title="Chi tiết món ăn"
+        data={detailModal.dish}
+        onEdit={(dish) => handleOpenEditDish(dish)}
+        editLabel="Chỉnh sửa món này"
+      />
     </div>
   );
 }
