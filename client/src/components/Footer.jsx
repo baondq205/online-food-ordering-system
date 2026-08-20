@@ -1,65 +1,122 @@
-import { FacebookLogo } from '@phosphor-icons/react/FacebookLogo'
-import { InstagramLogo } from '@phosphor-icons/react/InstagramLogo'
-import { MapPin } from '@phosphor-icons/react/MapPin'
-import { Phone } from '@phosphor-icons/react/Phone'
-import { Col, Container, Image, Row } from 'react-bootstrap'
-import { Link } from 'react-router-dom'
-import brandLogo from '../assets/bufu-food-logo.png'
-import './Footer.css'
+import {
+  FacebookLogo,
+  InstagramLogo,
+  YoutubeLogo,
+  TiktokLogo,
+  MapPin,
+  Phone,
+  EnvelopeSimple,
+  ShieldCheck,
+  Motorcycle,
+  Storefront,
+} from "@phosphor-icons/react";
+import { Col, Container, Image, Row } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import brandLogo from "../assets/bufu-food-logo.png";
+import "./Footer.css";
 
 function Footer() {
   return (
     <footer className="site-footer">
       <Container className="footer-shell">
-        <Row className="footer-main gy-5">
-          <Col lg={5}>
+        <Row className="footer-main gy-4 gy-lg-5">
+          {/* Cột 1: Thông tin thương hiệu */}
+          <Col lg={4} md={6}>
             <Link to="/" className="footer-brand" aria-label="Trang chủ BUFU FOOD">
-              <Image src={brandLogo} alt="BUFU FOOD" />
+              <Image src={brandLogo} alt="BUFU FOOD" className="footer-brand-img" />
             </Link>
             <p className="footer-intro">
-              Món ngon từ những gian bếp bạn yêu thích, giao nhanh đến tận cửa.
+              Hệ thống đặt món và giao đồ ăn trực tuyến hàng đầu. Món ngon từ những gian bếp chất lượng được giao nhanh chóng đến tận cửa nhà bạn.
             </p>
-            <div className="footer-contact">
-              <span><MapPin size={18} aria-hidden="true" /> Hà Nội, Việt Nam</span>
-              <a href="tel:19001234"><Phone size={18} aria-hidden="true" /> 1900 1234</a>
+            <div className="footer-contact-list">
+              <div className="footer-contact-item">
+                <MapPin size={18} weight="fill" className="footer-contact-icon" />
+                <span>Số 128 Nguyễn Đình Chiểu, Quận 3, TP. Hồ Chí Minh</span>
+              </div>
+              <div className="footer-contact-item">
+                <Phone size={18} weight="fill" className="footer-contact-icon" />
+                <a href="tel:19001234">1900 1234 (Hỗ trợ 24/7)</a>
+              </div>
+              <div className="footer-contact-item">
+                <EnvelopeSimple size={18} weight="fill" className="footer-contact-icon" />
+                <a href="mailto:support@bufufood.vn">support@bufufood.vn</a>
+              </div>
             </div>
           </Col>
 
-          <Col xs={6} lg={2}>
-            <h2>Khám phá</h2>
+          {/* Cột 2: Khám phá */}
+          <Col lg={2} sm={6} xs={6}>
+            <h5 className="footer-col-title">Khám phá</h5>
             <nav className="footer-links" aria-label="Khám phá">
-              <a href="#popular">Món nổi bật</a>
-              <a href="#categories">Danh mục</a>
-              <a href="#how-it-works">Cách đặt món</a>
+              <Link to="/">Trang chủ</Link>
+              <a href="#popular-dishes">Món ngon nổi bật</a>
+              <a href="#nearest-restaurants">Quán ăn gần bạn</a>
+              <a href="#deals">Khuyến mãi Flash Deal</a>
+              <Link to="/cart">Giỏ hàng của bạn</Link>
             </nav>
           </Col>
 
-          <Col xs={6} lg={2}>
-            <h2>Hỗ trợ</h2>
-            <nav className="footer-links" aria-label="Hỗ trợ">
-              <Link to="/help">Trung tâm hỗ trợ</Link>
-              <Link to="/terms">Điều khoản</Link>
-              <Link to="/privacy">Bảo mật</Link>
+          {/* Cột 3: Hợp tác & Đối tác */}
+          <Col lg={3} sm={6} xs={6}>
+            <h5 className="footer-col-title">Hợp tác & Đồng hành</h5>
+            <nav className="footer-links" aria-label="Hợp tác">
+              <Link to="/register-restaurant" className="d-flex align-items-center gap-1.5">
+                <Storefront size={16} weight="bold" className="text-warning" />
+                <span>Đăng ký mở quán</span>
+              </Link>
+              <Link to="/register" className="d-flex align-items-center gap-1.5">
+                <Motorcycle size={16} weight="bold" className="text-warning" />
+                <span>Trở thành tài xế</span>
+              </Link>
+              <Link to="/profile">Tài khoản khách hàng</Link>
+              <a href="#merchant">Dành cho chủ nhà hàng</a>
             </nav>
           </Col>
 
-          <Col lg={3}>
-            <h2>Theo dõi BUFU</h2>
-            <p className="footer-social-copy">Ưu đãi mới và món ngon mỗi tuần.</p>
-            <div className="social-links">
-              <a href="#facebook" aria-label="Facebook"><FacebookLogo size={21} /></a>
-              <a href="#instagram" aria-label="Instagram"><InstagramLogo size={21} /></a>
+          {/* Cột 4: Kết nối & An tâm */}
+          <Col lg={3} md={6}>
+            <h5 className="footer-col-title">Kết nối với BUFU</h5>
+            <p className="footer-social-copy">
+              Theo dõi chúng tôi để cập nhật mã giảm giá và món ngon mới mỗi ngày.
+            </p>
+            <div className="footer-social-links">
+              <a href="#facebook" aria-label="Facebook" className="social-icon-btn">
+                <FacebookLogo size={20} weight="fill" />
+              </a>
+              <a href="#instagram" aria-label="Instagram" className="social-icon-btn">
+                <InstagramLogo size={20} weight="fill" />
+              </a>
+              <a href="#tiktok" aria-label="TikTok" className="social-icon-btn">
+                <TiktokLogo size={20} weight="fill" />
+              </a>
+              <a href="#youtube" aria-label="YouTube" className="social-icon-btn">
+                <YoutubeLogo size={20} weight="fill" />
+              </a>
+            </div>
+
+            <div className="footer-trust-badge mt-4">
+              <ShieldCheck size={20} weight="fill" className="text-success" />
+              <span>Giao dịch an toàn & Cam kết tươi ngon</span>
             </div>
           </Col>
         </Row>
 
+        {/* Chân trang bản quyền */}
         <div className="footer-bottom">
-          <span>© 2026 BUFU FOOD. All rights reserved.</span>
-          <span>Đặt món vui, ăn món ngon.</span>
+          <div className="footer-copyright">
+            © 2026 <strong>BUFU FOOD</strong>. Tất cả quyền được bảo lưu.
+          </div>
+          <div className="footer-bottom-links">
+            <a href="#terms">Điều khoản sử dụng</a>
+            <span className="dot-divider">•</span>
+            <a href="#privacy">Chính sách bảo mật</a>
+            <span className="dot-divider">•</span>
+            <a href="#help">Quy chế hoạt động</a>
+          </div>
         </div>
       </Container>
     </footer>
-  )
+  );
 }
 
-export default Footer
+export default Footer;

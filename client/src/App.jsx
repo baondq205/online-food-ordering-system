@@ -17,6 +17,7 @@ import RegisterRestaurant from './screens/merchant/RegisterRestaurant'
 import MerchantLayout from './screens/merchant/MerchantLayout'
 import MerchantDashBoard from './screens/merchant/MerchantDashBoard'
 import MenuManagement from './screens/merchant/MenuManagement'
+import Cart from './screens/customer/Cart'
 
 function App() {
   return (
@@ -40,6 +41,7 @@ function App() {
         <Route path="foods" element={<MenuManagement />} />
         <Route path="menu" element={<MenuManagement />} />
       </Route>
+      <Route path="/cart" element={<Cart />}/>
     </Routes>
   )
 }

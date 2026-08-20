@@ -47,13 +47,13 @@ function Header() {
           </Nav>
 
           <div className="header-actions">
-            <CustomButton
-              variant="outline"
+            <Button
+              className="btn-header-cart"
               onClick={() => navigate("/cart")}
-              size="lg"
+              aria-label="Xem giỏ hàng"
             >
-              <BasketIcon size={24} weight="regular" />
-            </CustomButton>
+              <BasketIcon size={22} weight="fill" />
+            </Button>
 
             {user ? (
               <UserMenu />

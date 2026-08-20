@@ -1,0 +1,452 @@
+/* =========================================================
+   BUFU FOOD - Modern Customer Cart Stylesheet
+   Compliant with Design Taste & Design Tokens
+   70% Left (Cart Tables) & 30% Right (Sticky Summary Card)
+   ========================================================= */
+
+.cart-page-wrapper {
+  background-color: var(--color-bg-secondary, #f9fafb);
+  min-height: 100vh;
+}
+
+.cart-header-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--color-text, #111827);
+  letter-spacing: -0.025em;
+}
+
+.cart-header-subtitle {
+  font-size: 0.95rem;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+/* ---------------------------------------------------------
+   Cart Selection & Main List (70% Column)
+   --------------------------------------------------------- */
+.cart-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.cart-restaurant-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1.5px solid var(--color-border, #e5e7eb);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.cart-restaurant-card:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+.cart-restaurant-card.is-selected {
+  border-color: var(--color-primary, #16a34a);
+  box-shadow: 0 4px 18px rgba(22, 163, 74, 0.12);
+}
+
+.cart-card-header {
+  padding: 1rem 1.25rem;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cart-restaurant-card.is-selected .cart-card-header {
+  background: linear-gradient(to right, #f0fdf4, #ffffff);
+  border-bottom-color: #dcfce7;
+}
+
+.cart-select-radio {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cart-radio-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.cart-restaurant-card.is-selected .cart-radio-circle {
+  border-color: var(--color-primary, #16a34a);
+  background-color: var(--color-primary, #16a34a);
+}
+
+.cart-radio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+.cart-restaurant-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text, #111827);
+  margin-bottom: 0.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cart-restaurant-meta {
+  font-size: 0.825rem;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+/* ---------------------------------------------------------
+   Cart Items Table
+   --------------------------------------------------------- */
+.cart-items-table {
+  margin-bottom: 0;
+  width: 100%;
+}
+
+.cart-items-table th {
+  background-color: #f9fafb;
+  color: var(--color-text-secondary, #4b5563);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1.25rem;
+  border-top: none;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.cart-items-table td {
+  padding: 1rem 1.25rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.925rem;
+}
+
+.cart-items-table tr:last-child td {
+  border-bottom: none;
+}
+
+.cart-dish-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid #e5e7eb;
+  background-color: #f3f4f6;
+  flex-shrink: 0;
+}
+
+.cart-dish-title {
+  font-weight: 600;
+  color: var(--color-text, #111827);
+  margin-bottom: 0.2rem;
+  line-height: 1.3;
+}
+
+.cart-dish-desc {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #6b7280);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Quantity Controls */
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  background-color: #f3f4f6;
+  border-radius: 8px;
+  padding: 3px;
+  border: 1px solid #e5e7eb;
+}
+
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: none;
+  background-color: #ffffff;
+  color: var(--color-text, #111827);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+}
+
+.qty-btn:hover:not(:disabled) {
+  background-color: var(--color-primary-light, #dcfce7);
+  color: var(--color-primary, #16a34a);
+}
+
+.qty-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.qty-value {
+  min-width: 32px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text, #111827);
+}
+
+/* Item Action Delete */
+.cart-remove-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: #9ca3af;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.cart-remove-btn:hover {
+  background-color: #fee2e2;
+  color: #ef4444;
+  border-color: #fca5a5;
+}
+
+.cart-card-bottom {
+  padding: 0.875rem 1.25rem;
+  background-color: #fafafa;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ---------------------------------------------------------
+   Sticky Order Summary Card (30% Column)
+   --------------------------------------------------------- */
+.order-summary-sticky-card {
+  position: sticky;
+  top: 90px;
+  background-color: #ffffff;
+  border-radius: 20px;
+  border: 1.5px solid var(--color-border, #e5e7eb);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+  padding: 1.5rem;
+  transition: all 0.25s ease;
+}
+
+.summary-header {
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.summary-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-text, #111827);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.summary-restaurant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background-color: var(--color-primary-light, #dcfce7);
+  color: var(--color-primary-active, #166534);
+  font-weight: 600;
+  font-size: 0.825rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  margin-top: 0.5rem;
+}
+
+.summary-delivery-box {
+  background-color: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  padding: 0.875rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.summary-delivery-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--color-text, #334155);
+}
+
+.summary-delivery-item + .summary-delivery-item {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.summary-promo-group {
+  margin-bottom: 1.25rem;
+}
+
+.summary-promo-input-wrap {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.summary-promo-input {
+  border-radius: 10px;
+  border: 1.5px solid #d1d5db;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.85rem;
+  text-transform: uppercase;
+}
+
+.summary-promo-input:focus {
+  border-color: var(--color-primary, #16a34a);
+  box-shadow: var(--focus-ring-primary, 0 0 0 3px rgba(22, 163, 74, 0.2));
+}
+
+.summary-promo-btn {
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.5rem 1rem;
+  background-color: #f3f4f6;
+  border: 1px solid #d1d5db;
+  color: var(--color-text, #111827);
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.summary-promo-btn:hover {
+  background-color: var(--color-primary, #16a34a);
+  color: #ffffff;
+  border-color: var(--color-primary, #16a34a);
+}
+
+.summary-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px dashed var(--color-border, #e5e7eb);
+}
+
+.summary-line-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary, #4b5563);
+}
+
+.summary-line-row.is-discount {
+  color: var(--color-primary, #16a34a);
+  font-weight: 600;
+}
+
+.summary-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.summary-total-label {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text, #111827);
+}
+
+.summary-total-price {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #dc2626;
+  letter-spacing: -0.02em;
+}
+
+.summary-checkout-btn {
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background-color: var(--color-primary, #16a34a);
+  border: none;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.summary-checkout-btn:hover:not(:disabled) {
+  background-color: var(--color-primary-hover, #15803D);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(22, 163, 74, 0.45);
+}
+
+.summary-checkout-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.summary-checkout-btn:disabled {
+  background-color: #e5e7eb;
+  color: #9ca3af;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Empty State / Unselected Cart in Summary Card */
+.summary-empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.summary-empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+  color: #9ca3af;
+}
+
+/* Responsive adjustment */
+@media (max-width: 991px) {
+  .order-summary-sticky-card {
+    position: static;
+    margin-top: 2rem;
+  }
+}

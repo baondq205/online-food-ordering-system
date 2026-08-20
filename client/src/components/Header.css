@@ -141,6 +141,45 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
+.btn-header-cart {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  transition: all 180ms ease;
+  flex-shrink: 0;
+}
+
+.btn-header-cart svg {
+  display: block !important;
+  margin: auto !important;
+  flex-shrink: 0;
+}
+
+.btn-header-cart:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+.btn-header-cart:active {
+  transform: translateY(0);
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
 .btn-cart.cart-action {
   --bs-btn-color: #ffffff;
   --bs-btn-bg: rgba(255, 255, 255, 0.16);
