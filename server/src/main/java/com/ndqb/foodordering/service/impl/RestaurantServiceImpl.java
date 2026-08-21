@@ -46,6 +46,14 @@ public class RestaurantServiceImpl implements RestaurantService {
 
     @Override
     @Transactional
+    public RestaurantResponse getRestaurantId(Long id) {
+        Restaurant restaurant = restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Quán không tồn tại"));
+        return restaurantMapper.toResponse(restaurant);
+    }
+
+    @Override
+    @Transactional
     public RestaurantResponse createRestaurant(RegisterRestaurantRequest request) {
         Merchant owner = merchantService.createMerchant(request.getOwner());
         Restaurant restaurant = restaurantMapper.toEntity(request, owner);

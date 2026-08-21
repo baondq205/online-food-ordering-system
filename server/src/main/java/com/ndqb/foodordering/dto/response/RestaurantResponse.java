@@ -18,6 +18,7 @@ public class RestaurantResponse {
     private String address;
     private String ownerName;
     private ApprovalStatus approvalStatus;
+    private String imageUrl;
     private Boolean isOpen;
     private LocalDateTime createdAt;
 }

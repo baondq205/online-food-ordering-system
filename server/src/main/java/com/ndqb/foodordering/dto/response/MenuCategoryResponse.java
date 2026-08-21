@@ -13,4 +13,5 @@ public class MenuCategoryResponse {
     private Long id;
     private String name;
     private String restaurantName;
+    private Long restaurantId;
 }

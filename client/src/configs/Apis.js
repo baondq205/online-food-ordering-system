@@ -153,9 +153,11 @@ export const ORDER_ENDPOINTS = {
 export const RESTAURANT_ENDPOINTS = {
   GET: "/restaurants",
   INFO: "/restaurants/info",
+  GET_RES: (id) => `/restaurants/${id}`,
   CREATE: "/restaurants",
   GET_CATES: (id) => `/restaurants/${id}/categories`,
   APPROVAL: (id) => `/restaurants/${id}/approval`,
+  GET_DISHES: (id) => `restaurant/${id}`
 };
 
 export const SHIPPER_ENDPOINTS = {

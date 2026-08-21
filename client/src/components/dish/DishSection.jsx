@@ -34,7 +34,7 @@ function DishSection({ title, subTitle, sectionId, icon: Icon, dishes }) {
         <Row lg={4} md={3} sm={2} xs={1} className="g-3 g-md-4">
           {dishes?.map((dish, index) => (
             <Col key={dish?.id || index} className="d-flex">
-              <DishCard dish={dish} />
+              <DishCard dish={dish} isClickable={true} />
             </Col>
           ))}
         </Row>

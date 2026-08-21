@@ -2,8 +2,10 @@ package com.ndqb.foodordering.controller;
 
 import com.ndqb.foodordering.dto.request.RegisterRestaurantRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
+import com.ndqb.foodordering.dto.response.DishResponse;
 import com.ndqb.foodordering.dto.response.MenuCategoryResponse;
 import com.ndqb.foodordering.dto.response.RestaurantResponse;
+import com.ndqb.foodordering.mapper.RestaurantMapper;
 import com.ndqb.foodordering.service.MenuCategoryService;
 import com.ndqb.foodordering.service.RestaurantService;
 import com.ndqb.foodordering.utils.PageableUtil;
@@ -26,6 +28,7 @@ import java.util.Map;
 public class RestaurantController {
     private final RestaurantService restaurantService;
     private final MenuCategoryService menuCategoryService;
+    private final RestaurantMapper restaurantMapper;
 
     @GetMapping
     public ApiResponse<Page<RestaurantResponse>> list(
@@ -45,6 +48,12 @@ public class RestaurantController {
         return ApiResponse.success(restaurantService.getRestaurantByUsername(principal.getName()));
     }
 
+    @GetMapping("/{id}")
+    public ApiResponse<RestaurantResponse> retrieve(@PathVariable Long id) {
+        return ApiResponse.success("Tải dữ liệu quán ăn thành công",
+                restaurantService.getRestaurantId(id));
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<RestaurantResponse> create(@Valid @RequestBody RegisterRestaurantRequest request) {
@@ -61,4 +70,6 @@ public class RestaurantController {
     public ApiResponse<List<MenuCategoryResponse>> list(@PathVariable Long id) {
         return ApiResponse.success(menuCategoryService.getCategoryByRestaurantId(id));
     }
+
+ 
 }

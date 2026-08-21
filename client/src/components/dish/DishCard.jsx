@@ -1,6 +1,7 @@
 import { Badge, Button, Card, Image } from "react-bootstrap";
 import "./DishCard.css"
 import foodDefault from '../../assets/food_default.png';
+import { useNavigate } from "react-router-dom";
 
 function formatVND(amount) {
   return new Intl.NumberFormat("vi-VN", {
@@ -9,10 +10,30 @@ function formatVND(amount) {
   }).format(amount);
 }
 
-function DishCard({ dish }) {
- 
+function DishCard({  dish, isClickable, isOrderable = false }) {
+  
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (!isClickable) return;
+    const restaurantId = dish?.category?.restaurantId;
+    const dishId = dish?.id;
+
+    if (restaurantId) {
+      navigate(`/restaurants/${restaurantId}`, {
+        state: { dishId : dishId} 
+      });
+    }
+  }
+  
   return (
-    <Card className="w-100 h-100 d-flex flex-column dish-card">
+    <Card className="w-100 h-100 d-flex flex-column dish-card"
+      onClick={handleClick}
+       style={{ 
+        cursor: isClickable ? 'pointer' : 'default', 
+        userSelect: 'none' 
+      }} 
+    >
       <Card.Header className="p-0 position-relative border-0 overflow-hidden dish-card-header">
         <Image
           className="w-100 h-100 card-img-zoom"
@@ -54,7 +75,9 @@ function DishCard({ dish }) {
           <div>
             <span className="dish-card-price">{formatVND(dish?.price)}</span>
           </div>
-          <Button className="dish-card-btn-add">Thêm vào giỏ</Button>
+          {isOrderable && (
+            <Button className="dish-card-btn-add">Thêm vào giỏ</Button>
+          )}
         </div>
       </Card.Footer>
     </Card>
