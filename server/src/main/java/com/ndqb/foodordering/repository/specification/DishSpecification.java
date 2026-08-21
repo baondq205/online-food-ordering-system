@@ -39,8 +39,22 @@ public class DishSpecification {
 
             String isAvailable = params.get("isAvailable");
             if (isAvailable != null && !isAvailable.isEmpty()) {
-                predicates.add(criteriaBuilder.equal(root.get("isAvailable"), Boolean.parseBoolean(isAvailable)));
+                predicates.add(criteriaBuilder.equal(root.get("isAvailable"),
+                        Boolean.parseBoolean(isAvailable)));
             }
+
+            String isDiscount = params.get("isDiscount");
+            if (isDiscount != null && !isDiscount.isEmpty()) {
+                predicates.add(criteriaBuilder.equal(root.get("isDiscount"),
+                        Boolean.parseBoolean(isDiscount)));
+            }
+            
+            String isOpen =  params.get("isOpen");
+            if (isOpen != null && !isOpen.isEmpty()) {
+                predicates.add(criteriaBuilder.equal(root.get("category").get("restaurant").get("isOpen"),
+                        Boolean.parseBoolean(isOpen)));
+            }
+
 
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };
