@@ -1,11 +1,6 @@
-/* =========================================================
-   BUFU FOOD - Global Design Tokens (:root)
-   Theme: Green (#16A34A) & Yellow (#FACC15)
-   Compliant with WCAG AA Contrast & Design Taste Principles
-   ========================================================= */
 
 :root {
-  /* Brand Tokens */
+ 
   --color-primary: #16A34A;
   --color-primary-hover: #15803D;
   --color-primary-active: #166534;
@@ -18,23 +13,23 @@
   --color-secondary-light: #FEF9C3;
   --color-secondary-rgb: 250, 204, 21;
 
-  /* Typography & Text */
+
   --color-text: #111827;
   --color-text-secondary: #6B7280;
   --color-text-muted: #9CA3AF;
   --color-text-inverse: #FFFFFF;
 
-  /* Surfaces & Backgrounds */
+  
   --color-bg: #FFFFFF;
   --color-bg-secondary: #F9FAFB;
   --color-bg-tertiary: #F3F4F6;
   --color-surface: #FFFFFF;
 
-  /* Borders */
+  
   --color-border: #E5E7EB;
   --color-border-hover: #D1D5DB;
 
-  /* Semantic Feedback States */
+  
   --color-success: #22C55E;
   --color-success-bg: #DCFCE7;
   --color-warning: #F59E0B;
@@ -44,17 +39,17 @@
   --color-info: #3B82F6;
   --color-info-bg: #E0F2FE;
 
-  /* Focus & Accessibility */
+ 
   --focus-ring: 0 0 0 3px rgba(250, 204, 21, 0.45);
   --focus-ring-primary: 0 0 0 3px rgba(22, 163, 74, 0.25);
 
-  /* Shadows */
+  
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
   --shadow-brand: 0 10px 24px rgba(22, 163, 74, 0.2);
 
-  /* Legacy & Module Variable Aliases (Zero-Breakage Theme Bridge) */
+  
   --brand: var(--color-primary);
   --brand-dark: var(--color-primary-hover);
   --brand-soft: var(--color-primary-light);
@@ -91,7 +86,7 @@
   --login-accent-soft: var(--color-primary-light);
 }
 
-/* Global Reset & Base Utility Mapping */
+
 *:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);

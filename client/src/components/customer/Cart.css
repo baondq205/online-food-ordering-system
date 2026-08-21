@@ -1,8 +1,3 @@
-/* =========================================================
-   BUFU FOOD - Modern Customer Cart Stylesheet
-   Compliant with Design Taste & Design Tokens
-   70% Left (Cart Tables) & 30% Right (Sticky Summary Card)
-   ========================================================= */
 
 .cart-page-wrapper {
   background-color: var(--color-bg-secondary, #f9fafb);
@@ -21,9 +16,7 @@
   color: var(--color-text-secondary, #6b7280);
 }
 
-/* ---------------------------------------------------------
-   Cart Selection & Main List (70% Column)
-   --------------------------------------------------------- */
+
 .cart-list-container {
   display: flex;
   flex-direction: column;
@@ -111,9 +104,7 @@
   color: var(--color-text-secondary, #6b7280);
 }
 
-/* ---------------------------------------------------------
-   Cart Items Table
-   --------------------------------------------------------- */
+
 .cart-items-table {
   margin-bottom: 0;
   width: 100%;
@@ -168,7 +159,7 @@
   overflow: hidden;
 }
 
-/* Quantity Controls */
+
 .qty-stepper {
   display: inline-flex;
   align-items: center;
@@ -214,7 +205,7 @@
   color: var(--color-text, #111827);
 }
 
-/* Item Action Delete */
+
 .cart-remove-btn {
   width: 32px;
   height: 32px;
@@ -244,9 +235,7 @@
   justify-content: space-between;
 }
 
-/* ---------------------------------------------------------
-   Sticky Order Summary Card (30% Column)
-   --------------------------------------------------------- */
+
 .order-summary-sticky-card {
   position: sticky;
   top: 90px;
@@ -424,7 +413,6 @@
   cursor: not-allowed;
 }
 
-/* Empty State / Unselected Cart in Summary Card */
 .summary-empty-state {
   text-align: center;
   padding: 2.5rem 1rem;
@@ -443,7 +431,7 @@
   color: #9ca3af;
 }
 
-/* Responsive adjustment */
+
 @media (max-width: 991px) {
   .order-summary-sticky-card {
     position: static;

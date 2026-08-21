@@ -1,7 +1,3 @@
-/* =========================================================
-   BUFU FOOD - Modern Synchronized Footer Stylesheet
-   Compliant with Design Taste & Design Tokens
-   ========================================================= */
 
 .site-footer {
   background-color: #0b1320;
@@ -21,7 +17,6 @@
   padding-bottom: 3.5rem;
 }
 
-/* Brand Area */
 .footer-brand {
   display: inline-flex;
   align-items: center;
@@ -53,7 +48,6 @@
   margin-bottom: 1.5rem;
 }
 
-/* Contact List */
 .footer-contact-list {
   display: flex;
   flex-direction: column;
@@ -84,7 +78,6 @@
   color: var(--color-secondary, #facc15);
 }
 
-/* Column Titles */
 .footer-col-title {
   color: #ffffff;
   font-size: 0.95rem;
@@ -93,7 +86,6 @@
   margin-bottom: 1.25rem;
 }
 
-/* Links */
 .footer-links {
   display: flex;
   flex-direction: column;
@@ -120,7 +112,6 @@
   margin-bottom: 1rem;
 }
 
-/* Social Buttons */
 .footer-social-links {
   display: flex;
   align-items: center;
@@ -148,7 +139,6 @@
   box-shadow: 0 4px 12px rgba(22, 163, 74, 0.4);
 }
 
-/* Trust Badge */
 .footer-trust-badge {
   display: flex;
   align-items: center;
@@ -161,7 +151,6 @@
   border-radius: 10px;
 }
 
-/* Bottom Bar */
 .footer-bottom {
   border-top: 1px solid #1e293b;
   padding: 1.5rem 0;
@@ -197,7 +186,7 @@
   color: #334155;
 }
 
-/* Responsive */
+
 @media (max-width: 767px) {
   .footer-shell {
     padding-top: 3rem;

@@ -17,7 +17,9 @@ public class DishResponse {
     private String description;
     private BigDecimal price;
     private String imageUrl;
-    private String restaurantName;
     private BigDecimal rating;
     private Boolean isAvailable;
+    private Long quantitySold;
+    private Long discountAmount;
+    private MenuCategoryResponse category;
 }

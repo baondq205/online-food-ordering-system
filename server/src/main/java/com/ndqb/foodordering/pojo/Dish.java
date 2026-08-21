@@ -38,6 +38,18 @@ public class Dish {
     @Column(name = "is_available")
     private Boolean isAvailable;
 
+    @ColumnDefault("false")
+    @Column(name = "is_discount")
+    private Boolean isDiscount;
+
+    @ColumnDefault("0")
+    @Column(name = "discount_amount", precision = 10, scale = 2)
+    private BigDecimal discountAmount;
+
+    @ColumnDefault("0")
+    @Column(name = "quantity_sold")
+    private Long quantitySold;
+
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at")
     private LocalDateTime createdAt;

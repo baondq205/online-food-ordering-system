@@ -1,6 +1,7 @@
 package com.ndqb.foodordering.mapper;
 
 import com.ndqb.foodordering.dto.response.DishResponse;
+import com.ndqb.foodordering.dto.response.MenuCategoryResponse;
 import com.ndqb.foodordering.pojo.Dish;
 import com.ndqb.foodordering.pojo.FoodReview;
 import com.ndqb.foodordering.pojo.OrderDetail;
@@ -12,9 +13,9 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.Objects;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {MenuCategoryMapper.class})
 public interface DishMapper {
-    @Mapping(source = "category.restaurant.name", target = "restaurantName")
+
     @Mapping(target = "rating", expression = "java(calculateRating(dish))")
     DishResponse toResponse(Dish dish);
 
