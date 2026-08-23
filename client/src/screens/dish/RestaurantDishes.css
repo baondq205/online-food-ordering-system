@@ -1,0 +1,229 @@
+/* ============================================================
+   RestaurantDishes — Split Layout (page-level)
+   Left: Restaurant info sidebar (sticky)
+   Right: Category tabs + Dish grid
+   ============================================================ */
+
+.rd-page {
+  background: var(--color-bg, #f8faf9);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.rd-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 0;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ─── LEFT SIDEBAR ─────────────────────────────────────── */
+.rd-sidebar {
+  position: sticky;
+  top: 70px;
+  max-height: calc(100vh - 70px);
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border, #e5e7eb);
+  background: #ffffff;
+  padding: 28px 24px 40px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.08) transparent;
+}
+
+.rd-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.rd-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 99px;
+}
+
+/* Sidebar metadata row (categories count etc.) */
+.rd-sidebar-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 13.5px;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.rd-meta-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-primary-light, #dcfce7);
+  color: var(--color-primary, #16A34A);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.rd-meta-label {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted, #9ca3af);
+  font-weight: 600;
+}
+
+.rd-meta-value {
+  font-weight: 700;
+  color: var(--color-text, #111827);
+  font-size: 14px;
+}
+
+/* ─── RIGHT CONTENT AREA ───────────────────────────────── */
+.rd-content {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg, #f8faf9);
+  min-width: 0;
+}
+
+/* ─── DISH GRID ─────────────────────────────────────────── */
+.rd-dish-grid-wrap {
+  height: 770px;
+  max-height: 770px;
+  overflow-y: auto;
+  padding: 20px 28px 30px;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.06) transparent;
+}
+
+.rd-dish-grid-wrap::-webkit-scrollbar {
+  width: 5px;
+}
+
+.rd-dish-grid-wrap::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 99px;
+}
+
+.rd-dish-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+/* ─── Empty State ──────────────────────────────────────── */
+.rd-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.rd-empty-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--color-primary-light, #dcfce7);
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+  color: var(--color-primary, #16A34A);
+  opacity: 0.6;
+}
+
+.rd-empty-text {
+  font-size: 15px;
+  color: var(--color-text-muted, #9ca3af);
+  font-weight: 500;
+}
+
+/* ─── Loading Skeleton ─────────────────────────────────── */
+.rd-skeleton-card {
+  border-radius: 16px;
+  background: #ffffff;
+  overflow: hidden;
+  border: 1px solid var(--color-border, #e5e7eb);
+}
+
+.rd-skeleton-img {
+  height: 170px;
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background-size: 200% 100%;
+  animation: rd-shimmer 1.6s ease-in-out infinite;
+}
+
+.rd-skeleton-body {
+  padding: 16px;
+}
+
+.rd-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background-size: 200% 100%;
+  animation: rd-shimmer 1.6s ease-in-out infinite;
+  margin-bottom: 10px;
+}
+
+.rd-skeleton-line--short {
+  width: 60%;
+}
+
+.rd-skeleton-line--price {
+  width: 40%;
+  height: 16px;
+  margin-top: 14px;
+}
+
+@keyframes rd-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ─── RESPONSIVE ────────────────────────────────────────── */
+@media (max-width: 1200px) {
+  .rd-dish-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 992px) {
+  .rd-layout {
+    grid-template-columns: 280px 1fr;
+  }
+
+  .rd-dish-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .rd-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .rd-sidebar {
+    position: relative;
+    top: 0;
+    max-height: none;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border, #e5e7eb);
+    padding: 20px 16px;
+  }
+
+  .rd-dish-grid-wrap {
+    height: auto;
+    max-height: 620px;
+    padding: 16px;
+  }
+
+  .rd-dish-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+  }
+}
+

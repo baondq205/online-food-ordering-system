@@ -8,6 +8,8 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 
 @Getter
 @Setter
@@ -25,5 +27,5 @@ public class UserRequest {
     @Pattern(regexp = "^0\\d{9}$",
             message = "Invalid phone number")
     private String phone;
-
+    private List<Long> roleIds;
 }

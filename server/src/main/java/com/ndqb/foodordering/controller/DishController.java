@@ -4,7 +4,16 @@ import com.ndqb.foodordering.dto.request.DishRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.DishResponse;
 import com.ndqb.foodordering.service.DishService;
+import com.ndqb.foodordering.utils.PageableUtil;
+
 import lombok.RequiredArgsConstructor;
+
+import java.io.IOException;
+import java.util.Map;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,18 +25,29 @@ import org.springframework.web.multipart.MultipartFile;
 public class DishController {
     private final DishService dishService;
 
+    @GetMapping
+    public ApiResponse<Page<DishResponse>> list(@RequestParam Map<String, String> params,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir) {
+
+        Pageable pageable = PageableUtil.creatPageable(page, size, sortBy, sortDir);
+        return ApiResponse.success(dishService.getDishes(params, pageable));
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<DishResponse> create(@ModelAttribute DishRequest request,
-                                            @RequestParam("image") MultipartFile image) {
+            @RequestParam("image") MultipartFile image) throws IOException {
         return ApiResponse.created("Thêm món thành công",
                 dishService.createDish(request, image));
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<DishResponse> update(@PathVariable("id") Long id,
-                                            @ModelAttribute DishRequest request,
-                                            @RequestParam(value = "image", required = false)
-                                            MultipartFile image) {
+    public ApiResponse<DishResponse> update(@PathVariable Long id,
+            @ModelAttribute DishRequest request,
+            @RequestParam(value = "image", required = false) MultipartFile image) {
         return ApiResponse.success("Cập nhật món thành công",
                 dishService.updateDish(id, request, image));
     }

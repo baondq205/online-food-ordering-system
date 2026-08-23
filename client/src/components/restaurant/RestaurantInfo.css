@@ -1,0 +1,149 @@
+/* ============================================================
+   RestaurantInfo — Sidebar card styling
+   ============================================================ */
+
+.ri-root {
+  /* Component is layout-agnostic; parent controls width/position */
+}
+
+/* ─── Cover Image ──────────────────────────────────────── */
+.ri-image-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.ri-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ri-image-wrap:hover .ri-image {
+  transform: scale(1.05);
+}
+
+.ri-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.32) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* ─── Name ─────────────────────────────────────────────── */
+.ri-name {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--color-text, #111827);
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+
+/* ─── Address ──────────────────────────────────────────── */
+.ri-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--color-text-secondary, #6b7280);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.ri-address-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primary, #16A34A);
+  opacity: 0.7;
+}
+
+/* ─── Status Badge ─────────────────────────────────────── */
+.ri-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+.ri-status--open {
+  background: var(--color-primary-light, #dcfce7);
+  color: var(--color-primary, #16A34A);
+}
+
+.ri-status--closed {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.ri-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  animation: ri-pulse 1.8s ease-in-out infinite;
+}
+
+.ri-status--open .ri-status-dot {
+  background: var(--color-primary, #16A34A);
+}
+
+.ri-status--closed .ri-status-dot {
+  background: #dc2626;
+  animation: none;
+}
+
+@keyframes ri-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.75); }
+}
+
+/* ─── Divider ──────────────────────────────────────────── */
+.ri-divider {
+  border: none;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+  margin: 20px 0;
+}
+
+/* ─── Info Rows ────────────────────────────────────────── */
+.ri-info-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 13.5px;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.ri-info-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-primary-light, #dcfce7);
+  color: var(--color-primary, #16A34A);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ri-info-label {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted, #9ca3af);
+  font-weight: 600;
+}
+
+.ri-info-value {
+  font-weight: 700;
+  color: var(--color-text, #111827);
+  font-size: 14px;
+}

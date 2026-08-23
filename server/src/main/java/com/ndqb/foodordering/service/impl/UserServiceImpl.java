@@ -10,18 +10,19 @@ import com.ndqb.foodordering.pojo.Role;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.repository.RoleRepository;
 import com.ndqb.foodordering.repository.UserRepository;
+import com.ndqb.foodordering.repository.specification.UserSpecification;
 import com.ndqb.foodordering.service.CustomerService;
 import com.ndqb.foodordering.service.UserService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -35,8 +36,17 @@ public class UserServiceImpl implements UserService {
     private final CustomerService customerService;
 
     @Override
+    @Transactional(readOnly = true)
+    public Page<UserResponse> getUsers(Map<String, String> params, Pageable pageable) {
+        Specification<User> spec = UserSpecification.getUsers(params);
+        return userRepo.findAll(spec, pageable).map(userMapper::toResponse);
+    }
+
+    @Override
+    @Transactional
     public User getUserById(Long id) {
-        return userRepo.findById(id).orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
+        return userRepo.findById(id)
+        .orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
     }
 
     @Override
@@ -49,21 +59,29 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserResponse createUser(UserRequest rq) {
-        User user = new User();
-        if (userRepo.existsByUsername(rq.getUsername())) {
+    public UserResponse createUser(UserRequest request) {
+        if (userRepo.existsByUsername(request.getUsername())) {
             throw new DuplicateResourceException("Tên tài khoản đã tồn tại");
         }
+        User user = new User();
+        user.setFullName(request.getFullName());
+        user.setUsername(request.getUsername());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setEmail(request.getEmail());
+        user.setPhone(request.getPhone());
+        if (request.getRoleIds() != null) {
+            List<Role> roles = new ArrayList<>();
+            for (Long roleId : request.getRoleIds()) {
+                roleRepository.findById(roleId).ifPresent(roles::add);
+            }
+            user.getRoles().addAll(roles);
+        } else {
+            Role customerRole = roleRepository.findById(2L)
+                    .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại"));
+            user.getRoles().add(customerRole);
+        }
 
-        user.setFullName(rq.getFullName());
-        user.setUsername(rq.getUsername());
-        user.setPassword(passwordEncoder.encode(rq.getPassword()));
-        user.setEmail(rq.getEmail());
-        user.setPhone(rq.getPhone());
-        Role customerRole = roleRepository.findById(2L)
-                .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại"));
-        user.getRoles().add(customerRole);
-
+        user.setCreatedAt(LocalDateTime.now());
         User savedUser = userRepo.save(user);
         customerService.createCustomer(savedUser);
 
@@ -71,6 +89,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserResponse updateUser(Long userId, UserRequest request) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại!"));
@@ -87,38 +106,6 @@ public class UserServiceImpl implements UserService {
 
         User savedUser = userRepo.save(user);
         return userMapper.toResponse(savedUser);
-    }
-
-    @Override
-    @Transactional
-    public Page<UserResponse> getAllUser(@RequestParam Map<String, String> params) {
-        String fullNameValue = params.get("fullName");
-        String roleValue = params.get("roleId");
-        int page = 0;
-        if (params.containsKey("page") && !params.get("page").isBlank()) {
-            try {
-                page = Integer.parseInt(params.get("page"));
-            } catch (NumberFormatException e) {
-                page = 0;
-            }
-        }
-
-        Pageable pageable = PageRequest.of(page, 10);
-
-        String fullName = fullNameValue == null || fullNameValue.isBlank()
-                ? null
-                : fullNameValue.trim();
-
-        Long roleId = roleValue == null || roleValue.isBlank()
-                ? null
-                : Long.parseLong(roleValue);
-
-        Page<User> users = userRepo.searchUsers(
-                fullName,
-                roleId,
-                pageable);
-
-        return users.map(userMapper::toResponse);
     }
 
     @Override
@@ -178,4 +165,22 @@ public class UserServiceImpl implements UserService {
        userRepo.save(user);
     }
 
+    @Override
+    @Transactional
+    public void changePassword(String username, String oldPassword, String newPassword) {
+        User user = userRepo.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException("Người dùng không tồn tại"));
+
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Mật khẩu không trùng khớp");
+        }
+
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Mật khẩu mới không thể trùng với mật khẩu cũ");
+        }
+        else {
+            user.setPassword(passwordEncoder.encode(newPassword));
+        }
+        userRepo.save(user);
+    }
 }

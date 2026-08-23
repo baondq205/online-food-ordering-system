@@ -7,14 +7,15 @@ import org.mapstruct.Mapping;
 
 import java.math.BigDecimal;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {CartItemMapper.class})
 public interface CartMapper {
     @Mapping(
             target = "totalPrice",
             expression = "java(calculateTotalPrice(cart))"
     )
+    @Mapping(source = "restaurant.id", target = "restaurantId")
+    @Mapping(source = "restaurant.name", target = "restaurantName")
     CartResponse toResponse(Cart cart);
-
 
     default BigDecimal calculateTotalPrice(Cart cart) {
         return cart.getCartItems().stream()

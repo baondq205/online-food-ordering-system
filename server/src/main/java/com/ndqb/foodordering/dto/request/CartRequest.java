@@ -11,7 +11,10 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CartItemRequest {
+public class CartRequest {
+    @NotNull
+    private Long restaurantId;
+    
     @NotNull(message = "Dish id must not be null")
     @Positive(message = "Dish id must be greater than 0")
     private Long dishId;

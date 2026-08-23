@@ -1,0 +1,119 @@
+.admin-pagination-bar {
+  display: flex;
+  justify-content: center;
+  padding: 14px 16px 12px;
+  border-top: 1px solid var(--admin-line, #e6e2df);
+}
+
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--admin-text, #2f2d2b);
+  font-family: var(--admin-font, inherit);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  user-select: none;
+  line-height: 1;
+}
+
+.pg-btn:hover:not(:disabled) {
+  background: #f0edeb;
+}
+
+.pg-btn:active:not(:disabled) {
+  background: #e6e2df;
+  transform: translateY(1px);
+}
+
+.pg-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pg-nav {
+  min-width: 36px;
+  color: var(--admin-text-secondary, #6f6b68);
+}
+
+.pg-nav:hover:not(:disabled) {
+  color: var(--admin-text, #2f2d2b);
+}
+
+.pg-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-active {
+  background: var(--admin-accent, var(--color-primary, #16A34A));
+  color: #ffffff;
+}
+
+.pg-active:hover:not(:disabled) {
+  background: var(--color-primary-hover, #15803D);
+  color: #ffffff;
+}
+
+.pg-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 36px;
+  color: var(--admin-muted, #8a8681);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  user-select: none;
+}
+
+.pg-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--admin-line, #e6e2df);
+  border-radius: 12px;
+  background: #faf9f8;
+  color: var(--admin-text, #2f2d2b);
+  font-family: var(--admin-ff-mono, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  user-select: none;
+}
+
+@media (max-width: 575.98px) {
+  .pg-btn {
+    min-width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .pg-ellipsis {
+    min-width: 22px;
+    height: 32px;
+  }
+
+  .pg-indicator {
+    min-width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+}

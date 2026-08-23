@@ -5,7 +5,7 @@ import org.mapstruct.Mapper;
 import com.ndqb.foodordering.dto.response.OrderDetailResponse;
 import com.ndqb.foodordering.pojo.OrderDetail;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {DishMapper.class})
 public interface OrderDetailMapper {
     OrderDetailResponse toResponse(OrderDetail orderDetail);
 }

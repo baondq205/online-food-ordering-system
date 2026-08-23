@@ -1,33 +1,18 @@
-import { Button, Container, Dropdown, Form, Image, Nav, Navbar } from "react-bootstrap";
+import { Button, Container, Form, Image, Nav, Navbar } from "react-bootstrap";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import brandLogo from "../assets/bufu-food-logo.png";
 import "./Header.css";
 import {
   BasketIcon,
   MapPinAreaIcon,
-  SignOutIcon,
-  ShieldCheckIcon,
-  ReceiptIcon,
-  CaretDownIcon,
-  UserIcon,
 } from "@phosphor-icons/react";
 import { useMyUser } from "../contexts/MyUserContext";
 import CustomButton from "./CustomButton";
+import UserMenu from "./UserMenu";
 
 function Header() {
   const navigate = useNavigate();
-  const { user, dispatch } = useMyUser();
-
-  const handleLogout = () => {
-    dispatch({ type: "LOGOUT" });
-    navigate("/login");
-  };
-
-  const getInitial = (name) => {
-    if (!name) return "U";
-    const parts = name.trim().split(" ");
-    return parts[parts.length - 1].charAt(0).toUpperCase();
-  };
+  const { user } = useMyUser();
 
   return (
     <Navbar className="site-header" expand="lg" sticky="top">
@@ -62,54 +47,16 @@ function Header() {
           </Nav>
 
           <div className="header-actions">
-            <CustomButton
-              variant="outline"
+            <Button
+              className="btn-header-cart"
               onClick={() => navigate("/cart")}
-              size="lg"
+              aria-label="Xem giỏ hàng"
             >
-              <BasketIcon size={24} weight="regular" />
-            </CustomButton>
+              <BasketIcon size={22} weight="fill" />
+            </Button>
 
             {user ? (
-              <Dropdown align="end" className="user-dropdown">
-                <Dropdown.Toggle
-                  id="user-menu-dropdown"
-                  className="user-menu-toggle"
-                >
-                  <div className="user-avatar-badge">
-                    {getInitial(user.fullName || user.username)}
-                  </div>
-                  <span className="user-name">{user.fullName || user.username}</span>
-                  <CaretDownIcon size={14} weight="bold" className="caret-icon" />
-                </Dropdown.Toggle>
-
-                <Dropdown.Menu className="user-dropdown-menu">
-                  <div className="user-dropdown-header">
-                    <strong>{user.fullName || user.username}</strong>
-                    {user.email && <small>{user.email}</small>}
-                  </div>
-                  <Dropdown.Divider />
-                  <Dropdown.Item as={Link} to="/profile" className="dropdown-action-item">
-                    <UserIcon size={18} weight="regular" />
-                    <span>Thông tin cá nhân</span>
-                  </Dropdown.Item>
-                  <Dropdown.Item as={Link} to="/orders" className="dropdown-action-item">
-                    <ReceiptIcon size={18} weight="regular" />
-                    <span>Đơn hàng của tôi</span>
-                  </Dropdown.Item>
-                  {(user.role === "ADMIN" || user.roles?.includes("ADMIN")) && (
-                    <Dropdown.Item as={Link} to="/admin" className="dropdown-action-item">
-                      <ShieldCheckIcon size={18} weight="regular" />
-                      <span>Trang quản trị</span>
-                    </Dropdown.Item>
-                  )}
-                  <Dropdown.Divider />
-                  <Dropdown.Item onClick={handleLogout} className="dropdown-action-item logout-item">
-                    <SignOutIcon size={18} weight="regular" />
-                    <span>Đăng xuất</span>
-                  </Dropdown.Item>
-                </Dropdown.Menu>
-              </Dropdown>
+              <UserMenu />
             ) : (
               <Button
                 className="login-action"

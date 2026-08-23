@@ -1,268 +1,559 @@
-import { ArrowRight } from "@phosphor-icons/react/ArrowRight";
-import { BowlFood } from "@phosphor-icons/react/BowlFood";
-import { Clock } from "@phosphor-icons/react/Clock";
-import { Coffee } from "@phosphor-icons/react/Coffee";
-import { ForkKnife } from "@phosphor-icons/react/ForkKnife";
-import { Hamburger } from "@phosphor-icons/react/Hamburger";
-import { MapPin } from "@phosphor-icons/react/MapPin";
-import { Motorcycle } from "@phosphor-icons/react/Motorcycle";
-import { Pizza } from "@phosphor-icons/react/Pizza";
+import { useState, useMemo, useEffect } from "react";
 import {
+  ArrowRight,
+  BowlFood,
+  Coffee,
+  ForkKnife,
+  Hamburger,
+  Pizza,
   ShieldCheck,
-  ShieldCheckIcon,
-} from "@phosphor-icons/react/ShieldCheck";
-import { Button, Col, Container, Form, Image, Row } from "react-bootstrap";
+  ClockCountdown,
+  MagnifyingGlass,
+  Fire,
+  Star,
+  Storefront,
+  Tag,
+  Plus,
+  Motorcycle,
+  Sparkle,
+  FireIcon,
+  StarIcon,
+} from "@phosphor-icons/react";
+import {
+  Button,
+  Col,
+  Container,
+  Form,
+  Image,
+  Row,
+  Badge,
+} from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import Footer from "../../components/Footer";
 import Header from "../../components/Header";
 import heroImage from "../../assets/home-food-hero.jpg";
 import "./Home.css";
-import {
-  ClockCountdownIcon,
-  MagnifyingGlassIcon,
-  MapPinAreaIcon,
-} from "@phosphor-icons/react";
+import DishSection from "../../components/dish/DishSection";
+import { authApis, DISH_ENDPOINTS } from "../../configs/Apis";
 
-const categories = [
-  { name: "Món Việt", icon: BowlFood },
-  { name: "Đồ ăn nhanh", icon: Hamburger },
-  { name: "Pizza", icon: Pizza },
-  { name: "Cơm trưa", icon: ForkKnife },
-  { name: "Đồ uống", icon: Coffee },
+
+const QUICK_CATEGORIES = [
+  { id: "all", name: "Tất cả", icon: ForkKnife },
+  { id: "com", name: "Cơm & Món Việt", icon: BowlFood },
+  { id: "bun-pho", name: "Bún & Phở", icon: BowlFood },
+  { id: "fastfood", name: "Gà Rán & Burger", icon: Hamburger },
+  { id: "pizza", name: "Pizza & Ý", icon: Pizza },
+  { id: "drinks", name: "Trà Sữa & Cà Phê", icon: Coffee },
 ];
 
-const popularDishes = [
+
+const FEATURED_RESTAURANTS = [
   {
-    name: "Cơm gà nướng thảo mộc",
-    restaurant: "Bếp Nhà BUFU",
-    price: "59.000đ",
-    className: "popular-main",
-    imagePosition: "74% 72%",
+    id: 201,
+    name: "Bếp Cơm Tấm Sài Gòn 68",
+    category: "Cơm tấm, Món Việt",
+    rating: 4.9,
+    reviews: 580,
+    distance: "1.2 km",
+    prepTime: "15-20 phút",
+    promo: "Freeship 15K",
+    image:
+      "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80",
   },
   {
-    name: "Phở bò tái truyền thống",
+    id: 202,
+    name: "Phở Bò Gia Truyền Bát Đàn",
+    category: "Phở bò, Bún bò",
+    rating: 4.8,
+    reviews: 420,
+    distance: "2.0 km",
+    prepTime: "20-25 phút",
+    promo: "Giảm 20K đơn 100K",
+    image:
+      "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: 203,
+    name: "Pizza Napoli & Pasta Italiano",
+    category: "Pizza, Mì Ý, Salad",
+    rating: 4.9,
+    reviews: 670,
+    distance: "2.8 km",
+    prepTime: "25-30 phút",
+    promo: "Mua 1 Tặng 1",
+    image:
+      "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80",
+  },
+];
+
+
+const ALL_MENU_DISHES = [
+  {
+    id: 301,
+    name: "Cơm Sườn Nướng Mật Ong",
+    category: "com",
+    categoryLabel: "Cơm & Món Việt",
+    restaurant: "Cơm Tấm Sài Gòn",
+    price: 52000,
+    rating: 4.8,
+    image:
+      "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: 302,
+    name: "Cơm Bò Xào Lúc Lắc",
+    category: "com",
+    categoryLabel: "Cơm & Món Việt",
+    restaurant: "Bếp Nhà Mộc",
+    price: 65000,
+    rating: 4.9,
+    image:
+      "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: 303,
+    name: "Phở Bò Tái Nạm Đặc Biệt",
+    category: "bun-pho",
+    categoryLabel: "Bún & Phở",
     restaurant: "Phở Bốn Mùa",
-    price: "49.000đ",
-    className: "popular-side",
-    imagePosition: "88% 18%",
+    price: 58000,
+    rating: 4.9,
+    image:
+      "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=600&q=80",
   },
   {
-    name: "Chả giò giòn nóng",
-    restaurant: "Góc Bếp Việt",
-    price: "39.000đ",
-    className: "popular-side",
-    imagePosition: "57% 30%",
+    id: 304,
+    name: "Bún Bò Huế Chả Cua",
+    category: "bun-pho",
+    categoryLabel: "Bún & Phở",
+    restaurant: "Bún Bò O Cúc",
+    price: 55000,
+    rating: 4.8,
+    image:
+      "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: 305,
+    name: "Gà Giòn Sốt Phô Mai Tuyết",
+    category: "fastfood",
+    categoryLabel: "Gà Rán & Burger",
+    restaurant: "Seoul Fried Chicken",
+    price: 59000,
+    rating: 4.9,
+    image:
+      "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: 306,
+    name: "Pizza Hải Sản Sốt Pesto",
+    category: "pizza",
+    categoryLabel: "Pizza & Ý",
+    restaurant: "Pizza Napoli",
+    price: 119000,
+    rating: 4.9,
+    image:
+      "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: 307,
+    name: "Trà Xoài Macchiato Kem Cheese",
+    category: "drinks",
+    categoryLabel: "Trà Sữa & Cà Phê",
+    restaurant: "KOI Thé",
+    price: 45000,
+    rating: 4.9,
+    image:
+      "https://images.unsplash.com/photo-1558857563-b37cfb4421b9?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: 308,
+    name: "Cà Phê Muối Kem Béo Huế",
+    category: "drinks",
+    categoryLabel: "Trà Sữa & Cà Phê",
+    restaurant: "Góc Cafe Phố",
+    price: 29000,
+    rating: 4.8,
+    image:
+      "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80",
   },
 ];
+
+function formatVND(amount) {
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+  }).format(amount);
+}
 
 function Home() {
   const navigate = useNavigate();
+  const [selectedTab, setSelectedTab] = useState("all");
+  const [searchKeyword, setSearchKeyword] = useState("");
+
+  const filteredMenuDishes = useMemo(() => {
+    return ALL_MENU_DISHES.filter((dish) => {
+      const matchCategory =
+        selectedTab === "all" || dish.category === selectedTab;
+      const matchSearch =
+        !searchKeyword.trim() ||
+        dish.name.toLowerCase().includes(searchKeyword.toLowerCase()) ||
+        dish.restaurant.toLowerCase().includes(searchKeyword.toLowerCase());
+      return matchCategory && matchSearch;
+    });
+  }, [selectedTab, searchKeyword]);
+
+  const [dealDishes, setDealDishes] = useState([]);
+  const [bestSellerDishes, setBestSellerDishes] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const DISHES_SECTIONS = [
+    {
+      title: "Đang giảm giá",
+      subTitle: "hhhhh",
+      id: "deals",
+      icon: FireIcon,
+      dishes: dealDishes,
+    },
+    {
+      title: "Bán chạy nhất",
+      subTitle: "hhhhh",
+      id: "best-seller",
+      icon: StarIcon,
+      dishes: bestSellerDishes,
+    },
+  ];
+
+  const loadDealDish = async () => {
+    try {
+      const response = await authApis.get(DISH_ENDPOINTS.GET_DISHES, {
+        params: {
+          isOpen: true,
+          isDiscount: true,
+          isAvailable: true,
+          sortBy: "discountAmount",
+          sortDir: "desc",
+          page: 0,
+          size: 4,
+        },
+      });
+
+      setDealDishes(response?.data?.content);
+    } catch (error) {
+      console.error(error?.response?.data?.error);
+    }
+  };
+
+  const loadBestSellerDishes = async () => {
+    try {
+      const response = await authApis.get(DISH_ENDPOINTS.GET_DISHES, {
+        params: {
+          isOpen: true,
+          isAvailable: true,
+          sortBy: "quantitySold",
+          sortDir: "desc",
+          page: 0,
+          size: 4,
+        },
+      });
+      setBestSellerDishes(response?.data?.content);
+    } catch (error) {
+      console.error(error?.response?.data?.error);
+    }
+  };
+
+  useEffect(() => {
+    loadDealDish();
+    loadBestSellerDishes();
+  }, []);
 
   return (
     <div className="home-page">
       <Header />
 
       <main>
-        <section className="category-section pt-5" id="categories">
-          <Container className="home-container">
-            <div className="category-heading-row">
-              <div className="heading-text">
-                <h2>Hôm nay bạn muốn ăn gì?</h2>
-                <p>Khám phá nhanh theo khẩu vị của bạn.</p>
-              </div>
-
-              <div className="heading-search-wrap">
-                <Form
-                  className="address-search"
-                  onSubmit={(event) => event.preventDefault()}
-                >
-                  <MagnifyingGlassIcon
-                    size={20}
-                    weight="bold"
-                    aria-hidden="true"
-                  />
-                  <Form.Control
-                    aria-label="Tìm tên món ăn hoặc quán ăn"
-                    placeholder="Nhập tên món ăn, quán ăn..."
-                  />
-                  <Button type="submit" variant="search">
-                    Tìm món
-                  </Button>
-                </Form>
-              </div>
-            </div>
-            <div className="category-grid">
-              {categories.map(({ name, icon: Icon }) => (
-                <button className="category-item" key={name} type="button">
-                  <span>
-                    <Icon size={26} weight="regular" aria-hidden="true" />
-                  </span>
-                  {name}
-                </button>
-              ))}
-            </div>
-          </Container>
-        </section>
-        <section className="category-section pt-5" id="deals">
-          <Container className="home-container">
-            <div className="section-heading vertical-heading">
-              <h2>Deal hot</h2>
-              <p>Khám phá các món đang giảm giá.</p>
-            </div>
-            <div className="category-grid">
-              {categories.map(({ name, icon: Icon }) => (
-                <button className="category-item" key={name} type="button">
-                  <span>
-                    <Icon size={26} weight="regular" aria-hidden="true" />
-                  </span>
-                  {name}
-                </button>
-              ))}
-            </div>
-          </Container>
-        </section>
-        <section className="category-section pt-5" id="nearest-restaurants">
-          <Container className="home-container">
-            <div className="section-heading vertical-heading">
-              <h2>Các quán gần bạn</h2>
-              <p>Khám phá các quán gần bạn.</p>
-            </div>
-            <div className="category-grid">
-              {categories.map(({ name, icon: Icon }) => (
-                <button className="category-item" key={name} type="button">
-                  <span>
-                    <Icon size={26} weight="regular" aria-hidden="true" />
-                  </span>
-                  {name}
-                </button>
-              ))}
-            </div>
-          </Container>
-        </section>
-        <section className="category-section pt-5" id="popular-dishes">
-          <Container className="home-container">
-            <div className="section-heading vertical-heading">
-              <h2>Các món được ưa chuộng</h2>
-              <p>Khám phá các món được ưa chuộng.</p>
-            </div>
-            <div className="category-grid">
-              {categories.map(({ name, icon: Icon }) => (
-                <button className="category-item" key={name} type="button">
-                  <span>
-                    <Icon size={26} weight="regular" aria-hidden="true" />
-                  </span>
-                  {name}
-                </button>
-              ))}
-            </div>
-          </Container>
-        </section>
-
         <section className="home-hero">
           <Container className="home-container">
             <Row className="align-items-center gy-5">
-              <Col lg={5}>
+              <Col lg={6}>
                 <div className="hero-copy">
-                  <p className="hero-eyebrow">Giao nhanh trong thành phố</p>
+                  <div className="hero-eyebrow">
+                    <Sparkle
+                      size={16}
+                      weight="fill"
+                      className="me-1 text-warning"
+                    />
+                    Giao nhanh trong thành phố • 25 - 30 phút
+                  </div>
                   <h1>Món ngon bạn thích, giao đến khi còn nóng.</h1>
                   <p className="hero-description">
-                    Chọn món từ những gian bếp được yêu thích và theo dõi đơn
-                    hàng ngay trên BUFU FOOD.
+                    Khám phá hàng nghìn món ngon từ các gian bếp uy tín, giao
+                    hàng siêu tốc và đảm bảo hương vị tươi mới.
                   </p>
+
+                  {/* Thanh tìm kiếm chính */}
                   <Form
                     className="address-search"
-                    onSubmit={(event) => event.preventDefault()}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const element = document.getElementById("explore-menu");
+                      element?.scrollIntoView({ behavior: "smooth" });
+                    }}
                   >
-                    <MagnifyingGlassIcon
+                    <MagnifyingGlass
                       size={20}
                       weight="bold"
                       aria-hidden="true"
                     />
                     <Form.Control
                       aria-label="Tìm tên món ăn hoặc quán ăn"
-                      placeholder="Nhập tên món ăn, quán ăn..."
+                      placeholder="Tìm món ăn, quán ăn, trà sữa..."
+                      value={searchKeyword}
+                      onChange={(e) => setSearchKeyword(e.target.value)}
                     />
-                    <Button type="submit" variant="search">
+                    <Button
+                      type="submit"
+                      variant="search"
+                      className="btn-search"
+                    >
                       Tìm món
                     </Button>
                   </Form>
+
+                  {/* Cam kết dịch vụ */}
                   <div className="hero-meta" aria-label="Cam kết dịch vụ">
                     <span>
-                      <ClockCountdownIcon weight="bold" size={18} /> Giao nhanh
-                      30 phút
+                      <ClockCountdown weight="bold" size={18} /> Giao nhanh 30
+                      phút
                     </span>
                     <span>
-                      <ShieldCheckIcon weight="bold" size={18} /> Đối tác chọn
-                      lọc
+                      <ShieldCheck weight="bold" size={18} /> Quán ăn chọn lọc
+                    </span>
+                    <span>
+                      <Motorcycle weight="bold" size={18} /> Freeship đơn đầu
                     </span>
                   </div>
                 </div>
               </Col>
 
-              <Col lg={7}>
+              <Col lg={6}>
                 <div className="hero-visual">
                   <Image
                     src={heroImage}
-                    alt="Bàn ăn Việt với cơm gà, phở và chả giò"
+                    alt="Bàn ăn Việt ngon miệng"
                     className="hero-image"
                     fluid
                   />
+                  <div className="hero-delivery-note">
+                    <span className="badge-pulse" />
+                    <div>
+                      <strong>Đang có 1.200+ quán mở cửa</strong>
+                      <small>Sẵn sàng phục vụ bạn ngay lúc này</small>
+                    </div>
+                  </div>
                 </div>
               </Col>
             </Row>
           </Container>
         </section>
-
-        <section className="popular-section" id="popular">
+        <section className="category-section" id="categories">
           <Container className="home-container">
-            <div className="section-heading popular-heading">
-              <div>
-                <h2>Món ngon được gọi nhiều</h2>
-                <p>Những lựa chọn được yêu thích trong tuần này.</p>
+            <div className="section-heading-clean mb-4">
+              <div className="d-flex align-items-center gap-2">
+                <span className="section-icon-badge">
+                  <ForkKnife size={20} weight="bold" />
+                </span>
+                <div>
+                  <h2>Hôm nay bạn muốn ăn gì?</h2>
+                  <p>Khám phá nhanh danh mục ẩm thực phong phú</p>
+                </div>
               </div>
-              <button className="text-action" type="button">
-                Xem tất cả <ArrowRight size={18} aria-hidden="true" />
-              </button>
             </div>
 
-            <div className="popular-grid">
-              {popularDishes.map((dish) => (
-                <article
-                  className={`dish-card ${dish.className}`}
-                  key={dish.name}
+            <div className="quick-category-grid">
+              {QUICK_CATEGORIES.map(({ id, name, icon: Icon }) => (
+                <button
+                  key={id}
+                  className={`quick-category-card ${selectedTab === id ? "active" : ""}`}
+                  type="button"
+                  onClick={() => {
+                    setSelectedTab(id);
+                    const el = document.getElementById("explore-menu");
+                    el?.scrollIntoView({ behavior: "smooth" });
+                  }}
                 >
-                  <Image
-                    src={heroImage}
-                    alt={dish.name}
-                    style={{ objectPosition: dish.imagePosition }}
-                  />
-                  <div className="dish-card-content">
-                    <div>
-                      <p>{dish.restaurant}</p>
-                      <h3>{dish.name}</h3>
-                    </div>
-                    <strong>{dish.price}</strong>
+                  <div className="quick-category-icon">
+                    <Icon size={24} weight="regular" />
                   </div>
-                </article>
+                  <span className="quick-category-name">{name}</span>
+                </button>
               ))}
             </div>
           </Container>
         </section>
+        
+        {DISHES_SECTIONS.map((dishSection) => (
+          <DishSection
+            title={dishSection.title}
+            subTitle={dishSection.subTitle}
+            sectionId={dishSection.id}
+            icon={dishSection.icon}
+            dishes={dishSection.dishes}
+          />
+        ))}
+        
+        
+        {/* --- HEADER SECTION 4: QUÁN ĂN NỔI BẬT GẦN BẠN --- */}
+        <section
+          className="food-section restaurants-section"
+          id="nearest-restaurants"
+        >
+          <Container className="home-container">
+            <div className="section-heading-clean mb-4">
+              <div className="d-flex align-items-center gap-2">
+                <span className="section-icon-badge store">
+                  <Storefront size={20} weight="bold" />
+                </span>
+                <div>
+                  <h2>Quán Ăn Nổi Bật Gần Bạn</h2>
+                  <p>
+                    Gian bếp chất lượng cao, chuẩn vị và chuẩn bị món siêu tốc
+                  </p>
+                </div>
+              </div>
+            </div>
 
+            <Row className="g-3 g-md-4">
+              {FEATURED_RESTAURANTS.map((res) => (
+                <Col key={res.id} md={4}>
+                  <div className="restaurant-card">
+                    <div className="restaurant-card-media">
+                      <img src={res.image} alt={res.name} loading="lazy" />
+                      <span className="restaurant-promo-tag">{res.promo}</span>
+                    </div>
+                    <div className="restaurant-card-body">
+                      <div className="d-flex justify-content-between align-items-start mb-1">
+                        <h4
+                          className="restaurant-title text-truncate"
+                          title={res.name}
+                        >
+                          {res.name}
+                        </h4>
+                        <span className="rating-badge">
+                          <Star size={13} weight="fill" /> {res.rating}
+                        </span>
+                      </div>
+                      <p className="restaurant-cuisine text-truncate">
+                        {res.category}
+                      </p>
+                      <div className="restaurant-footer">
+                        <span>📍 {res.distance}</span>
+                        <span>•</span>
+                        <span>⏱ {res.prepTime}</span>
+                        <span>•</span>
+                        <small className="text-muted">
+                          {res.reviews}+ đánh giá
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+                </Col>
+              ))}
+            </Row>
+          </Container>
+        </section>
+        {/* --- HEADER SECTION 5: KHÁM PHÁ THỰC ĐƠN ĐA DẠNG (TAB FILTER) --- */}
+        <section
+          className="food-section menu-explore-section"
+          id="explore-menu"
+        >
+          <Container className="home-container">
+            <div className="section-heading-clean text-center mb-4">
+              <span className="section-eyebrow">Thực Đơn Đa Dạng</span>
+              <h2>Khám Phá Món Ngon Đúng Sở Thích</h2>
+              <p>Hàng trăm món ăn hấp dẫn đang chờ bạn thưởng thức</p>
+            </div>
+
+            {/* Tabs Filter */}
+            <div className="menu-tabs-wrapper mb-4">
+              {QUICK_CATEGORIES.map(({ id, name }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`menu-tab-btn ${selectedTab === id ? "active" : ""}`}
+                  onClick={() => setSelectedTab(id)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+
+            {/* Filtered Dishes Grid */}
+            <Row className="g-3 g-md-4">
+              {filteredMenuDishes.map((dish) => (
+                <Col key={dish.id} sm={6} lg={3}>
+                  <div className="food-card">
+                    <div className="food-card-media">
+                      <img src={dish.image} alt={dish.name} loading="lazy" />
+                      <span className="category-tag-over">
+                        {dish.categoryLabel}
+                      </span>
+                    </div>
+                    <div className="food-card-body">
+                      <div className="food-card-meta">
+                        <span className="restaurant-name text-truncate">
+                          {dish.restaurant}
+                        </span>
+                        <span className="rating-badge">
+                          <Star size={13} weight="fill" /> {dish.rating}
+                        </span>
+                      </div>
+                      <h4
+                        className="food-title text-truncate"
+                        title={dish.name}
+                      >
+                        {dish.name}
+                      </h4>
+                      <div className="food-card-bottom">
+                        <span className="current-price">
+                          {formatVND(dish.price)}
+                        </span>
+                        <button
+                          type="button"
+                          className="food-add-btn"
+                          title="Chọn món"
+                          onClick={() => navigate("/login")}
+                        >
+                          <Plus size={16} weight="bold" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </Col>
+              ))}
+            </Row>
+          </Container>
+        </section>
         <section className="steps-section" id="how-it-works">
           <Container className="home-container">
-            <Row className="align-items-end gy-5">
+            <Row className="align-items-center gy-5">
               <Col lg={5}>
-                <div className="section-heading vertical-heading steps-heading">
-                  <h2>Từ lựa chọn đến bàn ăn, thật đơn giản.</h2>
-                  <p>BUFU FOOD giữ mọi bước đặt món rõ ràng và nhanh chóng.</p>
+                <div className="section-heading-clean vertical-heading">
+                  <span className="section-eyebrow">Đơn Giản & Tiện Lợi</span>
+                  <h2>Từ lựa chọn đến bàn ăn, thật dễ dàng.</h2>
+                  <p>
+                    BUFU FOOD đảm bảo trải nghiệm đặt món tiện lợi, nhanh chóng
+                    và tin cậy.
+                  </p>
                 </div>
                 <Button
-                  className="start-order-button"
+                  className="start-order-button mt-4"
                   variant="start"
-                  onClick={() => navigate("/login")}
+                  onClick={() => {
+                    const el = document.getElementById("explore-menu");
+                    el?.scrollIntoView({ behavior: "smooth" });
+                  }}
                 >
-                  Bắt đầu đặt món <ArrowRight size={18} />
+                  Bắt đầu đặt món ngay <ArrowRight size={18} />
                 </Button>
               </Col>
               <Col lg={7}>
@@ -270,23 +561,29 @@ function Home() {
                   <li>
                     <span>01</span>
                     <div>
-                      <h3>Chọn món bạn thích</h3>
-                      <p>Tìm theo món ăn, nhà hàng hoặc khoảng cách.</p>
+                      <h3>Chọn món yêu thích</h3>
+                      <p>
+                        Khám phá menu đa dạng từ hàng nghìn nhà hàng đối tác.
+                      </p>
                     </div>
                   </li>
                   <li>
                     <span>02</span>
                     <div>
-                      <h3>Xác nhận đơn hàng</h3>
-                      <p>Kiểm tra món, địa chỉ và phương thức thanh toán.</p>
+                      <h3>Xác nhận & Đặt hàng</h3>
+                      <p>
+                        Kiểm tra giỏ hàng, áp mã giảm giá và chọn phương thức
+                        thanh toán linh hoạt.
+                      </p>
                     </div>
                   </li>
                   <li>
                     <span>03</span>
                     <div>
-                      <h3>Nhận món còn nóng</h3>
+                      <h3>Nhận món nóng hổi</h3>
                       <p>
-                        Theo dõi tài xế và thời gian giao theo thời gian thực.
+                        Theo dõi tài xế theo thời gian thực và thưởng thức bữa
+                        ăn ngon miệng.
                       </p>
                     </div>
                   </li>
@@ -295,15 +592,22 @@ function Home() {
             </Row>
           </Container>
         </section>
-
         <section className="home-cta">
           <Container className="home-container">
             <div className="cta-panel">
               <div>
-                <p>Ưu đãi dành cho thành viên mới</p>
-                <h2>Bữa ăn đầu tiên ngon hơn với BUFU.</h2>
+                <span className="cta-eyebrow">Ưu đãi dành cho bạn</span>
+                <h2>Giảm ngay 30.000đ cho đơn hàng đầu tiên</h2>
+                <p className="cta-desc">
+                  Đăng nhập hoặc đăng ký tài khoản để nhận trọn bộ voucher chào
+                  mừng.
+                </p>
               </div>
-              <Button variant="light" onClick={() => navigate("/login")}>
+              <Button
+                variant="light"
+                className="cta-btn"
+                onClick={() => navigate("/login")}
+              >
                 Đăng nhập ngay
               </Button>
             </div>
