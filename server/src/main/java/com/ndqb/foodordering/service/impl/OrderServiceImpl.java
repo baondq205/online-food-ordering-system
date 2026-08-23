@@ -49,9 +49,9 @@ public class OrderServiceImpl implements OrderService {
         Customer customer = customerService.getCustomerById(customerId);
         Cart cart = cartService.getCartById(request.getCartId());
 
-        if (!validateCart(customer, cart)) {
-            throw new ForbiddenExcepition("Khách hàng không sở hữu giỏ hàng này");
-        }
+//        if (!validateCart(customer, cart)) {
+//            throw new ForbiddenExcepition("Khách hàng không sở hữu giỏ hàng này");
+//        }
 
         if (orderRepository.existsByCustomerAndStatusNotIn(
                 customer, List.of(OrderStatus.COMPLETED, OrderStatus.CANCELLED))) {
@@ -76,9 +76,9 @@ public class OrderServiceImpl implements OrderService {
         return orderMapper.toResponse(savedOrder);
     }
 
-    private Boolean validateCart(Customer customer, Cart cart) {
-        return customer.getCart().getId() == cart.getId();
-    }
+//    private Boolean validateCart(Customer customer, Cart cart) {
+//        return customer.getCart().getId() == cart.getId();
+//    }
 
     private BigDecimal caculateDeliveryFee(BigDecimal distance) {
         DeliveryPricing deliveryPricing = deliveryPricingRepository.findByIsActive(true)

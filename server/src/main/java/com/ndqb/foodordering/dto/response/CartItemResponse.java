@@ -8,6 +8,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 public class CartItemResponse {
+    private Long id;
     private DishResponse dish;
     private int quantity;
 }

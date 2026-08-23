@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
 import { Button, Form } from "react-bootstrap";
 import CustomButton from "../CustomButton";
+import {
+  FloppyDiskIcon,
+  PencilSimpleIcon,
+  PlusCircleIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import AddressSearchInput from "../AddressSearchInput";
+
+const DEFAULT_INITIAL_VALUES = {};
 
 function FormField({
   fields = [],
-  initialValues = {},
+  initialValues = DEFAULT_INITIAL_VALUES,
   isCreate = false,
   isEdit = false,
   isView = true,
@@ -16,8 +25,11 @@ function FormField({
 
   useEffect(() => {
     setValues({ ...initialValues });
+  }, [initialValues]);
+
+  useEffect(() => {
     setIsEditing(isEdit);
-  }, [initialValues, isEdit]);
+  }, [isEdit]);
 
   const handleChange = (name, newValue) => {
     setValues((prevValues) => ({
@@ -70,7 +82,24 @@ function FormField({
               <Form.Label className="fw-semibold">{field.label}</Form.Label>
             )}
 
-            {field.type === "textarea" ? (
+            {field.type === "address-suggest" ? (
+              <AddressSearchInput
+                value={value}
+                disabled={isDisabled}
+                isInvalid={Boolean(fieldError)}
+                placeholder={field.placeholder}
+                onChangeText={(text) => {
+                  handleChange(field.name, text);
+                  handleChange("latitude", null);
+                  handleChange("longitude", null);
+                }}
+                onSelectAddress={(detail) => {
+                  handleChange(field.name, detail.fullAddress || detail.name || "");
+                  handleChange("latitude", detail.latitude);
+                  handleChange("longitude", detail.longitude);
+                }}
+              />
+            ) : field.type === "textarea" ? (
               <Form.Control
                 as="textarea"
                 rows={field.rows || 3}
@@ -104,6 +133,54 @@ function FormField({
                   );
                 })}
               </Form.Select>
+            ) : field.type === "button-group" ? (
+              <div className="d-flex flex-wrap gap-2">
+                {field.options?.map((option, index) => {
+                  const normalized = normalizeOption(option);
+                  const selected = Array.isArray(value)
+                    ? value.includes(normalized.value)
+                    : false;
+                  return (
+                    <Button
+                      key={normalized.value || index}
+                      type="button"
+                      size="sm"
+                      variant={selected ? "dark" : "outline-secondary"}
+                      disabled={isDisabled}
+                      className="role-toggle-btn"
+                      style={{
+                        borderRadius: "8px",
+                        fontWeight: 600,
+                        fontSize: "13px",
+                        padding: "6px 16px",
+                        ...(selected
+                          ? {
+                              backgroundColor: "var(--admin-accent, var(--color-primary, #16A34A))",
+                              borderColor: "var(--admin-accent, var(--color-primary, #16A34A))",
+                              color: "#fff",
+                            }
+                          : {}),
+                      }}
+                      onClick={() => {
+                        const current = Array.isArray(value) ? [...value] : [];
+                        if (selected) {
+                          handleChange(
+                            field.name,
+                            current.filter((v) => v !== normalized.value),
+                          );
+                        } else {
+                          handleChange(field.name, [
+                            ...current,
+                            normalized.value,
+                          ]);
+                        }
+                      }}
+                    >
+                      {normalized.label}
+                    </Button>
+                  );
+                })}
+              </div>
             ) : (
               <Form.Control
                 type={field.type || "text"}
@@ -130,20 +207,24 @@ function FormField({
       <div className="d-flex gap-2 justify-content-end mt-3">
         {isCreate && (
           <CustomButton variant="primary" type="submit">
+            <PlusCircleIcon />
             Tạo mới
           </CustomButton>
         )}
         {isView && !isEditing && !isCreate && (
           <CustomButton onClick={handleEditClick}>
+            <PencilSimpleIcon />
             Chỉnh sửa
           </CustomButton>
         )}
         {isEditing && !isCreate && (
           <>
             <CustomButton variant="secondary" onClick={handleCancelClick}>
+              <XIcon />
               Hủy
             </CustomButton>
             <CustomButton type="submit">
+              <FloppyDiskIcon />
               Lưu
             </CustomButton>
           </>

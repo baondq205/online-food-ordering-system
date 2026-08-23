@@ -1,9 +1,6 @@
-import { createContext, useContext, useState } from "react";
+import { useCallback, useState } from "react";
 import { Toast, ToastContainer } from "react-bootstrap";
-
-const ToastContext = createContext();
-
-export const useToast = () => useContext(ToastContext);
+import { ToastContext } from "./ToastContext";
 
 export const ToastProvider = ({ children }) => {
   const [show, setShow] = useState(false);
@@ -13,10 +10,10 @@ export const ToastProvider = ({ children }) => {
     variant: 'light',
   });
 
-  const showToast = (message, variant = 'success', title = 'Hệ thống') => {
+  const showToast = useCallback((message, variant = 'success', title = 'Hệ thống') => {
     setToastConfig({ message, variant, title });
     setShow(true);
-  };
+  }, []);
 
   return (
     <ToastContext.Provider value={showToast}>

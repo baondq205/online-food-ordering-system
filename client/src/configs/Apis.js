@@ -1,8 +1,7 @@
 import axios from "axios";
 import Cookies from "js-cookie";
 
-const baseURL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api";
+const baseURL = "http://localhost:8080/api";
 
 export const api = axios.create({ baseURL });
 
@@ -94,6 +93,15 @@ authApis.interceptors.response.use(
         isRefreshing = false;
       }
     }
+
+    const errorData = error.response?.data;
+    if (errorData) {
+      error.customMessage =
+        errorData.message || errorData.error || "Đã xảy ra lỗi!";
+      error.fieldErrors = errorData.errors || null;
+      error.apiStatus = errorData.status || error.response?.status;
+    }
+
     return Promise.reject(error);
   },
 );
@@ -121,22 +129,49 @@ export const ROLE_ENDPOINTS = {
 
 export const DISH_ENDPOINTS = {
   CREATE: "/dishes",
+  GET_DISHES: "/dishes",
   UPDATE: (id) => `/dishes/${id}`,
 };
 
 export const CATE_ENDPOINTS = {
   CREATE: "/categories",
   GET_DISHES: (id) => `/categories/${id}/dishes`,
+  UPDATE: (id) => `/categories/${id}`,
   DELETE: (id) => `/categories/${id}`,
 };
 
 export const CART_ENDPOINTS = {
-  ADD_DISHES: "/cart",
-  REMOVE_ITEMS: (dishId) => `/cart/{dishId}`,
-  CLEAR_CART: "/cart",
+  GET_CARTS: "/carts",
+  ADD_OR_UPDATE: "/carts",
+  CLEAR_CART: "/carts",
+  UPDATE_CART: (id) => `/carts/${id}`,
+  DELETE_ITEM: (id, itemId) => `/carts/${id}/items/${itemId}`,
+  DELETE_CART: (id) => `/carts/${id}`,
 };
 
 export const ORDER_ENDPOINTS = {
   CREATE: "/orders",
   CANCEL: (id) => `/orders/${id}/cancel`,
 };
+
+export const RESTAURANT_ENDPOINTS = {
+  GET: "/restaurants",
+  INFO: "/restaurants/info",
+  GET_RES: (id) => `/restaurants/${id}`,
+  CREATE: "/restaurants",
+  GET_CATES: (id) => `/restaurants/${id}/categories`,
+  APPROVAL: (id) => `/restaurants/${id}/approval`,
+  GET_DISHES: (id) => `restaurant/${id}`
+};
+
+export const SHIPPER_ENDPOINTS = {
+  BASE: "/shippers",
+  UPDATE_LOCATION: "/shippers/location",
+  OFFLINE: "/shippers/offline",
+};
+
+export const MAPBOX_ENDPOINTS = {
+  SUGGEST: "/mapbox/suggest",
+  RETRIEVE: (id) => `/mapbox/retrieve/${id}`,
+  DIRECTION: "/mapbox/directions"
+}

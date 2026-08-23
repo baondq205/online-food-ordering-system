@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,19 +23,25 @@ public class MenuCategoryController {
     private final DishService dishService;
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<MenuCategoryResponse> create(@RequestBody MenuCategoryRequest request) {
         return ApiResponse.created("Thêm danh mục thành công",
                 menuCategoryService.createCategory(request));
     }
 
     @GetMapping("/{id}/dishes")
-    public ApiResponse<List<DishResponse>> list(@PathVariable("id") Long cateId) {
-        return ApiResponse.success(dishService.getDishesByCateId(cateId));
+    public ApiResponse<List<DishResponse>> list(@PathVariable Long id) {
+        return ApiResponse.success(dishService.getDishesByCateId(id));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         menuCategoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    public ApiResponse<MenuCategoryResponse> update(@PathVariable Long id, @RequestBody MenuCategoryRequest request) {
+        return ApiResponse.success(menuCategoryService.updateCategory(id, request));
     }
 }

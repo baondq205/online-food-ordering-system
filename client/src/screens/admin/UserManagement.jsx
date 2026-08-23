@@ -6,11 +6,11 @@ import MySpinner from "../../components/MySpinner";
 import FilterBar from "../../components/admin/FilterBar";
 import { useToast } from "../../contexts/ToastContext";
 import DataTable from "../../components/admin/DataTable";
-import AdminPagination from "./AdminPagination";
 import DetailDrawer from "../../components/admin/DetailDrawer";
 import FormField from "../../components/admin/FormField";
 import { validateUserData } from "../../utils/userValidation";
 import { useConfirm } from "../../contexts/ConfirmContext";
+import Pagination from "../../components/Pagination";
 
 const ROLE_LABELS = {
   ADMIN: "Quản trị viên",
@@ -33,6 +33,15 @@ const USER_COLUMNS = [
         ? roles.map((role) => ROLE_LABELS[role] || role).join(", ")
         : "Chưa có quyền",
   },
+  {
+    key: "createdAt",
+    label: "Thời gian tạo",
+    render: (createdAt) => createdAt.toLocaleString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }),
+  }
 ];
 
 function UserManagement() {
@@ -49,10 +58,15 @@ function UserManagement() {
   const confirm = useConfirm();
   const [selectedUser, setSelectedUser] = useState(null);
   const [formErrors, setFormErrors] = useState({});
+  const [sortConfig, setSortConfig] = useState({
+    sortBy: "id",
+    sortDir: "asc",
+  });
   //=======================================================
 
   useEffect(() => {
     const loadRoles = async () => {
+      setLoading(true);
       try {
         const response = await authApis.get(ROLE_ENDPOINTS.BASE);
         const formattedRoles = response.data.map((role) => {
@@ -60,6 +74,7 @@ function UserManagement() {
           return {
             id: role.id,
             name: roleLabel,
+            roleName: role.roleName,
           };
         });
         setRoles(formattedRoles);
@@ -68,6 +83,7 @@ function UserManagement() {
           console.log(error.response.status);
         }
       } finally {
+        setLoading(false);
       }
     };
     loadRoles();
@@ -84,7 +100,9 @@ function UserManagement() {
         params: {
           fullName: search,
           roleId: selectedRoleId,
-          page: currentPage,
+          page: currentPage - 1,
+          ...sortConfig,
+          size: 10,
         },
       });
       const pageData = response.data;
@@ -117,17 +135,48 @@ function UserManagement() {
         password: newUser.password || "Abc123",
         email: newUser.email,
         phone: newUser.phone,
+        roleIds: newUser.roleIds || [],
       });
 
       if (response.status === 201 || response.data.success === true) {
         showToast("Tạo người dùng thành công", "success", "Thông báo");
         loadUsers();
+        setSelectedUser(null);
       }
     } catch (error) {
-      showToast("Tạo người dùng thất bại", "danger", "Lỗi");
+      showToast(error.response?.data?.error || "Tạo người dùng thất bại", "danger", "Lỗi");
     } finally {
       setLoading(false);
-      setSelectedUser(null);
+    }
+  };
+
+  const handleUpdate = async (values) => {
+    try {
+      setLoading(true);
+      const payload = {
+        fullName: values.fullName,
+        email: values.email,
+        phone: values.phone,
+      };
+
+      const response = await authApis.put(
+        USER_ENDPOINTS.UPDATE(values.id),
+        payload,
+      );
+      if (response.status === 200 || response.data.success === true) {
+        showToast("Cập nhật người dùng thành công", "success", "Thông báo");
+        setUsers((current) =>
+          current.map((user) =>
+            user.id === values.id ? { ...user, ...values } : user,
+          ),
+        );
+        setSelectedUser(null);
+      }
+    } catch (error) {
+      console.error(error);
+      showToast(error.response?.data?.error || "Cập nhật người dùng thất bại", "danger", "Lỗi");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -153,17 +202,24 @@ function UserManagement() {
     } catch {
       showToast("Xóa tài khoản thất bại", "danger", "Lỗi");
     } finally {
+      setLoading(false);
     }
   };
 
   const handleOpenCreate = () => {
     setFormErrors({});
-    setSelectedUser({ password: "Abc123" });
+    setSelectedUser({ password: "Abc123", roleIds: [] });
   };
 
   const handleOpenEdit = (user) => {
     setFormErrors({});
-    setSelectedUser(user);
+    const userRoleIds = roles
+      .filter(
+        (r) =>
+          user.roles?.includes(r.roleName) || user.roles?.includes(r.name),
+      )
+      .map((r) => r.id);
+    setSelectedUser({ ...user, roleIds: userRoleIds });
   };
 
   //==========================================================
@@ -171,28 +227,6 @@ function UserManagement() {
   const handleReset = () => {
     setSearch("");
     setRole("");
-  };
-
-  const handleSubmit = (values) => {
-    if (values.id) {
-      setUsers((current) =>
-        current.map((user) =>
-          user.id === values.id ? { ...user, ...values } : user,
-        ),
-      );
-    } else {
-      const nextId = Date.now();
-      setUsers((current) => [
-        {
-          id: nextId,
-          joined: new Date().toLocaleDateString("vi-VN"),
-          status: "Hoạt động",
-          ...values,
-        },
-        ...current,
-      ]);
-    }
-    setSelectedUser(null);
   };
 
   const userInfoFields = useMemo(() => {
@@ -237,17 +271,19 @@ function UserManagement() {
         required: true,
       },
       {
-        name: "role",
+        name: "roleIds",
         label: "Vai trò",
-        type: "select",
+        type: "button-group",
         required: true,
-        options: ["Khách hàng", "Chủ nhà hàng", "Giao hàng"],
-        placeholder: "Chọn vai trò",
+        disabled: selectedUser?.roles?.includes("ADMIN"),
+        options: roles
+          .filter((r) => r.name !== "Quản trị viên")
+          .map((r) => ({ value: r.id, label: r.name })),
       },
     );
 
     return fields;
-  }, [selectedUser]);
+  }, [selectedUser, roles]);
 
   return (
     <div className="admin-page user-management">
@@ -272,7 +308,7 @@ function UserManagement() {
           onView={handleOpenEdit}
           onDelete={handleDelete}
         />
-        <AdminPagination
+        <Pagination
           page={currentPage}
           totalPages={totalPages}
           onPageChange={(newPage) => setCurrentPage(newPage)}
@@ -318,7 +354,7 @@ function UserManagement() {
               });
 
               if (isConfirmed) {
-                handleSubmit(userInfo);
+                await handleUpdate(userInfo);
               }
             } else {
               const isConfirmed = await confirm({

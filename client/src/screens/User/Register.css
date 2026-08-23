@@ -1,12 +1,12 @@
 :root {
-  --login-bg: #fff8f3;
-  --login-surface: #ffffff;
-  --login-text: #282629;
-  --login-muted: #6f6966;
-  --login-border: #ddd3cd;
-  --login-accent: #e94719;
-  --login-accent-strong: #b93212;
-  --login-accent-soft: #fff0e8;
+  --login-bg: var(--color-bg-secondary, #f8fafc);
+  --login-surface: var(--color-surface, #ffffff);
+  --login-text: var(--color-text, #111827);
+  --login-muted: var(--color-text-secondary, #6B7280);
+  --login-border: var(--color-border, #e5e7eb);
+  --login-accent: var(--color-primary, #16A34A);
+  --login-accent-strong: var(--color-primary-hover, #15803D);
+  --login-accent-soft: var(--color-primary-light, #DCFCE7);
   font-family: Manrope, "Segoe UI", Arial, sans-serif;
   color: var(--login-text);
   background: var(--login-bg);
@@ -135,7 +135,7 @@
 .register-form .form-control:focus {
   border-color: var(--login-accent);
   background: var(--login-surface);
-  box-shadow: 0 0 0 3px rgba(233, 71, 25, .14);
+  box-shadow: var(--focus-ring);
 }
 
 .register-form .form-control.is-invalid {
@@ -185,7 +185,7 @@
   place-items: center;
   transform: translateY(-50%);
   border: 0;
-  border-radius: 9px;
+  border-radius: 12px;
   color: var(--login-muted);
   background: transparent;
   cursor: pointer;
@@ -196,7 +196,7 @@
   margin: 0;
   padding: 11px 14px;
   border-left: 4px solid #dc2626;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   background: #fef2f2;
   color: #991b1b;
   font-size: 13.5px;
@@ -207,7 +207,7 @@
   margin: 0;
   padding: 11px 14px;
   border-left: 4px solid #16a34a;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   background: #f0fdf4;
   color: #166534;
   font-size: 13.5px;
@@ -218,11 +218,11 @@
   --bs-btn-color: #ffffff;
   --bs-btn-bg: var(--login-accent);
   --bs-btn-border-color: var(--login-accent);
-  --bs-btn-hover-bg: var(--login-accent);
-  --bs-btn-hover-border-color: var(--login-accent);
+  --bs-btn-hover-bg: var(--login-accent-strong);
+  --bs-btn-hover-border-color: var(--login-accent-strong);
   --bs-btn-hover-color: #ffffff;
-  --bs-btn-active-bg: var(--login-accent);
-  --bs-btn-active-border-color: var(--login-accent);
+  --bs-btn-active-bg: var(--login-accent-strong);
+  --bs-btn-active-border-color: var(--login-accent-strong);
   --bs-btn-active-color: #ffffff;
   --bs-btn-disabled-bg: var(--login-accent);
   --bs-btn-disabled-border-color: var(--login-accent);
@@ -237,7 +237,7 @@
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(185, 50, 18, .2);
+  box-shadow: 0 10px 24px rgba(22, 163, 74, .2);
   transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
 
@@ -283,7 +283,7 @@
   min-height: calc(100dvh - 32px);
   margin: 16px 16px 16px 0;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 12px;
   background: #252522;
 }
 
@@ -310,7 +310,7 @@
 
 .visual-copy > p {
   margin: 0 0 12px;
-  color: #ffc247;
+  color: var(--color-secondary, #FACC15);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: .08em;
@@ -340,9 +340,9 @@
   font-size: 24px;
   font-weight: 700;
   color: #ffffff;
-  background: rgba(233, 71, 25, .85);
+  background: rgba(22, 163, 74, .85);
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .visual-note p {

@@ -5,22 +5,27 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.Builder;
 import lombok.Data;
 
+import java.time.Instant;
+
 @Data
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({ "success", "status", "message", "data", "error" })
+@JsonPropertyOrder({ "success", "status", "message", "data", "error", "errors", "timestamp" })
 public class ApiResponse<T> {
     private boolean success;
     private int status;
     private String message;
     private T data;
     private String error;
+    private Object errors;
+    private Instant timestamp;
 
     public static <T> ApiResponse<T> success(T data) {
         return ApiResponse.<T>builder()
                 .success(true)
                 .status(200)
                 .data(data)
+                .timestamp(Instant.now())
                 .build();
     }
 
@@ -30,6 +35,7 @@ public class ApiResponse<T> {
                 .status(200)
                 .message(message)
                 .data(data)
+                .timestamp(Instant.now())
                 .build();
     }
 
@@ -39,10 +45,29 @@ public class ApiResponse<T> {
                 .status(201)
                 .message(message)
                 .data(data)
+                .timestamp(Instant.now())
                 .build();
     }
 
+    public static <T> ApiResponse<T> error(int status, String message, String errorDetail) {
+        return ApiResponse.<T>builder()
+                .success(false)
+                .status(status)
+                .message(message)
+                .error(errorDetail)
+                .timestamp(Instant.now())
+                .build();
+    }
 
+    public static <T> ApiResponse<T> validationError(int status, String message, Object fieldErrors) {
+        return ApiResponse.<T>builder()
+                .success(false)
+                .status(status)
+                .message(message)
+                .errors(fieldErrors)
+                .timestamp(Instant.now())
+                .build();
+    }
 }
 
 

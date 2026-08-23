@@ -15,8 +15,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class JwtUtils {
-    private static final String SECRET = "gieuirvnfsjuehrwarolzdflkoasdkosdoasieaorinvfkjfeiallalsss"; 
-    private static final long EXPIRATION_MS = 60000; 
+    private static final String SECRET = "DSKDWIDndffeFFRGtgBGBHYFRTrytBGSSEr"; 
+    private static final long EXPIRATION_MS = 600000; 
 
     public static String generateToken(User user) {
         try {

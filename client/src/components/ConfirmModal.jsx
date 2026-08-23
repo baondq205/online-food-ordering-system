@@ -32,8 +32,8 @@ const VARIANT_CONFIGS = {
   },
   primary: {
     icon: QuestionIcon,
-    iconBg: "#fff1ec",
-    iconColor: "#df451d",
+    iconBg: "var(--color-primary-light, #dcfce7)",
+    iconColor: "var(--color-primary, #16a34a)",
   },
 };
 

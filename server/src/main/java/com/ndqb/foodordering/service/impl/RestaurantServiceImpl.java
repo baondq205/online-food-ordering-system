@@ -1,9 +1,10 @@
 package com.ndqb.foodordering.service.impl;
 
-import com.ndqb.foodordering.dto.request.RestaurantRequest;
+import com.ndqb.foodordering.dto.request.RegisterRestaurantRequest;
 import com.ndqb.foodordering.dto.response.RestaurantResponse;
 import com.ndqb.foodordering.enums.ApprovalStatus;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
+import com.ndqb.foodordering.exception.RestaurantNotFoundException;
 import com.ndqb.foodordering.mapper.RestaurantMapper;
 import com.ndqb.foodordering.pojo.Merchant;
 import com.ndqb.foodordering.pojo.Restaurant;
@@ -40,37 +41,42 @@ public class RestaurantServiceImpl implements RestaurantService {
     @Override
     public Restaurant getRestaurantById(Long restaurantId) {
         return restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Quán không tồn tại"));
+                .orElseThrow(() -> new RestaurantNotFoundException("Quán không tồn tại"));
     }
 
     @Override
     @Transactional
-    public RestaurantResponse createRestaurant(RestaurantRequest request) {
-        Merchant owner = merchantService.createMerchant(request.getOwner());
-
-        Restaurant restaurant = new Restaurant();
-
-        restaurant.setName(request.getName());
-        restaurant.setStreet(request.getStreet());
-        restaurant.setDistrict(request.getDistrict());
-        restaurant.setCity(request.getCity());
-        restaurant.setOwner(owner);
-        restaurant.setApprovalStatus(ApprovalStatus.PENDING);
-
-        restaurant = restaurantRepository.save(restaurant);
+    public RestaurantResponse getRestaurantId(Long id) {
+        Restaurant restaurant = restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Quán không tồn tại"));
         return restaurantMapper.toResponse(restaurant);
     }
 
     @Override
-    public RestaurantResponse approvalRestaurant(Long restaurantId, ApprovalStatus status) {
+    @Transactional
+    public RestaurantResponse createRestaurant(RegisterRestaurantRequest request) {
+        Merchant owner = merchantService.createMerchant(request.getOwner());
+        Restaurant restaurant = restaurantMapper.toEntity(request, owner);
+        return restaurantMapper.toResponse(restaurantRepository.save(restaurant));
+    }
+
+    @Override
+    @Transactional
+    public RestaurantResponse approvalRestaurant(Long restaurantId, String status) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Quán không tồn tại"));
-        restaurant.setApprovalStatus(status);
-        if (status == ApprovalStatus.APPROVED) {
+                .orElseThrow(() -> new RestaurantNotFoundException("Quán không tồn tại"));
+        restaurant.setApprovalStatus(ApprovalStatus.valueOf(status));
+        if (ApprovalStatus.valueOf(status) == ApprovalStatus.APPROVED) {
             restaurant.setCreatedAt(LocalDate.now());
         }
+        return restaurantMapper.toResponse(restaurant);
+    }
 
-        Restaurant savedRestaurant = restaurantRepository.save(restaurant);
-        return restaurantMapper.toResponse(savedRestaurant);
+    @Override
+    @Transactional
+    public RestaurantResponse getRestaurantByUsername(String username) {
+        Restaurant restaurant = restaurantRepository.findByOwner_User_Username(username)
+                .orElseThrow(() -> new RestaurantNotFoundException("Quán không tồn tại"));
+        return restaurantMapper.toResponse(restaurant);
     }
 }

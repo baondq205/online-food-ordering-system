@@ -8,5 +8,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface MenuCategoryMapper {
     @Mapping(source = "restaurant.name", target = "restaurantName")
+    @Mapping(source = "restaurant.id", target = "restaurantId")
     MenuCategoryResponse toResponse(MenuCategory menuCategory);
 }

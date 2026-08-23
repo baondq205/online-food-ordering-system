@@ -1,0 +1,309 @@
+/* ==========================================================================
+   ViewModal Styles - Anti-Slop Premium Design System Compliant
+   ========================================================================== */
+
+.view-modal-dialog .modal-content {
+  border: 1px solid var(--admin-line, #e2e8f0);
+  border-radius: 18px;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.16), 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* Modal Header */
+.view-modal-header {
+  padding: 16px 20px 14px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--admin-line, #f1f5f9);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.view-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--admin-ink, #0f172a);
+  letter-spacing: -0.01em;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-modal-header .btn-close {
+  padding: 8px;
+  margin: -4px -4px -4px auto;
+  border-radius: 8px;
+  opacity: 0.5;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.view-modal-header .btn-close:hover {
+  opacity: 1;
+  background-color: #f1f5f9;
+}
+
+/* Media / Hero Showcase */
+.view-modal-media {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  background: #f8fafc;
+  overflow: hidden;
+  border-bottom: 1px solid var(--admin-line, #f1f5f9);
+}
+
+.view-modal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.view-modal-media-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+  color: #94a3b8;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Media Overlay Badges */
+.view-modal-badges {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.view-modal-badge-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.view-modal-badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.view-modal-badge-status.available {
+  color: #15803d;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.view-modal-badge-status.unavailable {
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.view-modal-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.view-modal-badge-status.available .view-modal-status-dot {
+  background-color: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+  animation: pulseDot 2s infinite ease-in-out;
+}
+
+.view-modal-badge-status.unavailable .view-modal-status-dot {
+  background-color: #ef4444;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.8;
+  }
+}
+
+/* Modal Body Content */
+.view-modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.view-modal-main-info {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.view-modal-item-title {
+  font-size: 18.5px;
+  font-weight: 700;
+  color: var(--admin-ink, #0f172a);
+  line-height: 1.35;
+  margin: 0 0 4px 0;
+  letter-spacing: -0.02em;
+}
+
+.view-modal-item-category-inline {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-primary, #16a34a);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.view-modal-price-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.view-modal-price-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  line-height: 1;
+  margin-bottom: 3px;
+}
+
+.view-modal-price-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-primary, #16A34A);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* Description Card Box */
+.view-modal-desc-box {
+  background: #f8fafc;
+  border: 1px solid var(--admin-line, #e2e8f0);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.view-modal-desc-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.view-modal-desc-text {
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.view-modal-desc-text.empty {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+/* Key-Value Details Grid */
+.view-modal-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.view-modal-detail-card {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid var(--admin-line, #f1f5f9);
+  border-radius: 10px;
+  gap: 2px;
+}
+
+.view-modal-detail-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.view-modal-detail-value {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Modal Footer */
+.view-modal-footer {
+  padding: 18px 24px;
+  background: #ffffff;
+  border-top: 1px solid var(--admin-line, #f1f5f9);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.view-modal-footer .custom-btn {
+  padding: 10px 22px !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  border-radius: 12px !important;
+  min-height: 42px;
+}
+
+.view-modal-footer .custom-btn:hover {
+  transform: translateY(-1px);
+}
+
+.view-modal-footer .custom-btn:active {
+  transform: translateY(0px) scale(0.98);
+}

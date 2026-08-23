@@ -1,87 +1,77 @@
 package com.ndqb.foodordering.exception;
 
+import com.ndqb.foodordering.dto.response.ApiResponse;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
-@ControllerAdvice
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(RuntimeException.class)
-    public ProblemDetail handlerRuntimeException(RuntimeException exception) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
-                exception.getMessage());
-        problemDetail.setTitle("Lỗi Thực Thi");
-        problemDetail.setProperty("timestamp", Instant.now());
-        return problemDetail;
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleNotFoundException(ResourceNotFoundException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(HttpStatus.NOT_FOUND.value(), "Không tìm thấy tài nguyên", ex.getMessage()));
     }
 
-    @ExceptionHandler(Exception.class)
-    public ProblemDetail handleGeneralException(Exception ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
-                ex.getMessage());
-        problemDetail.setTitle("Lỗi Hệ Thống");
-        problemDetail.setProperty("timestamp", Instant.now());
-        return problemDetail;
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDuplicateException(DuplicateResourceException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(HttpStatus.CONFLICT.value(), "Tài nguyên đã tồn tại", ex.getMessage()));
+    }
+
+    @ExceptionHandler({ForbiddenExcepition.class, AccessDeniedException.class})
+    public ResponseEntity<ApiResponse<Void>> handleForbiddenException(Exception ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "Không có quyền truy cập", ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handlerValidationException(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ApiResponse<Void>> handleValidationException(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(error -> {
             errors.put(error.getField(), error.getDefaultMessage());
         });
 
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
-                ex.getMessage());
-        problemDetail.setTitle("Lỗi Validate Dữ Liệu");
-        problemDetail.setProperty("invalida_fields", errors);
-        problemDetail.setProperty("timestamp", Instant.now());
-        return problemDetail;
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.validationError(HttpStatus.BAD_REQUEST.value(), "Dữ liệu không hợp lệ", errors));
     }
 
-    @ExceptionHandler(DuplicateResourceException.class)
-    public ProblemDetail handlerDuplicateException(DuplicateResourceException ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
-                ex.getMessage());
-        problemDetail.setTitle("Lỗi Tài Nguyên Đã Tồn Tại");
-        problemDetail.setProperty("timestamp", Instant.now());
-        return problemDetail;
+    @ExceptionHandler(OrderCancellationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleOrderCancellationException(OrderCancellationException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(), "Không thể hủy đơn hàng", ex.getMessage()));
     }
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ProblemDetail handlerNotFoundException(ResourceNotFoundException ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
-                ex.getMessage());
-        problemDetail.setTitle("Lỗi Không Tìm Thấy Tài Nguyên");
-        problemDetail.setProperty("timestamp", Instant.now());
-        return problemDetail;
+    @ExceptionHandler(OrderNotCompleteException.class)
+    public ResponseEntity<ApiResponse<Void>> handleOrderNotCompleteException(OrderNotCompleteException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(), "Đơn hàng chưa hoàn thành", ex.getMessage()));
     }
 
-    @ExceptionHandler(ForbiddenExcepition.class)
-    public ProblemDetail handlerForbiddenException(ForbiddenExcepition ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,
-                ex.getMessage());
-        problemDetail.setTitle("Lỗi Quyền Truy Cập Bị Hạn Chế");
-        problemDetail.setProperty("timestamp", Instant.now());
-        return problemDetail;
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<ApiResponse<Void>> handleRuntimeException(RuntimeException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(), "Lỗi xử lý yêu cầu", ex.getMessage()));
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
-    public ProblemDetail handlerAccessDeniedException(AccessDeniedException ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,
-                ex.getMessage());
-        problemDetail.setTitle("Lỗi Quyền Truy Cập Bị Hạn Chế");
-        problemDetail.setProperty("timestamp", Instant.now());
-        return problemDetail;
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception ex) {
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiResponse.error(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Lỗi hệ thống", ex.getMessage()));
     }
-
-
 }
