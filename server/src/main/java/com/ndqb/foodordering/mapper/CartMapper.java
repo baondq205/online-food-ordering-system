@@ -13,8 +13,9 @@ public interface CartMapper {
             target = "totalPrice",
             expression = "java(calculateTotalPrice(cart))"
     )
+    @Mapping(source = "restaurant.id", target = "restaurantId")
+    @Mapping(source = "restaurant.name", target = "restaurantName")
     CartResponse toResponse(Cart cart);
-
 
     default BigDecimal calculateTotalPrice(Cart cart) {
         return cart.getCartItems().stream()

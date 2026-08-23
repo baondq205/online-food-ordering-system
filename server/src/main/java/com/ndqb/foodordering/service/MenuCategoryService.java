@@ -11,4 +11,5 @@ public interface MenuCategoryService {
     void deleteCategory(Long cateId);
     MenuCategory getCategoryById(Long cateId);
     List<MenuCategoryResponse> getCategoryByRestaurantId(Long restaurantId);
+    MenuCategoryResponse updateCategory(Long cateId, MenuCategoryRequest request);
 }

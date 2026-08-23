@@ -55,4 +55,13 @@ public class MenuCategoryServiceImpl implements MenuCategoryService {
                 .orElseThrow(() -> new ResourceNotFoundException(""));
         return category.stream().map(menuCategoryMapper::toResponse).toList();
     }
+
+    @Override
+    @Transactional
+    public MenuCategoryResponse updateCategory(Long cateId, MenuCategoryRequest request) {
+        MenuCategory category = menuCategoryRepository.findById(cateId)
+                .orElseThrow(() -> new ResourceNotFoundException("Danh mục không tồn tại"));
+        category.setName(request.getName());
+        return  menuCategoryMapper.toResponse(category);
+    }
 }

@@ -36,7 +36,7 @@ public class Restaurant {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "approval_status", nullable = false, columnDefinition = "approval_state")
+    @Column(name = "approval_status", nullable = false)
     private ApprovalStatus approvalStatus;
 
     @Column(name = "image_url", length = Integer.MAX_VALUE)
@@ -50,6 +50,9 @@ public class Restaurant {
 
     @OneToMany(mappedBy = "restaurant", fetch = FetchType.LAZY)
     private List<MenuCategory> categories = new ArrayList<>();
+
+    @OneToMany(mappedBy = "restaurant", fetch = FetchType.LAZY)
+    private List<Cart> carts = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)

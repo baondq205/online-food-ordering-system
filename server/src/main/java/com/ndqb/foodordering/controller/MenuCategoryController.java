@@ -39,4 +39,9 @@ public class MenuCategoryController {
         menuCategoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}")
+    public ApiResponse<MenuCategoryResponse> update(@PathVariable Long id, @RequestBody MenuCategoryRequest request) {
+        return ApiResponse.success(menuCategoryService.updateCategory(id, request));
+    }
 }

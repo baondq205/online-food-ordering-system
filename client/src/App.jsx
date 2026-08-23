@@ -1,9 +1,10 @@
 import './App.css'
+import { useEffect } from 'react'
 import Home from './screens/Home/Home'
 import Login from './screens/User/Login'
 import Register from './screens/User/Register'
 import Profile from './screens/User/Profile'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import AdminLayout from './screens/admin/AdminLayout'
 import DashBoard from './screens/admin/DashBoard'
@@ -20,32 +21,46 @@ import MenuManagement from './screens/merchant/MenuManagement'
 import Cart from './screens/customer/Cart'
 import RestaurantDishes from './screens/dish/RestaurantDishes'
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/profile" element={<Profile />} />
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<DashBoard />} />
-        <Route path="orders" element={<OrderManagement />} />
-        <Route path="restaurants" element={<RestaurantManagement />} />
-        <Route path="users" element={<UserManagement />} />
-        <Route path="shippers" element={<ShipperManagement />} />
-        <Route path="permissions" element={<PermissionManagement />} />
-        <Route path=":resource" element={<ResourceManagement />} />
-      </Route>
-      <Route path="/register-restaurant" element={<RegisterRestaurant />} />
-      <Route path="/merchant" element={<MerchantLayout />}>
-        <Route index element={<MerchantDashBoard />} />
-        <Route path="foods" element={<MenuManagement />} />
-        <Route path="menu" element={<MenuManagement />} />
-      </Route>
-      <Route path="/cart" element={<Cart />}/>
-      <Route path="/restaurants/:id" element={<RestaurantDishes />} />
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<DashBoard />} />
+          <Route path="orders" element={<OrderManagement />} />
+          <Route path="restaurants" element={<RestaurantManagement />} />
+          <Route path="users" element={<UserManagement />} />
+          <Route path="shippers" element={<ShipperManagement />} />
+          <Route path="permissions" element={<PermissionManagement />} />
+          <Route path=":resource" element={<ResourceManagement />} />
+        </Route>
+        <Route path="/register-restaurant" element={<RegisterRestaurant />} />
+        <Route path="/merchant" element={<MerchantLayout />}>
+          <Route index element={<MerchantDashBoard />} />
+          <Route path="foods" element={<MenuManagement />} />
+          <Route path="menu" element={<MenuManagement />} />
+        </Route>
+        <Route path="/cart" element={<Cart />}/>
+        <Route path="/restaurants/:id" element={<RestaurantDishes />} />
+      </Routes>
+    </>
   )
 }
 
 export default App
+

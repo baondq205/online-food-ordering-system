@@ -169,6 +169,7 @@ export default function MenuManagement() {
     availabilityFilter,
     currentPage,
     sortConfig,
+    showToast
   ]);
 
   const handleSaveCategory = async (name) => {
@@ -195,10 +196,13 @@ export default function MenuManagement() {
 
   const handleUpdateCategory = async (cateId, newName) => {
     try {
-      const cate = categories.find((c) => c.id === cateId);
-      const updatedCategory = { ...cate, name: newName };
+      const response = await authApis.put(CATE_ENDPOINTS.UPDATE(cateId),{
+        name: newName,
+      })
+      const updatedCate = response?.data;
+
       setCategories((prev) =>
-        prev.map((c) => (c.id === cateId ? updatedCategory : c)),
+        prev.map((c) => (c.id === cateId ? updatedCate : c)),
       );
       setDishes((prev) =>
         prev.map((d) =>

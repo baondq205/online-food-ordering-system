@@ -9,6 +9,9 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 public class CartResponse {
+    private Long id;
+    private Long restaurantId;
+    private String restaurantName;
     private List<CartItemResponse> cartItems;
     private BigDecimal totalPrice;
 }
