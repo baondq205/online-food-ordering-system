@@ -141,17 +141,18 @@ export const CATE_ENDPOINTS = {
 };
 
 export const CART_ENDPOINTS = {
-  GET_CARTS: "/carts",
-  ADD_OR_UPDATE: "/carts",
-  CLEAR_CART: "/carts",
+  CARTS: "/carts",
   UPDATE_CART: (id) => `/carts/${id}`,
   DELETE_ITEM: (id, itemId) => `/carts/${id}/items/${itemId}`,
   DELETE_CART: (id) => `/carts/${id}`,
 };
 
 export const ORDER_ENDPOINTS = {
-  CREATE: "/orders",
+  ORDER: "/orders",
   CANCEL: (id) => `/orders/${id}/cancel`,
+  UPDATE_STATUS: (id) => `/orders/${id}/status`,
+  SHIPPER_ACCEPT: (id) => `/orders/${id}/shipper/accept`,
+  SHIPPER_DECLINE: (id) => `/orders/${id}/shipper/decline`,
 };
 
 export const RESTAURANT_ENDPOINTS = {

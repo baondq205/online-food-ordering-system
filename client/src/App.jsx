@@ -8,7 +8,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import AdminLayout from './screens/admin/AdminLayout'
 import DashBoard from './screens/admin/DashBoard'
-import OrderManagement from './screens/admin/OrderManagement'
+import AdminOrderManagement from './screens/admin/OrderManagement'
 import RestaurantManagement from './screens/admin/RestaurantManagement'
 import UserManagement from './screens/admin/UserManagement'
 import ShipperManagement from './screens/admin/ShipperManagement'
@@ -18,8 +18,11 @@ import RegisterRestaurant from './screens/merchant/RegisterRestaurant'
 import MerchantLayout from './screens/merchant/MerchantLayout'
 import MerchantDashBoard from './screens/merchant/MerchantDashBoard'
 import MenuManagement from './screens/merchant/MenuManagement'
+import MerchantOrderManagement from './screens/merchant/OrderManagement'
 import Cart from './screens/customer/Cart'
 import RestaurantDishes from './screens/dish/RestaurantDishes'
+import OrderHistory from './screens/customer/OrderHistory'
+import ShipperDashboard from './screens/shipper/ShipperDashboard'
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -42,7 +45,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashBoard />} />
-          <Route path="orders" element={<OrderManagement />} />
+          <Route path="orders" element={<AdminOrderManagement />} />
           <Route path="restaurants" element={<RestaurantManagement />} />
           <Route path="users" element={<UserManagement />} />
           <Route path="shippers" element={<ShipperManagement />} />
@@ -54,9 +57,12 @@ function App() {
           <Route index element={<MerchantDashBoard />} />
           <Route path="foods" element={<MenuManagement />} />
           <Route path="menu" element={<MenuManagement />} />
+          <Route path="orders" element={<MerchantOrderManagement />} />
         </Route>
         <Route path="/cart" element={<Cart />}/>
         <Route path="/restaurants/:id" element={<RestaurantDishes />} />
+        <Route path="/orders-history" element={<OrderHistory />} />
+        <Route path="/shipper" element={<ShipperDashboard />} />
       </Routes>
     </>
   )

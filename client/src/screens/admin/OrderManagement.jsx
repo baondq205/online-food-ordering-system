@@ -1,34 +1,38 @@
-import { useMemo, useState } from 'react'
-import { DownloadSimple } from '@phosphor-icons/react'
-import { Button, Form } from 'react-bootstrap'
+import { useMemo, useState } from "react";
+import { DownloadSimple } from "@phosphor-icons/react";
+import { Button, Form } from "react-bootstrap";
 import {
   ErrorState,
   LoadingState,
   PageHeader,
   StatusBadge,
-} from './AdminComponents'
-import { OrderSummary } from './DashBoard'
-import { formatVND, orders } from './mockData'
-import FilterBar from '../../components/admin/FilterBar'
-import DataTable from '../../components/admin/DataTable'
-import DetailDrawer from '../../components/admin/DetailDrawer'
+} from "./AdminComponents";
+import { OrderSummary } from "./DashBoard";
+import { formatVND, orders } from "./mockData";
+import FilterBar from "../../components/admin/FilterBar";
+import DataTable from "../../components/admin/DataTable";
+import DetailDrawer from "../../components/admin/DetailDrawer";
 
 const ORDER_STATUSES = [
-  'Chờ xác nhận',
-  'Đã xác nhận',
-  'Đang chuẩn bị',
-  'Chờ giao hàng',
-  'Đang giao',
-  'Hoàn thành',
-  'Đã hủy',
-  'Hoàn tiền',
-]
+  "Chờ xác nhận",
+  "Đã xác nhận",
+  "Đang chuẩn bị",
+  "Chờ giao hàng",
+  "Đang giao",
+  "Hoàn thành",
+  "Đã hủy",
+  "Hoàn tiền",
+];
 
 const ORDER_COLUMNS = [
-  { key: 'id', label: 'Mã đơn', render: (value) => <strong className="mono">{value}</strong> },
   {
-    key: 'customer',
-    label: 'Khách hàng',
+    key: "id",
+    label: "Mã đơn",
+    render: (value) => <strong className="mono">{value}</strong>,
+  },
+  {
+    key: "customer",
+    label: "Khách hàng",
     render: (value, order) => (
       <span className="stacked-cell">
         <strong>{value}</strong>
@@ -36,64 +40,71 @@ const ORDER_COLUMNS = [
       </span>
     ),
   },
-  { key: 'restaurant', label: 'Nhà hàng' },
-  { key: 'total', label: 'Tổng tiền', render: formatVND },
-  { key: 'payment', label: 'Thanh toán' },
+  { key: "restaurant", label: "Nhà hàng" },
+  { key: "total", label: "Tổng tiền", render: formatVND },
+  { key: "payment", label: "Thanh toán" },
   {
-    key: 'status',
-    label: 'Trạng thái',
+    key: "status",
+    label: "Trạng thái",
     render: (value) => <StatusBadge>{value}</StatusBadge>,
   },
-  { key: 'created', label: 'Thời gian tạo' },
-]
+  { key: "created", label: "Thời gian tạo" },
+];
 
 function OrderManagement() {
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
-  const [selectedOrder, setSelectedOrder] = useState(null)
-  const [viewState, setViewState] = useState('ready')
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [viewState, setViewState] = useState("ready");
 
   const filteredOrders = useMemo(() => {
-    const normalizedSearch = search.toLowerCase()
+    const normalizedSearch = search.toLowerCase();
 
     return orders.filter((order) => {
-      const matchesStatus = !status || order.status === status
-      const searchableText = `${order.id} ${order.customer} ${order.phone}`.toLowerCase()
+      const matchesStatus = !status || order.status === status;
+      const searchableText =
+        `${order.id} ${order.customer} ${order.phone}`.toLowerCase();
 
-      return matchesStatus && searchableText.includes(normalizedSearch)
-    })
-  }, [search, status])
+      return matchesStatus && searchableText.includes(normalizedSearch);
+    });
+  }, [search, status]);
 
   const handleReset = () => {
-    setSearch('')
-    setStatus('')
-  }
+    setSearch("");
+    setStatus("");
+  };
 
   const renderTableContent = () => {
-    if (viewState === 'loading') {
-      return <LoadingState />
+    if (viewState === "loading") {
+      return <LoadingState />;
     }
 
-    if (viewState === 'error') {
-      return <ErrorState onRetry={() => setViewState('ready')} />
+    if (viewState === "error") {
+      return <ErrorState onRetry={() => setViewState("ready")} />;
     }
 
-    const rows = viewState === 'empty' ? [] : filteredOrders
+    const rows = viewState === "empty" ? [] : filteredOrders;
 
-    return <DataTable columns={ORDER_COLUMNS} rows={rows} onView={setSelectedOrder} />
-  }
+    return (
+      <DataTable
+        columns={ORDER_COLUMNS}
+        rows={rows}
+        onView={setSelectedOrder}
+      />
+    );
+  };
 
   return (
     <div className="admin-container container-fluid">
       <PageHeader
         title="Quản lý đơn hàng"
         description="Theo dõi và xử lý toàn bộ vòng đời đơn hàng."
-        actions={(
+        actions={
           <Button variant="outline-dark" type="button">
             <DownloadSimple size={18} aria-hidden="true" />
             Xuất dữ liệu
           </Button>
-        )}
+        }
       />
 
       <FilterBar search={search} setSearch={setSearch} onReset={handleReset}>
@@ -125,20 +136,30 @@ function OrderManagement() {
       </FilterBar>
 
       <section className="table-panel" aria-label="Danh sách đơn hàng">
-        {renderTableContent()} 
+        {renderTableContent()}
       </section>
 
-      <div className="demo-state-switch" aria-label="Kiểm tra trạng thái dữ liệu">
+      <div
+        className="demo-state-switch"
+        aria-label="Kiểm tra trạng thái dữ liệu"
+      >
         <span>Xem trạng thái:</span>
-        {['ready', 'loading', 'empty', 'error'].map((state) => (
+        {["ready", "loading", "empty", "error"].map((state) => (
           <Button
             key={state}
             size="sm"
-            variant={viewState === state ? 'dark' : 'light'}
+            variant={viewState === state ? "dark" : "light"}
             type="button"
             onClick={() => setViewState(state)}
           >
-            {{ ready: 'Có dữ liệu', loading: 'Đang tải', empty: 'Trống', error: 'Lỗi' }[state]}
+            {
+              {
+                ready: "Có dữ liệu",
+                loading: "Đang tải",
+                empty: "Trống",
+                error: "Lỗi",
+              }[state]
+            }
           </Button>
         ))}
       </div>
@@ -146,12 +167,12 @@ function OrderManagement() {
       <DetailDrawer
         show={Boolean(selectedOrder)}
         onHide={() => setSelectedOrder(null)}
-        title={`Đơn ${selectedOrder?.id ?? ''}`}
+        title={`Đơn ${selectedOrder?.id ?? ""}`}
       >
         <OrderSummary order={selectedOrder} />
       </DetailDrawer>
     </div>
-  )
+  );
 }
 
-export default OrderManagement
+export default OrderManagement;

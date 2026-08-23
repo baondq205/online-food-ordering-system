@@ -1,34 +1,34 @@
-import { useState } from "react";
-import { Form, Button, Badge } from "react-bootstrap";
+import { useState, useEffect } from "react";
+import { Badge, Spinner, Form } from "react-bootstrap";
 import {
-  Receipt,
-  Storefront,
-  MapPin,
-  Motorcycle,
-  Tag,
-  NotePencil,
-  ArrowRight,
-  Sparkle,
-  Info,
-  CheckCircle,
+  ReceiptIcon,
+  StorefrontIcon,
+  MapPinIcon,
+  MotorcycleIcon,
+  NotePencilIcon,
+  ArrowRightIcon,
+  ShieldCheckIcon,
+  InfoIcon,
 } from "@phosphor-icons/react";
+import { authApis, MAPBOX_ENDPOINTS } from "../../configs/Apis";
+import CustomButton from "../CustomButton";
+import AddressSearchInput from "../AddressSearchInput";
 
 function CartSummaryCard({
   selectedCart,
-  deliveryDistance = 2.5,
-  deliveryFee = 15000,
   onOrder,
   isOrdering = false,
 }) {
-  const [promoCode, setPromoCode] = useState("");
-  const [appliedPromo, setAppliedPromo] = useState(null);
-  const [promoError, setPromoError] = useState("");
   const [note, setNote] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [deliveryCoords, setDeliveryCoords] = useState(null);
+  const [deliveryDistance, setDeliveryDistance] = useState(0);
+  const [deliveryFee, setDeliveryFee] = useState(0);
+  const [distanceLoading, setDistanceLoading] = useState(false);
 
-  const cartItems = selectedCart?.cartItems || selectedCart?.cartItem || [];
+  const cartItems = selectedCart?.cartItems || [];
 
-  // Tính tạm tính
-  const subtotal =
+  const orderFee =
     selectedCart?.totalPrice ??
     cartItems.reduce((sum, item) => {
       const price = Number(item.dish?.price || item.price || 0);
@@ -36,78 +36,90 @@ function CartSummaryCard({
       return sum + price * qty;
     }, 0);
 
-  // Tính giảm giá nếu có áp dụng mã voucher
-  const discount = appliedPromo ? appliedPromo.discountAmount : 0;
+  const totalFee = orderFee + deliveryFee;
 
-  // Tổng cộng cuối cùng
-  const grandTotal = Math.max(
-    0,
-    subtotal + (selectedCart ? deliveryFee : 0) - discount,
-  );
+  // Tính khoảng cách khi tọa độ giao hàng hoặc giỏ hàng thay đổi
+  useEffect(() => {
+    const calcDistance = async () => {
+      if (!deliveryCoords) {
+        setDeliveryDistance(0);
+        setDeliveryFee(0);
+        return;
+      }
 
-  // Xử lý áp dụng mã khuyến mãi
-  const handleApplyPromo = (e) => {
-    e.preventDefault();
-    setPromoError("");
+      const restLat = selectedCart?.restaurantLatitude;
+      const restLng = selectedCart?.restaurantLongitude;
 
-    if (!promoCode.trim()) {
-      setPromoError("Vui lòng nhập mã giảm giá");
-      return;
-    }
+      if (!restLat || !restLng) {
+        console.warn("Quán ăn chưa có tọa độ vị trí!");
+        return;
+      }
 
-    const code = promoCode.trim().toUpperCase();
-    if (code === "BUFU10" || code === "GIAM10K") {
-      setAppliedPromo({
-        code,
-        discountAmount: 10000,
-        description: "Giảm 10.000đ cho đơn hàng",
+      try {
+        setDistanceLoading(true);
+        const res = await authApis.get(MAPBOX_ENDPOINTS.DIRECTION, {
+          params: {
+            startLongitude: restLng,
+            startLatitude: restLat,
+            endLongitude: deliveryCoords.lng,
+            endLatitude: deliveryCoords.lat,
+          },
+        });
+
+        const distKm = res?.distanceKm ?? res?.data?.distanceKm ?? 0;
+        const roundedDist = Math.round(distKm * 10) / 10;
+        setDeliveryDistance(roundedDist);
+
+        // Tính phí ship: tối thiểu 10.000đ, 5.000đ/km
+        const fee = Math.max(10000, Math.round((distKm * 5000) / 1000) * 1000);
+        setDeliveryFee(fee);
+      } catch (err) {
+        console.error("Lỗi khi tính khoảng cách giao hàng:", err);
+      } finally {
+        setDistanceLoading(false);
+      }
+    };
+
+    calcDistance();
+  }, [deliveryCoords, selectedCart?.id, selectedCart?.restaurantLatitude, selectedCart?.restaurantLongitude]);
+
+  const handleAddressSelect = (detail) => {
+    const address = detail.fullAddress || detail.name || "";
+    setDeliveryAddress(address);
+
+    if (detail.longitude && detail.latitude) {
+      setDeliveryCoords({
+        lng: detail.longitude,
+        lat: detail.latitude,
       });
-      setPromoError("");
-    } else if (code === "FREESHIP") {
-      setAppliedPromo({
-        code,
-        discountAmount: deliveryFee,
-        description: "Miễn phí vận chuyển",
-      });
-      setPromoError("");
     } else {
-      setPromoError("Mã giảm giá không hợp lệ hoặc đã hết hạn");
+      setDeliveryCoords(null);
     }
-  };
-
-  const handleRemovePromo = () => {
-    setAppliedPromo(null);
-    setPromoCode("");
-    setPromoError("");
   };
 
   const handleCheckout = () => {
     if (!selectedCart) return;
     if (onOrder) {
-      onOrder(selectedCart.id, {
-        cart: selectedCart,
+      onOrder({
+        cartId: selectedCart.id,
         note,
         deliveryDistance,
-        deliveryFee,
-        discount,
-        grandTotal,
-        promoCode: appliedPromo?.code || null,
+        cart: selectedCart,
+        grandTotal: totalFee,
       });
     }
   };
 
-  // Trạng thái chưa chọn giỏ hàng nào
   if (!selectedCart) {
     return (
       <div className="order-summary-sticky-card">
         <div className="summary-empty-state">
           <div className="summary-empty-icon">
-            <Receipt size={32} weight="duotone" />
+            <ReceiptIcon size={32} weight="duotone" />
           </div>
-          <h5 className="fw-bold text-dark mb-2">Chưa chọn giỏ hàng</h5>
+          <h5 className="fw-bold text-dark mb-1">Chưa chọn giỏ hàng</h5>
           <p className="small text-muted mb-0">
-            Hãy tích chọn một giỏ hàng bên trái để xem chi tiết tiền món, phí
-            giao hàng và tiến hành đặt món.
+            Hãy chọn một giỏ hàng bên trái để xem chi tiết tiền món và tiến hành đặt món.
           </p>
         </div>
       </div>
@@ -115,124 +127,91 @@ function CartSummaryCard({
   }
 
   return (
-    <div className="order-summary-sticky-card">
-      {/* Tiêu đề tóm tắt */}
-      <div className="summary-header">
-        <div className="d-flex justify-content-between align-items-center">
-          <div className="summary-title">
-            <Receipt size={22} weight="bold" className="text-success" />
+    <div className="order-summary-sticky-card shadow-sm border">
+      {/* Header */}
+      <div className="summary-header pb-3 mb-3 border-bottom">
+        <div className="d-flex justify-content-between align-items-center mb-2">
+          <div className="summary-title d-flex align-items-center gap-2 fw-bold fs-5 text-dark">
+            <ReceiptIcon size={22} weight="bold" className="text-success" />
             <span>Tóm tắt đơn hàng</span>
           </div>
-          <Badge bg="success" className="px-2.5 py-1.5 fw-semibold">
+          <Badge bg="success" className="px-2.5 py-1.5 fw-semibold rounded-pill">
             {cartItems.length} món
           </Badge>
         </div>
 
-        {/* Quán đang chọn */}
-        <div className="summary-restaurant-pill">
-          <Storefront size={16} weight="fill" />
+        <div className="summary-restaurant-pill d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill bg-success-subtle text-success fw-semibold small">
+          <StorefrontIcon size={16} weight="fill" />
           <span className="text-truncate" style={{ maxWidth: "230px" }}>
-            {selectedCart.restaurantName ||
-              selectedCart.restaurant?.name ||
-              `Giỏ hàng #${selectedCart.id}`}
+            {selectedCart.restaurantName || "Quán ăn"}
           </span>
         </div>
       </div>
 
-      {/* Thông tin vận chuyển & khoảng cách */}
-      <div className="summary-delivery-box">
-        <div className="summary-delivery-item">
-          <Motorcycle
-            size={18}
-            weight="fill"
-            className="text-primary mt-0.5 flex-shrink-0"
-          />
+      {/* Delivery Section */}
+      <div className="summary-delivery-box bg-light rounded-3 p-3 mb-3 border">
+        {/* Điểm đi: Quán ăn */}
+        <div className="d-flex align-items-start gap-2 mb-2 pb-2 border-bottom border-light-subtle">
+          <StorefrontIcon size={18} weight="fill" className="text-secondary mt-1 flex-shrink-0" />
+          <div className="small flex-grow-1 min-w-0">
+            <div className="text-muted" style={{ fontSize: "0.75rem" }}>Từ quán ăn:</div>
+            <div className="fw-semibold text-dark text-truncate">
+              {selectedCart.restaurantName || "Quán ăn"}
+            </div>
+          </div>
+        </div>
+
+        {/* Điểm đến: Địa chỉ giao */}
+        <div className="d-flex align-items-start gap-2 mb-2">
+          <MapPinIcon size={18} weight="fill" className="text-danger mt-1 flex-shrink-0" />
+          <div className="flex-grow-1">
+            <div className="d-flex align-items-center justify-content-between mb-1">
+              <span className="fw-semibold text-dark small">Giao đến:</span>
+              {deliveryCoords && (
+                <span className="badge bg-success-subtle text-success border border-success-subtle" style={{ fontSize: "0.7rem" }}>
+                  Đã định vị
+                </span>
+              )}
+            </div>
+            <AddressSearchInput
+              value={deliveryAddress}
+              placeholder="Nhập địa chỉ nhận hàng..."
+              onSelectAddress={handleAddressSelect}
+            />
+          </div>
+        </div>
+
+        {/* Thông tin quãng đường */}
+        <div className="d-flex align-items-center justify-content-between pt-2 border-top border-light-subtle small text-muted">
+          <div className="d-flex align-items-center gap-1.5">
+            <MotorcycleIcon size={16} weight="bold" className="text-primary" />
+            <span>Khoảng cách:</span>
+          </div>
           <div>
-            <div className="fw-semibold text-dark">
-              Giao hàng nhanh (Khoảng {deliveryDistance} km)
-            </div>
-            <div className="text-muted small">
-              Thời gian dự kiến: 20 - 30 phút
-            </div>
-          </div>
-        </div>
-
-        <div className="summary-delivery-item">
-          <MapPin
-            size={18}
-            weight="fill"
-            className="text-danger mt-0.5 flex-shrink-0"
-          />
-          <div className="text-truncate">
-            <div className="fw-semibold text-dark">Giao đến:</div>
-            <div
-              className="text-muted small text-truncate"
-              title={selectedCart.deliveryAddress || "Địa chỉ mặc định của bạn"}
-            >
-              {selectedCart.deliveryAddress || "Địa chỉ hiện tại của bạn"}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Mã khuyến mãi / Voucher */}
-      <div className="summary-promo-group">
-        <label className="form-label small fw-bold text-dark d-flex align-items-center gap-1 mb-1.5">
-          <Tag size={16} weight="bold" className="text-warning" />
-          <span>Mã khuyến mãi / Voucher</span>
-        </label>
-
-        {appliedPromo ? (
-          <div className="d-flex align-items-center justify-content-between p-2 rounded-3 bg-success-subtle border border-success-subtle">
-            <div className="d-flex align-items-center gap-2">
-              <Sparkle size={18} weight="fill" className="text-success" />
-              <div>
-                <strong className="text-success">{appliedPromo.code}</strong>
-                <div className="small text-muted">
-                  {appliedPromo.description}
-                </div>
-              </div>
-            </div>
-            <Button
-              variant="link"
-              size="sm"
-              className="text-danger text-decoration-none p-0 fw-bold"
-              onClick={handleRemovePromo}
-            >
-              Gỡ
-            </Button>
-          </div>
-        ) : (
-          <form onSubmit={handleApplyPromo}>
-            <div className="summary-promo-input-wrap">
-              <Form.Control
-                type="text"
-                className="summary-promo-input"
-                placeholder="Nhập mã (vd: BUFU10)"
-                value={promoCode}
-                onChange={(e) => setPromoCode(e.target.value)}
-              />
-              <Button type="submit" className="summary-promo-btn">
-                Áp dụng
-              </Button>
-            </div>
-            {promoError && (
-              <div className="text-danger small mt-1">{promoError}</div>
+            {distanceLoading ? (
+              <span className="d-inline-flex align-items-center gap-1 text-primary">
+                <Spinner animation="border" size="sm" style={{ width: "12px", height: "12px" }} />
+                <span>Đang tính...</span>
+              </span>
+            ) : deliveryDistance > 0 ? (
+              <strong className="text-dark">{deliveryDistance} km</strong>
+            ) : (
+              <span className="fst-italic text-muted">Chưa xác định</span>
             )}
-          </form>
-        )}
+          </div>
+        </div>
       </div>
 
-      {/* Ghi chú giao hàng */}
+      {/* Ghi chú đơn hàng */}
       <div className="mb-3">
-        <label className="form-label small fw-bold text-dark d-flex align-items-center gap-1 mb-1.5">
-          <NotePencil size={16} weight="bold" />
-          <span>Ghi chú đơn hàng (Tùy chọn)</span>
+        <label className="form-label small fw-semibold text-dark d-flex align-items-center gap-1 mb-1">
+          <NotePencilIcon size={15} weight="bold" className="text-muted" />
+          <span>Ghi chú cho quán (Tùy chọn)</span>
         </label>
         <Form.Control
           as="textarea"
           rows={2}
-          placeholder="Ví dụ: Ít cay, giao lên lầu 2..."
+          placeholder="Ví dụ: Ít cay, giao lên lầu 2, gọi trước khi đến..."
           className="rounded-3"
           style={{ fontSize: "0.85rem", resize: "none" }}
           value={note}
@@ -240,57 +219,68 @@ function CartSummaryCard({
         />
       </div>
 
-      {/* Chi tiết tính tiền */}
-      <div className="summary-lines">
-        <div className="summary-line-row">
-          <span>Tạm tính tiền món</span>
+      {/* Breakdown Giá */}
+      <div className="summary-lines d-flex flex-column gap-2 mb-3 pb-3 border-bottom border-dashed">
+        <div className="d-flex justify-content-between align-items-center text-secondary small">
+          <span>Tiền món ({cartItems.length} món)</span>
           <span className="fw-semibold text-dark">
-            {subtotal.toLocaleString("vi-VN")} đ
+            {Number(orderFee).toLocaleString("vi-VN")} đ
           </span>
         </div>
 
-        <div className="summary-line-row">
-          <span>Phí giao hàng ({deliveryDistance} km)</span>
+        <div className="d-flex justify-content-between align-items-center text-secondary small">
+          <span className="d-inline-flex align-items-center gap-1">
+            <span>Phí giao hàng</span>
+            {deliveryDistance > 0 && (
+              <span className="text-muted" style={{ fontSize: "0.78rem" }}>
+                ({deliveryDistance} km)
+              </span>
+            )}
+          </span>
           <span className="fw-semibold text-dark">
-            {deliveryFee.toLocaleString("vi-VN")} đ
+            {deliveryFee > 0 ? `${Number(deliveryFee).toLocaleString("vi-VN")} đ` : "—"}
           </span>
         </div>
-
-        {discount > 0 && (
-          <div className="summary-line-row is-discount">
-            <span>Giảm giá khuyến mãi</span>
-            <span>-{discount.toLocaleString("vi-VN")} đ</span>
-          </div>
-        )}
       </div>
 
-      {/* Tổng cộng thanh toán */}
-      <div className="summary-total-row">
+      {/* Tổng thanh toán */}
+      <div className="d-flex justify-content-between align-items-baseline mb-3">
         <div>
-          <div className="summary-total-label">Tổng thanh toán</div>
-          <div className="text-muted small">Đã bao gồm VAT & phí</div>
+          <div className="fw-bold text-dark fs-6">Tổng thanh toán</div>
+          <div className="text-muted" style={{ fontSize: "0.75rem" }}>Đã bao gồm VAT & phí</div>
         </div>
-        <div className="summary-total-price">
-          {grandTotal.toLocaleString("vi-VN")} đ
+        <div className="fw-bold fs-4 text-danger">
+          {Number(totalFee).toLocaleString("vi-VN")} đ
         </div>
       </div>
 
-      {/* Nút Đặt Hàng */}
-      <button
-        type="button"
-        className="summary-checkout-btn"
-        disabled={cartItems.length === 0 || isOrdering}
+      {/* Nút đặt hàng */}
+      <CustomButton
         onClick={handleCheckout}
+        loading={isOrdering}
+        disabled={cartItems.length === 0 || isOrdering || !deliveryCoords}
+        style={{ width: "100%", padding: "12px 20px" }}
       >
-        {isOrdering ? (
-          <span>Đang xử lý đơn hàng...</span>
-        ) : (
-          <>
-            <span>Đặt hàng ({cartItems.length} món)</span>
-            <ArrowRight size={20} weight="bold" />
-          </>
-        )}
-      </button>
+        <div className="d-flex align-items-center justify-content-center gap-2">
+          <span>Đặt hàng</span>
+          <ArrowRightIcon size={18} weight="bold" />
+        </div>
+      </CustomButton>
+
+      {/* Cam kết / Subtext */}
+      {!deliveryCoords && (
+        <div className="text-center text-muted small mt-2 d-flex align-items-center justify-content-center gap-1" style={{ fontSize: "0.78rem" }}>
+          <InfoIcon size={14} className="text-warning" weight="fill" />
+          <span>Vui lòng chọn địa chỉ giao để tiếp tục đặt hàng</span>
+        </div>
+      )}
+
+      {deliveryCoords && (
+        <div className="text-center text-muted small mt-2 d-flex align-items-center justify-content-center gap-1" style={{ fontSize: "0.75rem" }}>
+          <ShieldCheckIcon size={14} className="text-success" weight="fill" />
+          <span>Đảm bảo giao món nóng hổi tận tay</span>
+        </div>
+      )}
     </div>
   );
 }

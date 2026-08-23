@@ -3,7 +3,6 @@ import { Container, Row, Col, Alert, Spinner, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import {
   ShoppingBagIcon,
-  ArrowClockwiseIcon,
   ArrowLeftIcon,
 } from "@phosphor-icons/react";
 import CartDetail from "../../components/customer/CartDetail";
@@ -11,59 +10,40 @@ import CartSummaryCard from "../../components/customer/CartSummaryCard";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { authApis, CART_ENDPOINTS, ORDER_ENDPOINTS } from "../../configs/Apis";
-import { MOCK_CARTS } from "../../utils/mockCartData";
 import "../../components/customer/Cart.css";
 
 function Cart() {
   const navigate = useNavigate();
   const [carts, setCarts] = useState([]);
-  const [selectedCartId, setSelectedCartId] = useState(MOCK_CARTS[0]?.id || null);
+  const [selectedCart, setSelectedCart] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isOrdering, setIsOrdering] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(null);
 
-  
-  const loadCarts = async () => {
-    try {
-      const response = await authApis.get(CART_ENDPOINTS.GET_CARTS);
-
-      if (response?.data) {
-        setCarts(response.data);
-        if (response.data.length > 0) {
-          setSelectedCartId(response.data[0].id);
-        }
-      }
-    } catch (err) {
-      console.warn(
-        "Chưa kết nối được API giỏ hàng, sử dụng dữ liệu giả lập MOCK_CARTS:",
-        err,
-      );
-     
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const loadCarts = async () => {
+      try {
+        setLoading(true);
+        const response = await authApis.get(CART_ENDPOINTS.CARTS);
+        if (response?.data) {
+          setCarts(response.data);
+          if (response.data.length > 0) {
+            setSelectedCart(response.data[0]);
+          }
+        }
+      } catch (err) {
+        console.warn(err);
+      } finally {
+        setLoading(false);
+      }
+    };
     loadCarts();
   }, []);
 
-  
-  const handleResetMockData = () => {
-    setCarts(MOCK_CARTS);
-    setSelectedCartId(MOCK_CARTS[0]?.id);
-    setOrderSuccess(null);
-    setError(null);
-  };
-
-  
-  const selectedCart = carts.find((c) => c.id === selectedCartId) || carts[0] || null;
-
-  
   const handleUpdateQuantity = async (restaurantId, dishId, newQuantity) => {
     try {
-      const response = await authApis.post(CART_ENDPOINTS.ADD_OR_UPDATE, {
+      const response = await authApis.post(CART_ENDPOINTS.CARTS, {
         restaurantId,
         dishId,
         quantity: newQuantity,
@@ -72,62 +52,57 @@ function Cart() {
       const updatedCarts = response?.data;
 
       setCarts((prev) => {
-        prev.map((cart) => cart.restaurantId === updatedCarts.restaurantId )
+        return prev.map((cart) =>
+          cart.restaurantId === updatedCarts.restaurantId ? updatedCarts : cart
+        );
       });
-
     } catch (err) {
       console.error("Lỗi khi cập nhật số lượng món:", err);
     }
   };
-  
+
   const handleRemoveItem = async (cartId, itemId) => {
     try {
       await authApis.delete(CART_ENDPOINTS.DELETE_ITEM(cartId, itemId));
-
-      setCarts(prevCarts => 
-        prevCarts.map(cart => {
+      setCarts((prevCarts) =>
+        prevCarts.map((cart) => {
           if (cart.id === cartId) {
             return {
               ...cart,
-              cartItems: cart.cartItems.filter(item => item.id !== itemId),
+              cartItems: cart.cartItems.filter((item) => item.id !== itemId),
             };
           }
           return cart;
-        })
+        }),
       );
     } catch (error) {
       console.error(error?.response?.data?.error);
     }
   };
-  
-  const handleOrder = async (cartId, orderPayload) => {
+
+  // Đặt hàng
+  const handleOrder = async (orderPayload) => {
     try {
       setIsOrdering(true);
       setError(null);
 
       const payload = {
-        cartId: cartId,
+        cartId: orderPayload.cartId,
         note: orderPayload.note || "",
-        deliveryDistance: orderPayload.deliveryDistance || 2.5,
+        deliveryDistance: orderPayload.deliveryDistance || 0,
       };
 
-      const response = await authApis.post(
-        ORDER_ENDPOINTS?.CREATE || "/orders",
-        payload,
-      );
+      const response = await authApis.post(ORDER_ENDPOINTS.ORDER, payload);
 
       setOrderSuccess({
         orderId: response?.data?.id || response?.id || "Mới",
         restaurantName:
-          orderPayload.cart?.restaurantName ||
-          orderPayload.cart?.restaurant?.name ||
-          "Quán ăn",
+          orderPayload.cart?.restaurantName || "Quán ăn",
         grandTotal: orderPayload.grandTotal,
       });
 
-      
-      setCarts((prev) => prev.filter((c) => c.id !== cartId));
-      setSelectedCartId(null);
+      setCarts((prev) => prev.filter((c) => c.id !== orderPayload.cartId));
+      setSelectedCart(null);
     } catch (err) {
       console.error("Đặt hàng thất bại:", err);
       setError(
@@ -143,9 +118,7 @@ function Cart() {
   return (
     <div className="cart-page-wrapper d-flex flex-column min-vh-100">
       <Header />
-
       <Container className="py-4 py-lg-5 flex-grow-1">
-        
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-2 border-bottom">
           <div>
             <h1 className="cart-header-title mb-1">Giỏ hàng của bạn</h1>
@@ -163,7 +136,6 @@ function Cart() {
           </div>
         </div>
 
-        
         {error && (
           <Alert
             variant="danger"
@@ -175,32 +147,6 @@ function Cart() {
           </Alert>
         )}
 
-        
-        {orderSuccess && (
-          <Alert variant="success" className="rounded-3 shadow-sm p-4 mb-4">
-            <h4 className="alert-heading fw-bold mb-2">
-               Đặt hàng thành công!
-            </h4>
-            <p className="mb-3">
-              Đơn hàng tại <strong>{orderSuccess.restaurantName}</strong> đã
-              được gửi tới quán thành công.
-            </p>
-            <div className="d-flex gap-2">
-              <Button variant="success" size="sm" onClick={() => navigate("/")}>
-                Khám phá thêm quán khác
-              </Button>
-              <Button
-                variant="outline-success"
-                size="sm"
-                onClick={handleResetMockData}
-              >
-                Xem lại giỏ hàng mẫu
-              </Button>
-            </div>
-          </Alert>
-        )}
-
-        
         {loading && (
           <div className="text-center py-5">
             <Spinner animation="border" variant="success" />
@@ -208,19 +154,22 @@ function Cart() {
           </div>
         )}
 
-        
         {!loading && carts.length === 0 && !orderSuccess && (
           <div className="text-center py-5 bg-white rounded-4 border p-5 shadow-sm my-4">
             <div
               className="mx-auto rounded-circle d-flex align-items-center justify-content-center bg-light mb-3"
               style={{ width: "80px", height: "80px" }}
             >
-              <ShoppingBagIcon size={40} weight="duotone" className="text-muted" />
+              <ShoppingBagIcon
+                size={40}
+                weight="duotone"
+                className="text-muted"
+              />
             </div>
             <h4 className="fw-bold text-dark mb-2">
               Giỏ hàng của bạn đang trống
             </h4>
-          
+
             <div className="d-flex justify-content-center gap-3">
               <Button
                 variant="success"
@@ -234,10 +183,8 @@ function Cart() {
           </div>
         )}
 
-        
         {!loading && carts.length > 0 && (
           <Row className="g-4 align-items-start">
-            
             <Col lg={8} xl={8}>
               <div className="d-flex align-items-center justify-content-between mb-3">
                 <span className="fw-bold text-dark">
@@ -254,7 +201,9 @@ function Cart() {
                     key={cart.id}
                     cart={cart}
                     isSelected={selectedCart?.id === cart.id}
-                    onSelectCart={(id) => setSelectedCartId(id)}
+                    onSelectCart={(id) =>
+                      setSelectedCart(carts.find((c) => c.id === id) || null)
+                    }
                     onUpdateQuantity={handleUpdateQuantity}
                     onRemoveItem={handleRemoveItem}
                   />
@@ -262,12 +211,9 @@ function Cart() {
               </div>
             </Col>
 
-            
             <Col lg={4} xl={4}>
               <CartSummaryCard
                 selectedCart={selectedCart}
-                deliveryDistance={2.5}
-                deliveryFee={15000}
                 onOrder={handleOrder}
                 isOrdering={isOrdering}
               />

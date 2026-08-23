@@ -60,12 +60,9 @@ function AddressSearchInput({
 
   const handleSelect = async (item) => {
     try {
-      const response = await api.get(
-        MAPBOX_ENDPOINTS.RETRIEVE(item.mapboxId),
-        {
-          params: { sessionToken },
-        },
-      );
+      const response = await api.get(MAPBOX_ENDPOINTS.RETRIEVE(item.mapboxId), {
+        params: { sessionToken },
+      });
       const detail = response.data;
 
       setQuery(detail.fullAddress || detail.name);

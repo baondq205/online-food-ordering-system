@@ -65,7 +65,7 @@ function RestaurantDishes() {
 
   const handleQuantityChange = async (newQuantity, dish) => {
     try {
-      const response = await authApis.post(CART_ENDPOINTS.ADD_DISH, {
+      const response = await authApis.post(CART_ENDPOINTS.CARTS, {
         restaurantId: id,
         dishId: dish.id,
         quantity: newQuantity,

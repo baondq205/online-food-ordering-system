@@ -51,7 +51,7 @@ function UserMenu() {
           <UserIcon size={18} weight="regular" />
           <span>Thông tin cá nhân</span>
         </Dropdown.Item>
-        <Dropdown.Item as={Link} to="/orders" className="dropdown-action-item">
+        <Dropdown.Item as={Link} to="/orders-history" className="dropdown-action-item">
           <ReceiptIcon size={18} weight="regular" />
           <span>Đơn hàng của tôi</span>
         </Dropdown.Item>

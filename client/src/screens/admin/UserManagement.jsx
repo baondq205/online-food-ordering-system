@@ -113,7 +113,7 @@ function UserManagement() {
     } finally {
       setLoading(false);
     }
-  }, [search, selectedRoleId, currentPage]);
+  }, [search, selectedRoleId, currentPage, sortConfig]);
 
   useEffect(() => {
     const timer = setTimeout(() => {

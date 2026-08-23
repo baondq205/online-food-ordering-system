@@ -1,6 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+
+// Polyfill global for sockjs-client in Vite
+if (typeof window !== "undefined" && typeof window.global === "undefined") {
+  window.global = window;
+}
 import App from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import { MyUserProvider } from "./contexts/MyUserContext.jsx";
