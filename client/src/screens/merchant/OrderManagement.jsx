@@ -1,43 +1,23 @@
 import { useState, useEffect, useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
 import {
-  Badge,
   Button,
-  Form,
   Table,
-  Row,
-  Col,
-  Dropdown,
-  ButtonGroup,
-  Card,
   Spinner,
 } from "react-bootstrap";
 import {
-  ReceiptIcon,
-  EyeIcon,
-  CheckCircleIcon,
-  XCircleIcon,
   CookingPotIcon,
-  TruckIcon,
-  PackageIcon,
-  ClockIcon,
-  MotorcycleIcon,
   NotePencilIcon,
   ArrowClockwiseIcon,
-  DotsThreeVerticalIcon,
-  CalendarBlankIcon,
-  UserIcon,
-  ShoppingBagIcon,
 } from "@phosphor-icons/react";
-import { PageHeader, EmptyState } from "../admin/AdminComponents";
+import { PageHeader } from "../admin/AdminComponents";
 import { useToast } from "../../contexts/ToastContext";
-import { useConfirm } from "../../contexts/ConfirmContext";
 import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
 import DetailDrawer from "../../components/admin/DetailDrawer";
 import Pagination from "../../components/Pagination";
-import MySpinner from "../../components/MySpinner";
 import SearchInput from "../../components/admin/SearchInput";
 import SelectFilter from "../../components/admin/SelectFilter";
+import DataTable from "../../components/admin/DataTable";
 
 const ORDER_STATUS_MAP = {
   PENDING: { label: "Chờ xác nhận", bg: "warning", className: "text-dark bg-warning-subtle border border-warning" },
@@ -59,17 +39,33 @@ const STATUS_FILTER_OPTIONS = [
   { id: "CANCELLED", name: "Đã hủy" },
 ];
 
-const NEXT_STATUS_MAP = {
-  PENDING: { next: "CONFIRMED", label: "Xác nhận", variant: "success", icon: CheckCircleIcon },
-  CONFIRMED: { next: "PREPARING", label: "Làm món", variant: "primary", icon: CookingPotIcon },
-  PREPARING: { next: "PICKED_UP", label: "Đã xong", variant: "info", icon: PackageIcon },
-  PICKED_UP: { next: "DELIVERING", label: "Bắt đầu giao", variant: "primary", icon: TruckIcon },
-  DELIVERING: { next: "COMPLETED", label: "Giao thành công", variant: "success", icon: CheckCircleIcon },
-};
+function DishThumb({ imageUrl, alt = "Món ăn" }) {
+  const [hasError, setHasError] = useState(false);
+
+  if (!imageUrl || hasError) {
+    return (
+      <div className="dish-thumb-box" aria-hidden="true">
+        <div className="dish-thumb-fallback">
+          <CookingPotIcon size={18} weight="bold" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="dish-thumb-box">
+      <img
+        src={imageUrl}
+        alt={alt}
+        className="dish-thumb-img"
+        onError={() => setHasError(true)}
+      />
+    </div>
+  );
+}
 
 export default function OrderManagement() {
   const showToast = useToast();
-  const confirm = useConfirm();
   const { restaurant } = useOutletContext() || {};
 
   const [orders, setOrders] = useState([]);
@@ -78,6 +74,7 @@ export default function OrderManagement() {
 
   // Filters & Pagination
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -85,6 +82,16 @@ export default function OrderManagement() {
   // Drawer
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showDrawer, setShowDrawer] = useState(false);
+
+  // Debounce search input for server-side search
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+      setCurrentPage(1);
+    }, 350);
+
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
 
   const loadOrders = async () => {
     if (!restaurant?.id) return;
@@ -101,6 +108,10 @@ export default function OrderManagement() {
 
       if (statusFilter) {
         params.status = statusFilter;
+      }
+
+      if (debouncedSearchQuery.trim()) {
+        params.kw = debouncedSearchQuery.trim();
       }
 
       const response = await authApis.get(ORDER_ENDPOINTS.ORDER, { params });
@@ -129,17 +140,17 @@ export default function OrderManagement() {
 
   useEffect(() => {
     loadOrders();
-  }, [restaurant?.id, currentPage, statusFilter]);
+  }, [restaurant?.id, currentPage, statusFilter, debouncedSearchQuery]);
 
-  // Xử lý cập nhật trạng thái đơn hàng
-  const handleUpdateStatus = async (orderId, newStatus) => {
+  // Xử lý chuyển đơn sang trạng thái Đang chuẩn bị món
+  const handleUpdateStatus = async (orderId, newStatus = "PREPARING") => {
     try {
       setUpdatingId(orderId);
       await authApis.put(ORDER_ENDPOINTS.UPDATE_STATUS(orderId), null, {
         params: { status: newStatus },
       });
 
-      showToast(`Đã chuyển đơn hàng #${orderId} sang "${ORDER_STATUS_MAP[newStatus]?.label || newStatus}"`, "success");
+      showToast(`Đã chuyển đơn hàng #${orderId} sang "Đang chuẩn bị"`, "success");
       loadOrders();
     } catch (error) {
       console.error("Lỗi cập nhật trạng thái đơn hàng:", error);
@@ -153,20 +164,6 @@ export default function OrderManagement() {
     }
   };
 
-  // Xử lý hủy đơn với popup xác nhận
-  const handleCancelOrder = async (orderId) => {
-    const isConfirmed = await confirm({
-      title: "Hủy đơn hàng",
-      message: `Bạn có chắc chắn muốn hủy đơn hàng #${orderId}?`,
-      confirmLabel: "Xác nhận hủy",
-      variant: "danger",
-    });
-
-    if (!isConfirmed) return;
-
-    handleUpdateStatus(orderId, "CANCELLED");
-  };
-
   const handleOpenDrawer = (order) => {
     setSelectedOrder(order);
     setShowDrawer(true);
@@ -177,25 +174,139 @@ export default function OrderManagement() {
     setSelectedOrder(null);
   };
 
-  // Filter client-side cho ô tìm kiếm mã đơn hoặc tên khách hàng
-  const filteredOrders = useMemo(() => {
-    if (!searchQuery.trim()) return orders;
-    const query = searchQuery.toLowerCase().trim();
-    return orders.filter(
-      (order) =>
-        String(order.id).includes(query) ||
-        (order.customerName && order.customerName.toLowerCase().includes(query)) ||
-        (order.shipperName && order.shipperName.toLowerCase().includes(query)) ||
-        (order.note && order.note.toLowerCase().includes(query))
-    );
-  }, [orders, searchQuery]);
+  const columns = useMemo(
+    () => [
+      {
+        key: "id",
+        label: "Mã đơn",
+        render: (value) => <strong className="order-code-badge">#{value}</strong>,
+      },
+      {
+        key: "customerName",
+        label: "Khách hàng",
+        render: (value, order) => (
+          <div>
+            <div className="order-customer-name text-truncate">
+              {value || "Khách vãng lai"}
+            </div>
+            {order.shipperName && (
+              <div className="order-meta-sub">
+                Shipper: {order.shipperName}
+              </div>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: "orderDetails",
+        label: "Món ăn",
+        render: (orderDetails) => {
+          const items = orderDetails || [];
+          return (
+            <div className="d-flex flex-column gap-1">
+              {items.slice(0, 2).map((item) => (
+                <div key={item.id} className="small text-truncate" style={{ maxWidth: "260px" }}>
+                  <span className="fw-bold text-success me-1">{item.quantity}x</span>
+                  <span className="text-dark">{item.dish?.name || "Món ăn"}</span>
+                </div>
+              ))}
+              {items.length > 2 && (
+                <div className="order-meta-sub fst-italic">
+                  +{items.length - 2} món khác
+                </div>
+              )}
+            </div>
+          );
+        },
+      },
+      {
+        key: "orderFee",
+        label: "Tổng tiền",
+        render: (_, order) => {
+          const orderFeeNum = Number(order.orderFee || 0);
+          const deliveryFeeNum = Number(order.deliveryFee || 0);
+          const totalAmount = orderFeeNum + deliveryFeeNum;
+          return (
+            <div>
+              <div className="order-price-total">{totalAmount.toLocaleString("vi-VN")} đ</div>
+              <div className="order-meta-sub">
+                Ship: {deliveryFeeNum.toLocaleString("vi-VN")} đ
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        key: "orderedAt",
+        label: "Thời gian",
+        render: (value) => <div className="small text-dark">{value || "-"}</div>,
+      },
+      {
+        key: "status",
+        label: "Trạng thái",
+        render: (value) => {
+          const statusInfo = ORDER_STATUS_MAP[value] || {
+            label: value,
+            className: "badge bg-secondary",
+          };
+          return (
+            <span className={`badge order-badge-status ${statusInfo.className}`}>
+              {statusInfo.label}
+            </span>
+          );
+        },
+      },
+      {
+        key: "actions",
+        label: "Thao tác",
+        render: (_, order) => {
+          const canPrepare = order.status === "PENDING" || order.status === "CONFIRMED";
+          const isUpdating = updatingId === order.id;
+
+          if (canPrepare) {
+            return (
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={isUpdating}
+                className="rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1.5"
+                style={{ fontSize: "0.8rem" }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleUpdateStatus(order.id, "PREPARING");
+                }}
+              >
+                {isUpdating ? (
+                  <Spinner animation="border" size="sm" style={{ width: "12px", height: "12px" }} />
+                ) : (
+                  <CookingPotIcon size={15} weight="bold" />
+                )}
+                <span>Chuẩn bị món</span>
+              </Button>
+            );
+          }
+
+          if (order.status === "PREPARING") {
+            return (
+              <span className="text-primary small fw-semibold d-inline-flex align-items-center gap-1">
+                <CookingPotIcon size={16} weight="fill" />
+                <span>Đang chuẩn bị</span>
+              </span>
+            );
+          }
+
+          return <span className="text-muted small">-</span>;
+        },
+      },
+    ],
+    [updatingId]
+  );
 
   return (
     <div className="admin-page-container">
-      {/* Page Header */}
       <PageHeader
         title="Quản lý đơn hàng"
-        description="Theo dõi, tiếp nhận và cập nhật tiến độ chế biến, giao món của quán"
+        description="Theo dõi, tiếp nhận và cập nhật tiến độ chế biến của quán"
         actions={
           <Button
             variant="light"
@@ -210,18 +321,14 @@ export default function OrderManagement() {
         }
       />
 
-      {/* Filter Toolbar */}
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 p-3 bg-white rounded-3 border shadow-sm">
         <div className="d-flex flex-wrap align-items-center gap-3 flex-grow-1">
-          <div style={{ minWidth: "260px" }}>
+          <div className="d-flex gap-3 ">
             <SearchInput
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Tìm theo mã đơn, khách hàng, shipper..."
+              placeholder="Tìm theo mã đơn...."
             />
-          </div>
-
-          <div style={{ minWidth: "180px" }}>
             <SelectFilter
               value={statusFilter}
               onChange={(val) => {
@@ -231,210 +338,30 @@ export default function OrderManagement() {
               placeholder="Tất cả trạng thái"
               options={STATUS_FILTER_OPTIONS}
             />
-          </div>
-        </div>
-
-        <div className="text-muted small fw-semibold">
-          Tổng cộng: <strong className="text-dark">{filteredOrders.length}</strong> đơn hàng
+            </div>
         </div>
       </div>
 
-      {/* Main Content Table */}
-      {isLoading ? (
-        <div className="text-center py-5 bg-white rounded-4 border shadow-sm">
-          <MySpinner />
-          <div className="text-muted mt-2 small">Đang tải danh sách đơn hàng...</div>
-        </div>
-      ) : filteredOrders.length === 0 ? (
-        <div className="bg-white rounded-4 border p-4 shadow-sm">
-          <EmptyState
-            title="Không tìm thấy đơn hàng nào"
-            description="Chưa có đơn hàng nào khớp với điều kiện lọc hiện tại."
-          />
-        </div>
-      ) : (
-        <div className="bg-white rounded-4 border shadow-sm overflow-hidden mb-4">
-          <Table responsive hover className="admin-table align-middle mb-0">
-            <thead className="table-light">
-              <tr>
-                <th style={{ width: "90px" }}>Mã đơn</th>
-                <th style={{ width: "160px" }}>Khách hàng</th>
-                <th>Món ăn</th>
-                <th style={{ width: "130px" }}>Tổng tiền</th>
-                <th style={{ width: "150px" }}>Thời gian</th>
-                <th style={{ width: "140px" }} className="text-center">Trạng thái</th>
-                <th style={{ width: "200px" }} className="text-end">Cập nhật trạng thái</th>
-                <th style={{ width: "60px" }} className="text-center">Chi tiết</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredOrders.map((order) => {
-                const statusInfo = ORDER_STATUS_MAP[order.status] || {
-                  label: order.status,
-                  className: "badge bg-secondary",
-                };
-                const nextAction = NEXT_STATUS_MAP[order.status];
-                const orderDetails = order.orderDetails || [];
-                const orderFeeNum = Number(order.orderFee || 0);
-                const deliveryFeeNum = Number(order.deliveryFee || 0);
-                const totalAmount = orderFeeNum + deliveryFeeNum;
-                const isUpdating = updatingId === order.id;
+      <section className="table-panel" aria-label="Danh sách đơn hàng">
+        <DataTable
+          columns={columns}
+          rows={orders}
+          loading={isLoading}
+          onView={handleOpenDrawer}
+          emptyText="Chưa có đơn hàng nào khớp với điều kiện lọc hiện tại."
+        />
 
-                return (
-                  <tr key={order.id}>
-                    {/* Mã đơn */}
-                    <td>
-                      <strong className="text-dark">#{order.id}</strong>
-                    </td>
+        {totalPages > 1 && (
+          <div className="d-flex justify-content-center mt-3">
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          </div>
+        )}
+      </section>
 
-                    {/* Khách hàng */}
-                    <td>
-                      <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: "150px" }}>
-                        {order.customerName || "Khách vãng lai"}
-                      </div>
-                      {order.shipperName && (
-                        <div className="text-muted" style={{ fontSize: "0.75rem" }}>
-                          Shipper: {order.shipperName}
-                        </div>
-                      )}
-                    </td>
-
-                    {/* Tóm tắt món */}
-                    <td>
-                      <div className="d-flex flex-column gap-1">
-                        {orderDetails.slice(0, 2).map((item) => (
-                          <div key={item.id} className="small text-truncate" style={{ maxWidth: "260px" }}>
-                            <span className="fw-bold text-success me-1">{item.quantity}x</span>
-                            <span>{item.dish?.name || "Món ăn"}</span>
-                          </div>
-                        ))}
-                        {orderDetails.length > 2 && (
-                          <div className="text-muted small fst-italic" style={{ fontSize: "0.75rem" }}>
-                            +{orderDetails.length - 2} món khác
-                          </div>
-                        )}
-                      </div>
-                    </td>
-
-                    {/* Tổng tiền */}
-                    <td>
-                      <strong className="text-danger">{totalAmount.toLocaleString("vi-VN")} đ</strong>
-                      <div className="text-muted" style={{ fontSize: "0.72rem" }}>
-                        Ship: {deliveryFeeNum.toLocaleString("vi-VN")}đ
-                      </div>
-                    </td>
-
-                    {/* Thời gian */}
-                    <td>
-                      <div className="small text-dark">{order.orderedAt || "—"}</div>
-                    </td>
-
-                    {/* Trạng thái Badge */}
-                    <td className="text-center">
-                      <span className={`badge px-2.5 py-1.5 rounded-pill fw-semibold ${statusInfo.className}`} style={{ fontSize: "0.78rem" }}>
-                        {statusInfo.label}
-                      </span>
-                    </td>
-
-                    {/* Nút thao tác đổi trạng thái */}
-                    <td className="text-end">
-                      <div className="d-inline-flex align-items-center gap-1.5">
-                        {/* Nút chuyển trạng thái nhanh tiếp theo */}
-                        {nextAction && order.status !== "CANCELLED" && (
-                          <Button
-                            variant={nextAction.variant}
-                            size="sm"
-                            disabled={isUpdating}
-                            className="rounded-pill px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1"
-                            style={{ fontSize: "0.8rem" }}
-                            onClick={() => handleUpdateStatus(order.id, nextAction.next)}
-                          >
-                            {isUpdating ? (
-                              <Spinner animation="border" size="sm" style={{ width: "12px", height: "12px" }} />
-                            ) : (
-                              <nextAction.icon size={15} weight="bold" />
-                            )}
-                            <span>{nextAction.label}</span>
-                          </Button>
-                        )}
-
-                        {/* Dropdown đổi tùy ý sang trạng thái khác */}
-                        <Dropdown as={ButtonGroup} size="sm">
-                          <Dropdown.Toggle
-                            variant="light"
-                            className="border rounded-pill px-2 py-1 text-muted"
-                            disabled={isUpdating}
-                          >
-                            <DotsThreeVerticalIcon size={16} weight="bold" />
-                          </Dropdown.Toggle>
-
-                          <Dropdown.Menu align="end" className="shadow-sm border-0 rounded-3 small">
-                            <Dropdown.Header className="text-uppercase fw-bold" style={{ fontSize: "0.7rem" }}>
-                              Đổi trạng thái
-                            </Dropdown.Header>
-
-                            {STATUS_FILTER_OPTIONS.map((st) => (
-                              <Dropdown.Item
-                                key={st.id}
-                                disabled={order.status === st.id}
-                                onClick={() => handleUpdateStatus(order.id, st.id)}
-                                className="d-flex align-items-center justify-content-between py-1.5"
-                              >
-                                <span>{st.name}</span>
-                                {order.status === st.id && <CheckCircleIcon size={14} className="text-success" weight="fill" />}
-                              </Dropdown.Item>
-                            ))}
-
-                            {order.status !== "CANCELLED" && order.status !== "COMPLETED" && (
-                              <>
-                                <Dropdown.Divider />
-                                <Dropdown.Item
-                                  className="text-danger py-1.5"
-                                  onClick={() => handleCancelOrder(order.id)}
-                                >
-                                  <XCircleIcon size={15} className="me-1.5" weight="bold" />
-                                  <span>Hủy đơn hàng này</span>
-                                </Dropdown.Item>
-                              </>
-                            )}
-                          </Dropdown.Menu>
-                        </Dropdown>
-                      </div>
-                    </td>
-
-                    {/* Nút xem chi tiết Drawer */}
-                    <td className="text-center">
-                      <Button
-                        variant="light"
-                        size="sm"
-                        className="rounded-circle p-1 d-inline-flex align-items-center justify-content-center text-secondary border"
-                        style={{ width: "32px", height: "32px" }}
-                        onClick={() => handleOpenDrawer(order)}
-                        title="Xem chi tiết đơn hàng"
-                      >
-                        <EyeIcon size={16} weight="bold" />
-                      </Button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
-        </div>
-      )}
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="d-flex justify-content-center mt-3">
-          <Pagination
-            page={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-          />
-        </div>
-      )}
-
-      {/* Detail Drawer */}
       <DetailDrawer
         show={showDrawer}
         onHide={handleCloseDrawer}
@@ -442,32 +369,27 @@ export default function OrderManagement() {
       >
         {selectedOrder && (
           <div className="d-flex flex-column gap-3">
-            {/* Header info */}
             <div className="p-3 bg-light rounded-3 border">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <span className="text-muted small">Trạng thái hiện tại:</span>
-                <span className={`badge px-2.5 py-1.5 rounded-pill fw-semibold ${ORDER_STATUS_MAP[selectedOrder.status]?.className || "bg-secondary"}`}>
+                <span className={`badge order-badge-status ${ORDER_STATUS_MAP[selectedOrder.status]?.className || "bg-secondary"}`}>
                   {ORDER_STATUS_MAP[selectedOrder.status]?.label || selectedOrder.status}
                 </span>
               </div>
-
               <div className="d-flex align-items-center justify-content-between small text-muted mb-1">
                 <span>Khách hàng:</span>
                 <strong className="text-dark">{selectedOrder.customerName || "Khách hàng"}</strong>
               </div>
-
               <div className="d-flex align-items-center justify-content-between small text-muted mb-1">
                 <span>Thời gian đặt:</span>
-                <span className="text-dark">{selectedOrder.orderedAt || "—"}</span>
+                <span className="text-dark">{selectedOrder.orderedAt || "-"}</span>
               </div>
-
               {selectedOrder.shipperName && (
                 <div className="d-flex align-items-center justify-content-between small text-muted mb-1">
                   <span>Tài xế nhận đơn:</span>
                   <strong className="text-primary">{selectedOrder.shipperName}</strong>
                 </div>
               )}
-
               {selectedOrder.deliveredAt && (
                 <div className="d-flex align-items-center justify-content-between small text-muted">
                   <span>Giao lúc:</span>
@@ -476,29 +398,40 @@ export default function OrderManagement() {
               )}
             </div>
 
-            {/* Quick Status Changers in Drawer */}
-            <div className="p-3 bg-white rounded-3 border shadow-sm">
-              <label className="form-label fw-bold small text-dark mb-2">
-                Cập nhật tiến độ đơn hàng:
-              </label>
-              <div className="d-flex flex-wrap gap-2">
-                {STATUS_FILTER_OPTIONS.map((st) => {
-                  const isActive = selectedOrder.status === st.id;
-                  return (
-                    <Button
-                      key={st.id}
-                      variant={isActive ? "success" : "outline-secondary"}
-                      size="sm"
-                      className="rounded-pill px-3 py-1 fw-semibold text-nowrap"
-                      disabled={updatingId === selectedOrder.id || isActive}
-                      onClick={() => handleUpdateStatus(selectedOrder.id, st.id)}
-                    >
-                      {st.name}
-                    </Button>
-                  );
-                })}
+            {/* Quick Status Changer in Drawer (Only PREPARING for Merchant) */}
+            {(selectedOrder.status === "PENDING" || selectedOrder.status === "CONFIRMED") && (
+              <div className="p-3 bg-white rounded-3 border shadow-sm">
+                <div className="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div className="fw-bold small text-dark">Tiến độ đơn hàng:</div>
+                    <div className="text-muted small">Xác nhận quán bắt đầu chế biến món</div>
+                  </div>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5"
+                    disabled={updatingId === selectedOrder.id}
+                    onClick={() => handleUpdateStatus(selectedOrder.id, "PREPARING")}
+                  >
+                    {updatingId === selectedOrder.id ? (
+                      <Spinner animation="border" size="sm" style={{ width: "14px", height: "14px" }} />
+                    ) : (
+                      <CookingPotIcon size={16} weight="bold" />
+                    )}
+                    <span>Chuẩn bị món</span>
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
+
+            {selectedOrder.status === "PREPARING" && (
+              <div className="p-3 bg-primary-subtle border border-primary rounded-3">
+                <div className="d-flex align-items-center gap-2 text-primary fw-semibold small">
+                  <CookingPotIcon size={18} weight="bold" />
+                  <span>Quán đang chuẩn bị món ăn</span>
+                </div>
+              </div>
+            )}
 
             {/* Dishes list */}
             <div>
@@ -525,12 +458,7 @@ export default function OrderManagement() {
                         <tr key={detail.id}>
                           <td>
                             <div className="d-flex align-items-center gap-2">
-                              <img
-                                src={dish.imageUrl || "https://placehold.co/40x40?text=Food"}
-                                alt={dish.name || "Món"}
-                                className="rounded-2 border object-fit-cover flex-shrink-0"
-                                style={{ width: "36px", height: "36px" }}
-                              />
+                              <DishThumb imageUrl={dish.imageUrl} alt={dish.name} />
                               <div className="min-w-0">
                                 <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: "160px" }}>
                                   {dish.name || "Món ăn"}

@@ -207,15 +207,15 @@ function RestaurantDishes() {
 
     const { scrollTop, scrollHeight, clientHeight } = e.target;
 
-    // Detect when user scrolled to bottom (margin of 40px)
+   
     const isNearBottom = scrollHeight - (scrollTop + clientHeight) <= 40;
 
     if (isNearBottom) {
       if (currentPage < totalPages) {
-        // Tải trang tiếp theo trong danh mục hiện tại (trang 2, 3...)
+        
         setCurrentPage((prev) => prev + 1);
       } else {
-        // Đã hết món ở danh mục hiện tại -> tự động chuyển sang danh mục tiếp theo
+        
         const currentIndex = categories.findIndex(
           (c) => String(c.id) === String(selectedCategoryId),
         );

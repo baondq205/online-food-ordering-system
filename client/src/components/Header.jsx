@@ -26,14 +26,6 @@ function Header() {
           <Image src={brandLogo} alt="BUFU FOOD" className="site-brand-logo" />
         </Navbar.Brand>
 
-        <Form className="header-address-search d-none d-md-flex" onSubmit={(e) => e.preventDefault()}>
-          <MapPinAreaIcon size={18} weight="fill" className="location-icon" aria-hidden="true" />
-          <Form.Control
-            type="text"
-            placeholder="Nhập địa chỉ giao hàng..."
-            aria-label="Địa chỉ giao hàng"
-          />
-        </Form>
 
         <Navbar.Toggle aria-controls="main-navigation" />
         <Navbar.Collapse id="main-navigation">

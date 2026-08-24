@@ -9,13 +9,27 @@ import { Button, Table } from "react-bootstrap";
 
 function DataTable({
   columns,
-  rows,
+  rows = [],
   onView,
   onDelete,
+  onRowClick,
+  loading = false,
+  skeletonRowCount = 5,
   emptyText = "Không tìm thấy dữ liệu phù hợp.",
 }) {
-  if (!rows.length)
+  const hasRowClick = Boolean(onRowClick || onView);
+  const handleRowClick = (row) => {
+    if (onRowClick) {
+      onRowClick(row);
+    } else if (onView) {
+      onView(row);
+    }
+  };
+
+  if (!loading && (!rows || rows.length === 0)) {
     return <EmptyState title="Không có dữ liệu" description={emptyText} />;
+  }
+
   return (
     <div className="data-table-wrap">
       <Table responsive hover className="admin-table">
@@ -25,53 +39,89 @@ function DataTable({
               <th key={c.key}>{c.label}</th>
             ))}
             {onView && (
-              <th>
+              <th className="table-action">
                 <span className="visually-hidden">Thao tác</span>
               </th>
             )}
-            {onDelete && <th></th>}
+            {onDelete && <th className="table-action"></th>}
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              {columns.map((c) => (
-                <td key={c.key}>
-                  {c.render ? c.render(row[c.key], row) : row[c.key]}
-                </td>
-              ))}
-              {onView && (
-                <td className="table-action">
-                  <Button
-                    variant="light"
-                    size="sm"
-                    onClick={() => onView(row)}
-                    aria-label={`Xem chi tiết ${row.id}`}
-                    className="d-inline-flex align-items-center justify-content-center"
-                  >
-                    <span className="d-inline-flex align-items-center justify-content-center">
-                      <EyeIcon size={17} />
-                    </span>
-                  </Button>
-                </td>
-              )}
+          {loading ? (
+            Array.from({ length: skeletonRowCount }).map((_, index) => (
+              <tr key={`skeleton-${index}`}>
+                {columns.map((c, colIndex) => (
+                  <td key={`skeleton-col-${c.key}-${colIndex}`}>
+                    <span
+                      className={`skeleton-cell-bar ${
+                        colIndex === 0
+                          ? "short"
+                          : colIndex === 1
+                          ? "medium"
+                          : ""
+                      }`}
+                    />
+                  </td>
+                ))}
+                {onView && (
+                  <td className="table-action">
+                    <span className="skeleton-cell-bar short mx-auto" />
+                  </td>
+                )}
+                {onDelete && (
+                  <td className="table-action">
+                    <span className="skeleton-cell-bar short mx-auto" />
+                  </td>
+                )}
+              </tr>
+            ))
+          ) : (
+            rows.map((row) => (
+              <tr
+                key={row.id}
+                className={hasRowClick ? "table-row-clickable" : ""}
+                onClick={() => handleRowClick(row)}
+              >
+                {columns.map((c) => (
+                  <td key={c.key}>
+                    {c.render ? c.render(row[c.key], row) : row[c.key]}
+                  </td>
+                ))}
+                {onView && (
+                  <td className="table-action">
+                    <Button
+                      variant="light"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onView(row);
+                      }}
+                      aria-label={`Xem chi tiết ${row.id}`}
+                      className="d-inline-flex align-items-center justify-content-center p-1.5 border-0 rounded-circle"
+                    >
+                      <EyeIcon size={17} className="text-secondary" />
+                    </Button>
+                  </td>
+                )}
 
-              {onDelete && (
-                <td className="table-action">
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    onClick={() => onDelete(row)}
-                    className="d-flex align-items-center justify-content-center"
-                  >
-                    <span className="d-inline-flex align-items-center justify-content-center">
+                {onDelete && (
+                  <td className="table-action">
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDelete(row);
+                      }}
+                      className="d-flex align-items-center justify-content-center p-1.5"
+                    >
                       <TrashIcon size={17} weight="bold" color="#fff" />
-                    </span>
-                  </Button>
-                </td>
-              )}
-            </tr>
-          ))}
+                    </Button>
+                  </td>
+                )}
+              </tr>
+            ))
+          )}
         </tbody>
       </Table>
     </div>

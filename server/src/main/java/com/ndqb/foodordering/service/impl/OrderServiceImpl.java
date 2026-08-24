@@ -3,7 +3,12 @@ package com.ndqb.foodordering.service.impl;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
+import com.ndqb.foodordering.repository.specification.OrderSpecification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,12 +26,15 @@ import com.ndqb.foodordering.pojo.Customer;
 import com.ndqb.foodordering.pojo.DeliveryPricing;
 import com.ndqb.foodordering.pojo.Order;
 import com.ndqb.foodordering.pojo.OrderDetail;
+import com.ndqb.foodordering.pojo.Restaurant;
 import com.ndqb.foodordering.repository.DeliveryPricingRepository;
 import com.ndqb.foodordering.repository.OrderRepository;
 import com.ndqb.foodordering.service.CartService;
 import com.ndqb.foodordering.service.CustomerService;
+import com.ndqb.foodordering.service.OrderAssignmentService;
 import com.ndqb.foodordering.service.OrderDetailService;
 import com.ndqb.foodordering.service.OrderService;
+import com.ndqb.foodordering.service.ShipperService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -42,6 +50,15 @@ public class OrderServiceImpl implements OrderService {
     private final CartService cartService;
 
     private final OrderMapper orderMapper;
+    private final ShipperService shipperService;
+    private final OrderAssignmentService orderAssignmentService;
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> getOrders(Map<String, String> params, Pageable pageable) {
+        Specification<Order> spec = OrderSpecification.getOrders(params);
+        return orderRepository.findAll(spec, pageable).map(orderMapper::toResponse);
+    }
 
     @Override
     @Transactional
@@ -49,9 +66,9 @@ public class OrderServiceImpl implements OrderService {
         Customer customer = customerService.getCustomerById(customerId);
         Cart cart = cartService.getCartById(request.getCartId());
 
-//        if (!validateCart(customer, cart)) {
-//            throw new ForbiddenExcepition("Khách hàng không sở hữu giỏ hàng này");
-//        }
+        // if (!validateCart(customer, cart)) {
+        // throw new ForbiddenExcepition("Khách hàng không sở hữu giỏ hàng này");
+        // }
 
         if (orderRepository.existsByCustomerAndStatusNotIn(
                 customer, List.of(OrderStatus.COMPLETED, OrderStatus.CANCELLED))) {
@@ -64,29 +81,28 @@ public class OrderServiceImpl implements OrderService {
         if (request.getNote() == null && !request.getNote().isEmpty()) {
             order.setNote(request.getNote());
         }
-        
+
         List<OrderDetail> orderDetails = orderDetailService.createOrderDetail(cart, order);
         order.setOrderDetails(orderDetails);
         order.setDeliveryDistance(request.getDeliveryDistance());
-        order.setDeliveryFee(
-                caculateDeliveryFee(request.getDeliveryDistance()));
+        order.setDeliveryFee(calculateDeliveryFee(request.getDeliveryDistance()));
         order.setOrderedAt(LocalDateTime.now());
         order.setStatus(OrderStatus.PENDING);
         Order savedOrder = orderRepository.save(order);
         return orderMapper.toResponse(savedOrder);
     }
 
-//    private Boolean validateCart(Customer customer, Cart cart) {
-//        return customer.getCart().getId() == cart.getId();
-//    }
+    // private Boolean validateCart(Customer customer, Cart cart) {
+    // return customer.getCart().getId() == cart.getId();
+    // }
 
-    private BigDecimal caculateDeliveryFee(BigDecimal distance) {
+    private BigDecimal calculateDeliveryFee(BigDecimal distance) {
         DeliveryPricing deliveryPricing = deliveryPricingRepository.findByIsActive(true)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giá giao hàng"));
         BigDecimal deliveryFee = BigDecimal.ZERO;
         deliveryFee = deliveryPricing.getBaseFee()
                 .add(distance.subtract(deliveryPricing.getBaseDistance())
-                .multiply(deliveryPricing.getPricePerKm()));  
+                        .multiply(deliveryPricing.getPricePerKm()));
         return deliveryFee;
     }
 
@@ -119,4 +135,34 @@ public class OrderServiceImpl implements OrderService {
         return cancelableStatus.contains(order.getStatus());
     }
 
+    @Override
+    @Transactional
+    public OrderResponse updateStatus(Long orderId, OrderStatus status) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Đơn hàng không tồn tại"));
+        order.setStatus(status);
+
+        if (status == OrderStatus.CONFIRMED && order.getShipper() == null) {
+            Restaurant restaurant = order.getOrderDetails().get(0)
+                    .getDish().getCategory().getRestaurant();
+
+            if (restaurant.getLatitude() != null && restaurant.getLongitude() != null) {
+                double lat = restaurant.getLatitude().doubleValue();
+                double lng = restaurant.getLongitude().doubleValue();
+
+                List<Long> nearbyShipperIds = shipperService.findNearByAvailableShippers(lat, lng, 2.0);
+
+                // Gửi yêu cầu đến shipper đầu tiên qua WebSocket, các shipper còn lại vào queue Redis
+                orderAssignmentService.initiateShipperAssignment(order.getId(), nearbyShipperIds);
+            } else {
+                // Nhà hàng chưa có tọa độ, thông báo không tìm được shipper
+                orderAssignmentService.initiateShipperAssignment(order.getId(), List.of());
+            }
+        }
+
+        if (status == OrderStatus.COMPLETED) {
+            order.setDeliveredAt(LocalDateTime.now());
+        }
+        return orderMapper.toResponse(orderRepository.save(order));
+    }
 }

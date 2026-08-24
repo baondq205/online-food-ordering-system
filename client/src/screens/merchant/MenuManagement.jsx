@@ -333,51 +333,7 @@ export default function MenuManagement() {
     <div className="menu-management admin-container">
       <PageHeader
         title="Quản lý thực đơn"
-        description="Quản lý danh mục, cập nhật giá bán, hình ảnh món ăn và trạng thái phục vụ của nhà hàng."
-        actions={
-          <div className="d-flex gap-2">
-            <AddButton onClick={handleOpenCreateDish} />
-          </div>
-        }
       />
-
-      <div className="menu-metrics">
-        <div className="menu-metric-card">
-          <div className="menu-metric-icon orange">
-            <BowlFood size={22} weight="fill" />
-          </div>
-          <div className="menu-metric-content">
-            <span>Tổng món ăn</span>
-          </div>
-        </div>
-
-        <div className="menu-metric-card">
-          <div className="menu-metric-icon blue">
-            <Tag size={22} weight="fill" />
-          </div>
-          <div className="menu-metric-content">
-            <span>Danh mục</span>
-          </div>
-        </div>
-
-        <div className="menu-metric-card">
-          <div className="menu-metric-icon green">
-            <CheckCircle size={22} weight="fill" />
-          </div>
-          <div className="menu-metric-content">
-            <span>Đang phục vụ</span>
-          </div>
-        </div>
-
-        <div className="menu-metric-card">
-          <div className="menu-metric-icon gray">
-            <XCircle size={22} weight="fill" />
-          </div>
-          <div className="menu-metric-content">
-            <span>Tạm hết món</span>
-          </div>
-        </div>
-      </div>
 
       <div className="menu-layout">
         <CategoryPanel
@@ -392,12 +348,15 @@ export default function MenuManagement() {
 
         <div className="dishes-panel">
           <div className="dishes-toolbar">
-            <div>
-              <SearchInput
+            <div className="d-flex gap-3">
+              <div>
+                <SearchInput
                 value={searchName}
                 onChange={setSearchName}
                 placeholder={"Tìm tên món ăn..."}
               />
+              </div>
+              
               <SelectFilter
                 value={availabilityFilter}
                 options={AVAILABILITY_OPTIONS}
@@ -525,7 +484,7 @@ export default function MenuManagement() {
             </Form.Group>
           </div>
 
-          {/* Danh mục */}
+          
           <div className="col-md-5">
             <Form.Group>
               <label className="edit-modal-label">
@@ -554,7 +513,7 @@ export default function MenuManagement() {
             </Form.Group>
           </div>
 
-          {/* Giá bán */}
+         
           <div className="col-md-6">
             <Form.Group>
               <label className="edit-modal-label">

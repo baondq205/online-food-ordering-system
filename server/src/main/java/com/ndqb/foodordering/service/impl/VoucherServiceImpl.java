@@ -1,4 +1,9 @@
 package com.ndqb.foodordering.service.impl;
 
-public class VoucherServiceImpl {
+import com.ndqb.foodordering.service.VoucherService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class VoucherServiceImpl implements VoucherService {
+
 }
