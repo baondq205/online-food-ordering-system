@@ -1,18 +1,23 @@
-import { Button, Container, Form, Image, Nav, Navbar } from "react-bootstrap";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Button, Container, Image, Nav, Navbar } from "react-bootstrap";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import brandLogo from "../assets/bufu-food-logo.png";
 import "./Header.css";
-import {
-  BasketIcon,
-  MapPinAreaIcon,
-} from "@phosphor-icons/react";
+import { BasketIcon } from "@phosphor-icons/react";
 import { useMyUser } from "../contexts/MyUserContext";
-import CustomButton from "./CustomButton";
 import UserMenu from "./UserMenu";
 
 function Header() {
   const navigate = useNavigate();
+  const { hash, pathname } = useLocation();
   const { user } = useMyUser();
+  const navClassName =
+    pathname === "/"
+      ? {
+          "#nearest-restaurants": "is-section-active section-nearest-restaurants",
+          "#popular-dishes": "is-section-active section-popular-dishes",
+          "#deals": "is-section-active section-deals",
+        }[hash] || ""
+      : "";
 
   return (
     <Navbar className="site-header" expand="lg" sticky="top">
@@ -21,21 +26,19 @@ function Header() {
           as={Link}
           to="/"
           className="site-brand"
-          aria-label="Trang chủ BUFU FOOD"
         >
           <Image src={brandLogo} alt="BUFU FOOD" className="site-brand-logo" />
         </Navbar.Brand>
 
-
         <Navbar.Toggle aria-controls="main-navigation" />
         <Navbar.Collapse id="main-navigation">
-          <Nav className="main-nav mx-lg-auto">
+          <Nav className={`main-nav mx-lg-auto ${navClassName}`.trim()}>
             <Nav.Link as={NavLink} to="/">
               Trang chủ
             </Nav.Link>
-            <Nav.Link href="#nearest-restaurants">Gần bạn</Nav.Link>
-            <Nav.Link href="#popular-dishes">Món ngon</Nav.Link>
-            <Nav.Link href="#deals">Đang giảm giá</Nav.Link>
+            <Nav.Link href="/#nearest-restaurants">Gần bạn</Nav.Link>
+            <Nav.Link href="/#popular-dishes">Món ngon</Nav.Link>
+            <Nav.Link href="/#deals">Đang giảm giá</Nav.Link>
           </Nav>
 
           <div className="header-actions">
@@ -44,7 +47,7 @@ function Header() {
               onClick={() => navigate("/cart")}
               aria-label="Xem giỏ hàng"
             >
-              <BasketIcon size={22} weight="fill" />
+              <BasketIcon size={24} weight="fill" />
             </Button>
 
             {user ? (
@@ -52,7 +55,6 @@ function Header() {
             ) : (
               <Button
                 className="login-action"
-                variant="link"
                 onClick={() => navigate("/login")}
               >
                 Đăng nhập

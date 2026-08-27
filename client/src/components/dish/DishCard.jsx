@@ -20,10 +20,12 @@ function DishCard({
   onQuantityChange,
   minQuantity = 0,
   maxQuantity = 99,
+  onClick
 }) {
   const navigate = useNavigate();
   const [internalQuantity, setInternalQuantity] = useState(0);
-  const quantity = controlledQuantity !== undefined ? controlledQuantity : internalQuantity;
+  const quantity =
+    controlledQuantity !== undefined ? controlledQuantity : internalQuantity;
 
   const handleDecrease = (e) => {
     e.stopPropagation();
@@ -53,6 +55,11 @@ function DishCard({
 
   const handleClick = () => {
     if (!isClickable) return;
+
+    if (onClick) {
+      onClick(dish);
+      return;
+    }
     const restaurantId = dish?.category?.restaurantId || dish?.restaurantId;
     const dishId = dish?.id;
     const categoryId = dish?.category?.id || dish?.categoryId;

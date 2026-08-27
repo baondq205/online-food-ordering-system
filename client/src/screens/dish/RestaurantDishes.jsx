@@ -1,4 +1,4 @@
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import RestaurantInfo from "../../components/restaurant/RestaurantInfo";
@@ -12,6 +12,7 @@ import {
 import DishCard from "../../components/dish/DishCard";
 import { useEffect, useRef, useState } from "react";
 import "./RestaurantDishes.css";
+import OptionModal from "../../components/restaurant/OptionModal";
 
 function RestaurantDishes() {
   const { id } = useParams();
@@ -36,6 +37,9 @@ function RestaurantDishes() {
   const scrollContainerRef = useRef(null);
   const isTabClickingRef = useRef(false);
   const isSwitchingCategoryRef = useRef(false);
+  const [selectedDish, setSelectedDish] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -64,6 +68,12 @@ function RestaurantDishes() {
   };
 
   const handleQuantityChange = async (newQuantity, dish) => {
+    const currentQuantity = getCartQuantity(dish.id);
+    if (currentQuantity === 0 && newQuantity > 0) {
+      setSelectedDish(dish);
+      setShowModal(true);
+      return;
+    }
     try {
       const response = await authApis.post(CART_ENDPOINTS.CARTS, {
         restaurantId: id,
@@ -74,7 +84,9 @@ function RestaurantDishes() {
       const updatedCartItems = response?.data?.cartItems;
 
       setCartItems((prev) => {
-        const existing = prev.find((cartItem) => cartItem.id === updatedCartItems.id);
+        const existing = prev.find(
+          (cartItem) => cartItem.id === updatedCartItems.id,
+        );
         if (existing) {
           return prev.map((cartItem) =>
             cartItem.id === updatedCartItems.id
@@ -86,6 +98,32 @@ function RestaurantDishes() {
       });
     } catch (error) {
       console.error("Lỗi cập nhật giỏ hàng:", error);
+    }
+  };
+
+  const handleConfirmAddToCart = async (dish, quantity) => {
+    try {
+      const response = await authApis.post(CART_ENDPOINTS.CARTS, {
+        restaurantId: id,
+        dishId: dish.id,
+        quantity: quantity,
+      });
+      setCartItems((prev) => {
+        const existing = prev.find((cartItem) => cartItem.dish?.id === dish.id);
+        if (existing) {
+          return prev.map((cartItem) =>
+            cartItem.dish?.id === dish.id
+              ? { ...cartItem, quantity: cartItem.quantity + quantity }
+              : cartItem,
+          );
+        }
+        return [...prev, { dish: { id: dish.id }, quantity: quantity }];
+      });
+      // Đóng modal
+      setShowModal(false);
+      setSelectedDish(null);
+    } catch (error) {
+      console.error("Lỗi khi thêm vào giỏ từ modal:", error);
     }
   };
 
@@ -207,15 +245,12 @@ function RestaurantDishes() {
 
     const { scrollTop, scrollHeight, clientHeight } = e.target;
 
-   
     const isNearBottom = scrollHeight - (scrollTop + clientHeight) <= 40;
 
     if (isNearBottom) {
       if (currentPage < totalPages) {
-        
         setCurrentPage((prev) => prev + 1);
       } else {
-        
         const currentIndex = categories.findIndex(
           (c) => String(c.id) === String(selectedCategoryId),
         );
@@ -306,10 +341,11 @@ function RestaurantDishes() {
                     <DishCard
                       key={dish.id}
                       dish={dish}
-                      isClickable={false}
+                      isClickable={true}
                       isOrderable={true}
                       quantity={getCartQuantity(dish.id)}
                       onQuantityChange={handleQuantityChange}
+                      onClick={(selectedDish) => navigate(`/dishes/${selectedDish.id}`)}
                     />
                   ))}
                 </div>
@@ -352,6 +388,15 @@ function RestaurantDishes() {
         </div>
       </div>
       <Footer />
+      <OptionModal
+        show={showModal}
+        dish={selectedDish}
+        onHide={() => {
+          setShowModal(false);
+          setSelectedDish(null);
+        }}
+        onConfirm={handleConfirmAddToCart}
+      />
     </div>
   );
 }
