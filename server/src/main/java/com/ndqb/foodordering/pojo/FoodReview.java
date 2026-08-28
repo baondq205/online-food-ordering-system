@@ -22,6 +22,9 @@ public class FoodReview {
     @Column(name = "comment", length = Integer.MAX_VALUE)
     private String comment;
 
+    @Column(name = "\"imageUrl\"", length = Integer.MAX_VALUE)
+    private String imageUrl;
+
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

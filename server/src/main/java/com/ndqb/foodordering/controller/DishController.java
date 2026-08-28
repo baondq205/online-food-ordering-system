@@ -3,12 +3,15 @@ package com.ndqb.foodordering.controller;
 import com.ndqb.foodordering.dto.request.DishRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.DishResponse;
+import com.ndqb.foodordering.dto.response.FoodReviewResponse;
 import com.ndqb.foodordering.service.DishService;
+import com.ndqb.foodordering.service.FoodReviewService;
 import com.ndqb.foodordering.utils.PageableUtil;
 
 import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
@@ -24,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 @CrossOrigin
 public class DishController {
     private final DishService dishService;
+    private final FoodReviewService foodReviewService;
 
     @GetMapping
     public ApiResponse<Page<DishResponse>> list(@RequestParam Map<String, String> params,
@@ -56,5 +60,11 @@ public class DishController {
             @RequestParam(value = "image", required = false) MultipartFile image) {
         return ApiResponse.success("Cập nhật món thành công",
                 dishService.updateDish(id, request, image));
+    }
+
+    @GetMapping("/{id}/reviews")
+    public ApiResponse<List<FoodReviewResponse>> getReviews(@PathVariable Long id) {
+        return ApiResponse.success("Tải danh sách đánh giá thành công",
+                foodReviewService.getReviewByDishId(id));
     }
 }
