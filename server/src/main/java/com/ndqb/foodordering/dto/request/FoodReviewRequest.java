@@ -10,7 +10,8 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FoodReviewRequest {
+    private Long id;
     private Long orderDetailId;
-    private Integer rating;
+    private Short rating;
     private String comment;
 }

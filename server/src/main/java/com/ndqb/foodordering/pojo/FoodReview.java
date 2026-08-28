@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @Table(name = "food_review")
 public class FoodReview {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 

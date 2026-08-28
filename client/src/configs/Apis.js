@@ -130,6 +130,7 @@ export const ROLE_ENDPOINTS = {
 export const DISH_ENDPOINTS = {
   DISHES: "/dishes",
   DISH: (id) => `/dishes/${id}`,
+  REVIEWS: (id) => `/dishes/${id}/reviews`,
 };
 
 export const CATE_ENDPOINTS = {
@@ -174,4 +175,8 @@ export const MAPBOX_ENDPOINTS = {
   SUGGEST: "/mapbox/suggest",
   RETRIEVE: (id) => `/mapbox/retrieve/${id}`,
   DIRECTION: "/mapbox/directions"
+}
+
+export const REVIEW_ENDPOINTS = {
+  REVIEW: (id) => `/review/${id}`,
 }

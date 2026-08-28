@@ -14,7 +14,8 @@ import java.time.LocalDateTime;
 public class FoodReviewResponse {
     private Long id;
     private String reviewerName;
-    private Integer rating;
+    private Short rating;
     private String comment;
+    private String imageUrl;
     private LocalDateTime createdAt;
 }

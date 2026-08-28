@@ -5,11 +5,13 @@ import { authApis, DISH_ENDPOINTS } from "../../configs/Apis";
 import "./DishDetail.css";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import ReviewCard from "../../components/dish/ReviewCard";
 
 function DishDetail() {
   const { id } = useParams();
   const [dish, setDish] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
     const loadDish = async () => {
@@ -24,31 +26,78 @@ function DishDetail() {
         setIsLoading(false);
       }
     };
-
     loadDish();
   }, [id]);
 
+  useEffect(() => {
+    const loadReviews = async () => {
+      if (!dish.id) return;
+      try {
+        const response = await authApis.get(DISH_ENDPOINTS.REVIEWS(dish.id));
+        if (response?.data) {
+          setReviews(response.data);
+        }
+      } catch (err) {
+        console.error("Tải danh sách đánh giá thất bại!", err);
+      }
+    };
+    loadReviews();
+  }, [dish]);
+
+  const formatPrice = (price) => {
+    if (!price && price !== 0) return "";
+    if (typeof price === "number") {
+      return price.toLocaleString("vi-VN") + " ₫";
+    }
+    const num = Number(price);
+    if (!isNaN(num)) {
+      return num.toLocaleString("vi-VN") + " ₫";
+    }
+    return price;
+  };
+
   return (
-    <>
+    <div className="dish-detail-page-wrapper">
       <Header />
-      <Container>
-        <div className="d-flex py-5">
-          <div className="img">
+      <Container className="dish-detail-container">
+        <div className="dish-hero-card d-flex py-5">
+          <div className="img dish-image-wrapper">
             <Image
               src={dish.imageUrl}
               alt={dish.name}
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
           </div>
-          <div className="mx-4">
-            <h5>{dish.name}</h5>
-            <p>{dish?.description || "mô tả món ăn" }</p>
-            <p>{dish.price}</p>
+          <div className="mx-4 dish-info-wrapper">
+            <h5 className="dish-name">{dish.name}</h5>
+            <p className="dish-description">{dish?.description || "mô tả món ăn"}</p>
+            <p className="dish-price">{formatPrice(dish.price)}</p>
           </div>
+        </div>
+
+        <div className="dish-reviews-section">
+          <div className="dish-reviews-header">
+            <h4 className="dish-reviews-title">Đánh giá từ khách hàng</h4>
+            <span className="dish-reviews-badge">{reviews.length} đánh giá</span>
+          </div>
+
+          {reviews.length === 0 ? (
+            <div className="dish-empty-reviews">
+              <p>Món chưa có đánh giá nào!</p>
+            </div>
+          ) : (
+            <div className="dish-reviews-grid">
+              {reviews.map((review, index) => (
+                <div key={review.id || index} className="dish-review-item">
+                  <ReviewCard review={review} />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </Container>
       <Footer />
-    </>
+    </div>
   );
 }
 export default DishDetail;
