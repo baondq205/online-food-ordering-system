@@ -157,7 +157,7 @@ function Home() {
 
   const loadDealDish = async () => {
     try {
-      const response = await authApis.get(DISH_ENDPOINTS.GET_DISHES, {
+      const response = await authApis.get(DISH_ENDPOINTS.DISHES, {
         params: {
           isOpen: true,
           isDiscount: true,
@@ -177,7 +177,7 @@ function Home() {
 
   const loadBestSellerDishes = async () => {
     try {
-      const response = await authApis.get(DISH_ENDPOINTS.GET_DISHES, {
+      const response = await authApis.get(DISH_ENDPOINTS.DISHES, {
         params: {
           isOpen: true,
           isAvailable: true,

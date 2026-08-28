@@ -64,7 +64,7 @@ function App() {
         <Route path="/restaurants/:id" element={<RestaurantDishes />} />
         <Route path="/orders-history" element={<OrderHistory />} />
         <Route path="/shipper" element={<ShipperDashboard />} />
-        <Route path="/dishes/:id" element={<DishDetail />} />
+        <Route path="/restaurants/:restaurantId/dishes/:id" element={<DishDetail />} />
       </Routes>
     </>
   )

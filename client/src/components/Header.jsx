@@ -4,12 +4,14 @@ import brandLogo from "../assets/bufu-food-logo.png";
 import "./Header.css";
 import { BasketIcon } from "@phosphor-icons/react";
 import { useMyUser } from "../contexts/MyUserContext";
+import { useCart } from "../contexts/CartContext";
 import UserMenu from "./UserMenu";
 
 function Header() {
   const navigate = useNavigate();
   const { hash, pathname } = useLocation();
   const { user } = useMyUser();
+  const { totalItemCount } = useCart();
   const navClassName =
     pathname === "/"
       ? {
@@ -48,6 +50,11 @@ function Header() {
               aria-label="Xem giỏ hàng"
             >
               <BasketIcon size={24} weight="fill" />
+              {totalItemCount > 0 && (
+                <span className="header-cart-badge">
+                  {totalItemCount > 99 ? "99+" : totalItemCount}
+                </span>
+              )}
             </Button>
 
             {user ? (

@@ -11,17 +11,20 @@ import { BrowserRouter } from "react-router-dom";
 import { MyUserProvider } from "./contexts/MyUserContext.jsx";
 import { ConfirmProvider } from "./contexts/ConfirmContext.jsx";
 import { ToastProvider } from "./contexts/ToastProvider.jsx";
+import { CartProvider } from "./contexts/CartContext.jsx"
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <MyUserProvider>
-      <ToastProvider>
-        <ConfirmProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-        </ConfirmProvider>
-      </ToastProvider>
+      <CartProvider>
+        <ToastProvider>
+          <ConfirmProvider>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </ConfirmProvider>
+        </ToastProvider>
+      </CartProvider>
     </MyUserProvider>
   </StrictMode>,
 );

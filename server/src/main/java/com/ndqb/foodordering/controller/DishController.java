@@ -36,6 +36,12 @@ public class DishController {
         return ApiResponse.success(dishService.getDishes(params, pageable));
     }
 
+    @GetMapping("/{id}")
+    public ApiResponse<DishResponse> retrieve(@PathVariable Long id) {
+        return ApiResponse.success("Tải thông tin món ăn thành công",
+                dishService.getDishDTOById(id));
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<DishResponse> create(@ModelAttribute DishRequest request,

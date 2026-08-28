@@ -1,0 +1,6 @@
+.img {
+    max-height: 400px;
+    max-width: 300px;
+    overflow: hidden;
+    border-radius: 8px;
+}

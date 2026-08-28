@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { Container, Row, Col, Alert, Spinner, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import {
@@ -9,75 +9,32 @@ import CartDetail from "../../components/customer/CartDetail";
 import CartSummaryCard from "../../components/customer/CartSummaryCard";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
-import { authApis, CART_ENDPOINTS, ORDER_ENDPOINTS } from "../../configs/Apis";
+import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
 import "../../components/customer/Cart.css";
+import { useCart } from "../../contexts/CartContext";
 
 function Cart() {
   const navigate = useNavigate();
-  const [carts, setCarts] = useState([]);
-  const [selectedCart, setSelectedCart] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { carts, isLoading: loading, addToCart, removeItem, loadCarts } = useCart();
+  const [selectedCartId, setSelectedCartId] = useState(null);
   const [error, setError] = useState(null);
   const [isOrdering, setIsOrdering] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(null);
 
-  useEffect(() => {
-    const loadCarts = async () => {
-      try {
-        setLoading(true);
-        const response = await authApis.get(CART_ENDPOINTS.CARTS);
-        if (response?.data) {
-          setCarts(response.data);
-          if (response.data.length > 0) {
-            setSelectedCart(response.data[0]);
-          }
-        }
-      } catch (err) {
-        console.warn(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadCarts();
-  }, []);
+  const selectedCart = useMemo(() => {
+    if (selectedCartId) {
+      const found = carts.find((c) => c.id === selectedCartId);
+      if (found) return found;
+    }
+    return carts.length > 0 ? carts[0] : null;
+  }, [carts, selectedCartId]);
 
   const handleUpdateQuantity = async (restaurantId, dishId, newQuantity) => {
-    try {
-      const response = await authApis.post(CART_ENDPOINTS.CARTS, {
-        restaurantId,
-        dishId,
-        quantity: newQuantity,
-      });
-
-      const updatedCarts = response?.data;
-
-      setCarts((prev) => {
-        return prev.map((cart) =>
-          cart.restaurantId === updatedCarts.restaurantId ? updatedCarts : cart
-        );
-      });
-    } catch (err) {
-      console.error("Lỗi khi cập nhật số lượng món:", err);
-    }
+    await addToCart(restaurantId, dishId, newQuantity);
   };
 
   const handleRemoveItem = async (cartId, itemId) => {
-    try {
-      await authApis.delete(CART_ENDPOINTS.DELETE_ITEM(cartId, itemId));
-      setCarts((prevCarts) =>
-        prevCarts.map((cart) => {
-          if (cart.id === cartId) {
-            return {
-              ...cart,
-              cartItems: cart.cartItems.filter((item) => item.id !== itemId),
-            };
-          }
-          return cart;
-        }),
-      );
-    } catch (error) {
-      console.error(error?.response?.data?.error);
-    }
+    await removeItem(cartId, itemId);
   };
 
   // Đặt hàng
@@ -101,8 +58,8 @@ function Cart() {
         grandTotal: orderPayload.grandTotal,
       });
 
-      setCarts((prev) => prev.filter((c) => c.id !== orderPayload.cartId));
-      setSelectedCart(null);
+      setSelectedCartId(null);
+      await loadCarts();
     } catch (err) {
       console.error("Đặt hàng thất bại:", err);
       setError(
@@ -114,6 +71,7 @@ function Cart() {
       setIsOrdering(false);
     }
   };
+
 
   return (
     <div className="cart-page-wrapper d-flex flex-column min-vh-100">
@@ -201,9 +159,7 @@ function Cart() {
                     key={cart.id}
                     cart={cart}
                     isSelected={selectedCart?.id === cart.id}
-                    onSelectCart={(id) =>
-                      setSelectedCart(carts.find((c) => c.id === id) || null)
-                    }
+                    onSelectCart={(id) => setSelectedCartId(id)}
                     onUpdateQuantity={handleUpdateQuantity}
                     onRemoveItem={handleRemoveItem}
                   />

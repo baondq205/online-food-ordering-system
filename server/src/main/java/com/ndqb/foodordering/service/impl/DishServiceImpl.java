@@ -36,10 +36,17 @@ public class DishServiceImpl implements DishService {
     private final CloudinaryService cloudinaryService;
 
     @Override
-    @Transactional(readOnly = true)
     public Dish getDishById(Long dishId) {
         return dishRepository.findById(dishId)
                 .orElseThrow(() -> new DishNotFoundException("Món không tồn tại"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DishResponse getDishDTOById(Long id) {
+        Dish dish = dishRepository.findById(id)
+                .orElseThrow(() -> new DishNotFoundException("Món ăn không tôn tại"));
+        return dishMapper.toResponse(dish);
     }
 
     @Override

@@ -7,59 +7,40 @@ import {
   authApis,
   DISH_ENDPOINTS,
   RESTAURANT_ENDPOINTS,
-  CART_ENDPOINTS,
 } from "../../configs/Apis";
 import DishCard from "../../components/dish/DishCard";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./RestaurantDishes.css";
 import OptionModal from "../../components/restaurant/OptionModal";
+import { useCart } from "../../contexts/CartContext";
 
 function RestaurantDishes() {
   const { id } = useParams();
   const location = useLocation();
   const targetCategoryId = location.state?.categoryId;
 
+  const { carts, addToCart } = useCart();
+  const currentCart = useMemo(
+    () => carts.find((c) => String(c.restaurantId) === String(id)),
+    [carts, id]
+  );
+  const cartItems = currentCart?.cartItems || [];
+
   const [restaurant, setRestaurant] = useState({});
   const [categories, setCategories] = useState([]);
-  const [dishes, setDishes] = useState([]);
-  const [selectedCategoryId, setSelectedCategoryId] = useState("");
-  const [cartItems, setCartItems] = useState([]);
-
+  const [dishesByCategory, setDishesByCategory] = useState([]);
+  const [activeCategoryId, setActiveCategoryId] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [sortConfig, setSortConfig] = useState({
-    sortBy: "id",
-    sortDir: "desc",
-  });
 
   const scrollContainerRef = useRef(null);
-  const isTabClickingRef = useRef(false);
-  const isSwitchingCategoryRef = useRef(false);
+  const sectionRefs = useRef({});
+  const isScrollingFromClick = useRef(false);
   const [selectedDish, setSelectedDish] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [id]);
-
-  // Load giỏ hàng để biết món nào đã có
-  useEffect(() => {
-    const loadCart = async () => {
-      try {
-        const response = await authApis.get(CART_ENDPOINTS.GET_CARTS);
-        const carts = response?.data || [];
-
-        const cart = carts.find((c) => String(c.restaurantId) === String(id));
-
-        setCartItems(cart?.cartItems || []);
-      } catch (error) {
-        console.error("Lỗi tải giỏ hàng:", error);
-      }
-    };
-    if (id) loadCart();
   }, [id]);
 
   const getCartQuantity = (dishId) => {
@@ -74,198 +55,125 @@ function RestaurantDishes() {
       setShowModal(true);
       return;
     }
-    try {
-      const response = await authApis.post(CART_ENDPOINTS.CARTS, {
-        restaurantId: id,
-        dishId: dish.id,
-        quantity: newQuantity,
-      });
-
-      const updatedCartItems = response?.data?.cartItems;
-
-      setCartItems((prev) => {
-        const existing = prev.find(
-          (cartItem) => cartItem.id === updatedCartItems.id,
-        );
-        if (existing) {
-          return prev.map((cartItem) =>
-            cartItem.id === updatedCartItems.id
-              ? { ...cartItem, quantity: updatedCartItems.qu }
-              : cartItem,
-          );
-        }
-        return [...prev, { dish: { id: dish.id }, quantity: newQuantity }];
-      });
-    } catch (error) {
-      console.error("Lỗi cập nhật giỏ hàng:", error);
-    }
+    await addToCart(id, dish.id, newQuantity);
   };
 
   const handleConfirmAddToCart = async (dish, quantity) => {
-    try {
-      const response = await authApis.post(CART_ENDPOINTS.CARTS, {
-        restaurantId: id,
-        dishId: dish.id,
-        quantity: quantity,
-      });
-      setCartItems((prev) => {
-        const existing = prev.find((cartItem) => cartItem.dish?.id === dish.id);
-        if (existing) {
-          return prev.map((cartItem) =>
-            cartItem.dish?.id === dish.id
-              ? { ...cartItem, quantity: cartItem.quantity + quantity }
-              : cartItem,
-          );
-        }
-        return [...prev, { dish: { id: dish.id }, quantity: quantity }];
-      });
-      // Đóng modal
-      setShowModal(false);
-      setSelectedDish(null);
-    } catch (error) {
-      console.error("Lỗi khi thêm vào giỏ từ modal:", error);
-    }
+    const currentQuantity = getCartQuantity(dish.id);
+    await addToCart(id, dish.id, currentQuantity + quantity);
+    setShowModal(false);
+    setSelectedDish(null);
   };
 
+  // 1. Tải thông tin quán
   useEffect(() => {
     const loadRestaurant = async () => {
-      setIsLoading(true);
       try {
         const response = await authApis.get(RESTAURANT_ENDPOINTS.GET_RES(id));
         setRestaurant(response?.data);
       } catch (error) {
         console.error(error?.response?.data?.error);
-      } finally {
-        setIsLoading(false);
       }
     };
-
     if (id) loadRestaurant();
   }, [id]);
 
+  // 2. Tải toàn bộ danh mục và món ăn của quán
   useEffect(() => {
-    const loadCategories = async () => {
+    const loadMenuData = async () => {
+      if (!id) return;
+      setIsLoading(true);
       try {
-        const response = await authApis.get(
-          RESTAURANT_ENDPOINTS.GET_CATES(restaurant.id),
-        );
+        // Tải danh mục quán
+        const cateRes = await authApis.get(RESTAURANT_ENDPOINTS.GET_CATES(id));
+        const categoriesData = cateRes?.data || [];
+        setCategories(categoriesData);
 
-        const categoriesData = response?.data;
-
-        if (categoriesData && categoriesData.length > 0) {
-          setCategories(categoriesData);
+        if (categoriesData.length > 0) {
           const initialCate =
             targetCategoryId &&
-            categoriesData.some(
-              (c) => String(c.id) === String(targetCategoryId),
-            )
+            categoriesData.some((c) => String(c.id) === String(targetCategoryId))
               ? targetCategoryId
               : categoriesData[0].id;
-          setSelectedCategoryId(initialCate);
-        }
-      } catch (error) {
-        console.error(error?.response?.data?.error);
-      }
-    };
-    if (restaurant.id) loadCategories();
-  }, [restaurant.id, targetCategoryId]);
+          setActiveCategoryId(initialCate);
 
-  useEffect(() => {
-    const loadDishes = async () => {
-      const isFirstPage = currentPage === 1;
-      if (isFirstPage) {
-        setIsLoading(true);
-      } else {
-        setIsLoadingMore(true);
-      }
-
-      try {
-        const response = await authApis.get(DISH_ENDPOINTS.GET_DISHES, {
-          params: {
-            categoryId: selectedCategoryId,
-            page: currentPage - 1,
-            size: 8,
-            ...sortConfig,
-          },
-        });
-        const content = response?.data?.content || [];
-        const pages = response?.data?.totalPages || 1;
-        setTotalPages(pages);
-
-        if (isFirstPage) {
-          setDishes(content);
-          if (scrollContainerRef.current) {
-            scrollContainerRef.current.scrollTop = 0;
-          }
-        } else {
-          setDishes((prev) => {
-            const existingIds = new Set(prev.map((d) => d.id));
-            const uniqueNewDishes = content.filter(
-              (d) => !existingIds.has(d.id),
-            );
-            return [...prev, ...uniqueNewDishes];
+          // Tải toàn bộ món ăn của quán
+          const dishesRes = await authApis.get(DISH_ENDPOINTS.DISHES, {
+            params: {
+              restaurantId: id,
+              size: 200,
+            },
           });
+          const allDishes = dishesRes?.data?.content || [];
+
+          // Gom món ăn theo từng danh mục
+          const grouped = categoriesData
+            .map((cate) => ({
+              ...cate,
+              dishes: allDishes.filter(
+                (d) => String(d.category?.id || d.categoryId) === String(cate.id)
+              ),
+            }))
+            .filter((cate) => cate.dishes.length > 0);
+
+          setDishesByCategory(grouped);
+
+          // Nếu có targetCategoryId truyền từ trang trước, scroll mượt tới section đó
+          if (targetCategoryId) {
+            setTimeout(() => {
+              handleScrollToCategory(targetCategoryId);
+            }, 300);
+          }
         }
       } catch (error) {
-        console.error(error?.response?.data?.error || error.message);
+        console.error("Lỗi tải menu:", error);
       } finally {
         setIsLoading(false);
-        setIsLoadingMore(false);
       }
     };
 
-    if (selectedCategoryId) loadDishes();
-  }, [selectedCategoryId, currentPage, sortConfig]);
+    loadMenuData();
+  }, [id, targetCategoryId]);
 
-  const handleSelectedTab = (cateId) => {
-    if (String(cateId) === String(selectedCategoryId)) return;
-    isTabClickingRef.current = true;
-    setSelectedCategoryId(cateId);
-    setCurrentPage(1);
+  // 3. Xử lý khi click vào Tab danh mục -> Cuộn mượt đến section tương ứng
+  const handleScrollToCategory = (cateId) => {
+    setActiveCategoryId(cateId);
+    const targetElement = sectionRefs.current[cateId];
+    const container = scrollContainerRef.current;
 
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0;
+    if (targetElement && container) {
+      isScrollingFromClick.current = true;
+      const containerTop = container.getBoundingClientRect().top;
+      const targetTop = targetElement.getBoundingClientRect().top;
+      const offset = targetTop - containerTop + container.scrollTop - 10;
+
+      container.scrollTo({
+        top: Math.max(0, offset),
+        behavior: "smooth",
+      });
+
+      setTimeout(() => {
+        isScrollingFromClick.current = false;
+      }, 700);
     }
-
-    setTimeout(() => {
-      isTabClickingRef.current = false;
-    }, 600);
   };
 
+  // 4. ScrollSpy: Tự động cập nhật active tab khi người dùng cuộn chuột
   const handleScroll = (e) => {
-    if (
-      categories.length === 0 ||
-      isLoading ||
-      isLoadingMore ||
-      isTabClickingRef.current ||
-      isSwitchingCategoryRef.current
-    ) {
-      return;
-    }
+    if (isScrollingFromClick.current || dishesByCategory.length === 0) return;
 
-    const { scrollTop, scrollHeight, clientHeight } = e.target;
+    const container = e.target;
+    const containerTop = container.getBoundingClientRect().top;
 
-    const isNearBottom = scrollHeight - (scrollTop + clientHeight) <= 40;
-
-    if (isNearBottom) {
-      if (currentPage < totalPages) {
-        setCurrentPage((prev) => prev + 1);
-      } else {
-        const currentIndex = categories.findIndex(
-          (c) => String(c.id) === String(selectedCategoryId),
-        );
-
-        if (currentIndex !== -1 && currentIndex < categories.length - 1) {
-          const nextCategory = categories[currentIndex + 1];
-          if (nextCategory && nextCategory.id) {
-            isSwitchingCategoryRef.current = true;
-            setSelectedCategoryId(nextCategory.id);
-            setCurrentPage(1);
-
-            setTimeout(() => {
-              isSwitchingCategoryRef.current = false;
-            }, 800);
+    for (const cate of dishesByCategory) {
+      const el = sectionRefs.current[cate.id];
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top - containerTop <= 120 && rect.bottom - containerTop > 40) {
+          if (String(activeCategoryId) !== String(cate.id)) {
+            setActiveCategoryId(cate.id);
           }
+          break;
         }
       }
     }
@@ -323,8 +231,8 @@ function RestaurantDishes() {
         <div className="rd-content">
           <CategoriesTab
             categories={categories}
-            activeKey={selectedCategoryId}
-            onSelectCategory={handleSelectedTab}
+            activeKey={activeCategoryId}
+            onSelectCategory={handleScrollToCategory}
           />
 
           <div
@@ -333,34 +241,38 @@ function RestaurantDishes() {
             className="rd-dish-grid-wrap"
           >
             {isLoading ? (
-              <div className="rd-dish-grid">{renderSkeletons()}</div>
-            ) : dishes && dishes.length > 0 ? (
-              <>
-                <div className="rd-dish-grid">
-                  {dishes.map((dish) => (
-                    <DishCard
-                      key={dish.id}
-                      dish={dish}
-                      isClickable={true}
-                      isOrderable={true}
-                      quantity={getCartQuantity(dish.id)}
-                      onQuantityChange={handleQuantityChange}
-                      onClick={(selectedDish) => navigate(`/dishes/${selectedDish.id}`)}
-                    />
-                  ))}
-                </div>
-                {isLoadingMore && (
-                  <div className="d-flex justify-content-center align-items-center py-3 gap-2">
-                    <div
-                      className="spinner-border text-success spinner-border-sm"
-                      role="status"
-                    />
-                    <span className="text-muted small">
-                      Đang tải thêm món...
-                    </span>
+              <div className="rd-dish-grid">{renderSkeletons(8)}</div>
+            ) : dishesByCategory.length > 0 ? (
+              dishesByCategory.map((cate) => (
+                <section
+                  key={cate.id}
+                  id={`category-section-${cate.id}`}
+                  ref={(el) => (sectionRefs.current[cate.id] = el)}
+                  className="rd-category-section"
+                >
+                  <div className="rd-category-header">
+                    <h2 className="rd-category-title">{cate.name}</h2>
                   </div>
-                )}
-              </>
+
+                  <div className="rd-dish-grid">
+                    {cate.dishes.map((dish) => (
+                      <DishCard
+                        key={dish.id}
+                        dish={dish}
+                        isClickable={true}
+                        isOrderable={true}
+                        quantity={getCartQuantity(dish.id)}
+                        onQuantityChange={handleQuantityChange}
+                        onClick={(selectedDish) =>
+                          navigate(
+                            `/restaurants/${restaurant.id}/dishes/${selectedDish.id}`
+                          )
+                        }
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))
             ) : (
               <div className="rd-empty-state">
                 <div className="rd-empty-icon">
@@ -380,7 +292,7 @@ function RestaurantDishes() {
                   </svg>
                 </div>
                 <p className="rd-empty-text">
-                  Chưa có món ăn trong danh mục này
+                  Chưa có món ăn nào trong quán này
                 </p>
               </div>
             )}
