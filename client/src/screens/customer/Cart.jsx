@@ -10,7 +10,7 @@ import CartSummaryCard from "../../components/customer/CartSummaryCard";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
-import "../../components/customer/Cart.css";
+import "../../components/customer/style/Cart.css";
 import { useCart } from "../../contexts/CartContext";
 
 function Cart() {

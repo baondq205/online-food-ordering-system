@@ -7,7 +7,7 @@ import {
   TagIcon,
   BowlFoodIcon,
 } from "@phosphor-icons/react";
-import "./DishViewCard.css";
+import "./style/DishViewCard.css";
 
 const formatPrice = (price) => {
   if (typeof price === "number") {

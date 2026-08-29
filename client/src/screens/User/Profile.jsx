@@ -16,7 +16,7 @@ import Footer from '../../components/Footer'
 import { authApis, USER_ENDPOINTS } from '../../configs/Apis'
 import { useMyUser } from '../../contexts/MyUserContext'
 import MySpinner from '../../components/MySpinner'
-import './Profile.css'
+import './style/Profile.css'
 
 const ROLE_LABELS = {
   ADMIN: 'Quản trị viên',

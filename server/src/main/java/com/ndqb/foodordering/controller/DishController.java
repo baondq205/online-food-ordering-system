@@ -3,14 +3,17 @@ package com.ndqb.foodordering.controller;
 import com.ndqb.foodordering.dto.request.DishRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.DishResponse;
+import com.ndqb.foodordering.dto.response.FavoriteDishResponse;
 import com.ndqb.foodordering.dto.response.FoodReviewResponse;
 import com.ndqb.foodordering.service.DishService;
+import com.ndqb.foodordering.service.FavoriteDishService;
 import com.ndqb.foodordering.service.FoodReviewService;
 import com.ndqb.foodordering.utils.PageableUtil;
 
 import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
@@ -28,6 +31,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class DishController {
     private final DishService dishService;
     private final FoodReviewService foodReviewService;
+    private final FavoriteDishService favoriteDishService;
 
     @GetMapping
     public ApiResponse<Page<DishResponse>> list(@RequestParam Map<String, String> params,
@@ -67,4 +71,12 @@ public class DishController {
         return ApiResponse.success("Tải danh sách đánh giá thành công",
                 foodReviewService.getReviewByDishId(id));
     }
+
+    @PostMapping("/{id}/favorites")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<FavoriteDishResponse> addFavorite(@PathVariable Long id, Principal principal) {
+        return ApiResponse.created("Đã thêm vào yêu thích",
+                favoriteDishService.addToFavorite(id, principal.getName()));
+    }
+
 }

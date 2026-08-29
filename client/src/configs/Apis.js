@@ -131,6 +131,7 @@ export const DISH_ENDPOINTS = {
   DISHES: "/dishes",
   DISH: (id) => `/dishes/${id}`,
   REVIEWS: (id) => `/dishes/${id}/reviews`,
+  FAVORITES: (id) => `/dishes/${id}/favorites`
 };
 
 export const CATE_ENDPOINTS = {

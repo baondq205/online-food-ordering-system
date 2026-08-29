@@ -1,6 +1,6 @@
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Form } from "react-bootstrap";
-import "./SearchInput.css";
+import "./style/SearchInput.css";
 
 function SearchInput({ value, onChange, placeholder = "Tìm kiếm", className = "" }) {
   return (

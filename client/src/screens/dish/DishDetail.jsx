@@ -6,6 +6,7 @@ import "./DishDetail.css";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import ReviewCard from "../../components/dish/ReviewCard";
+import FavoriteButton from "../../components/dish/FavoriteButton";
 
 function DishDetail() {
   const { id } = useParams();
@@ -69,7 +70,10 @@ function DishDetail() {
             />
           </div>
           <div className="mx-4 dish-info-wrapper">
-            <h5 className="dish-name">{dish.name}</h5>
+            <div className="d-flex justify-content-between align-items-center mb-2">
+              <h5 className="dish-name mb-0">{dish.name}</h5>
+              <FavoriteButton dish={dish} size={19} />
+            </div>
             <p className="dish-description">{dish?.description || "mô tả món ăn"}</p>
             <p className="dish-price">{formatPrice(dish.price)}</p>
           </div>

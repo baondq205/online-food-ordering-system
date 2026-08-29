@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Badge, Card, Image } from "react-bootstrap";
 import { PlusIcon, MinusIcon } from "@phosphor-icons/react";
-import "./DishCard.css";
+import "./style/DishCard.css";
 import foodDefault from "../../assets/food_default.png";
 import { useNavigate } from "react-router-dom";
+import FavoriteButton from "./FavoriteButton";
 
 function formatVND(amount) {
   return new Intl.NumberFormat("vi-VN", {
@@ -20,7 +21,9 @@ function DishCard({
   onQuantityChange,
   minQuantity = 0,
   maxQuantity = 99,
-  onClick
+  onClick,
+  isFavorite,
+  onFavoriteToggle,
 }) {
   const navigate = useNavigate();
   const [internalQuantity, setInternalQuantity] = useState(0);
@@ -87,6 +90,13 @@ function DishCard({
           src={dish?.imageUrl || foodDefault}
           alt={dish?.name || "Món ăn"}
         />
+        <div className="position-absolute top-0 start-0 m-2" style={{ zIndex: 3 }}>
+          <FavoriteButton
+            dish={dish}
+            isFavorite={isFavorite !== undefined ? isFavorite : dish?.isFavorite}
+            onToggle={onFavoriteToggle}
+          />
+        </div>
         {(dish?.isDishcount || dish?.isDiscount) && (
           <Badge
             bg="danger"

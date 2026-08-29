@@ -1,5 +1,5 @@
 import { Form } from "react-bootstrap";
-import "./SelectFilter.css";
+import "./style/SelectFilter.css";
 
 function SelectFilter({ value, onChange, placeholder, options = [], className = "" }) {
   return (

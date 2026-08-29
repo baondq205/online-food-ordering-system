@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import "./CategoriesTab.css";
+import "./style/CategoriesTab.css";
 
 function CategoriesTab({ categories, activeKey, onSelectCategory }) {
   const activeBtnRef = useRef(null);
