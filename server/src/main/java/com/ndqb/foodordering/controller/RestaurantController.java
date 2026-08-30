@@ -16,7 +16,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import com.ndqb.foodordering.dto.request.RestaurantUpdateRequest;
 
 import java.security.Principal;
 import java.util.List;
@@ -48,6 +51,23 @@ public class RestaurantController {
         return ApiResponse.success(restaurantService.getRestaurantByUsername(principal.getName()));
     }
 
+    @PutMapping(value = "/info", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<RestaurantResponse> updateInfo(
+            @ModelAttribute RestaurantUpdateRequest request,
+            @RequestParam(value = "image", required = false) MultipartFile image,
+            Principal principal) {
+        return ApiResponse.success("Cập nhật thông tin quán ăn thành công",
+                restaurantService.updateRestaurant(principal.getName(), request, image));
+    }
+
+    @PatchMapping("/status")
+    public ApiResponse<RestaurantResponse> updateStatus(
+            @RequestParam Boolean isOpen,
+            Principal principal) {
+        return ApiResponse.success("Cập nhật trạng thái quán ăn thành công",
+                restaurantService.updateStatus(principal.getName(), isOpen));
+    }
+
     @GetMapping("/{id}")
     public ApiResponse<RestaurantResponse> retrieve(@PathVariable Long id) {
         return ApiResponse.success("Tải dữ liệu quán ăn thành công",
@@ -70,6 +90,4 @@ public class RestaurantController {
     public ApiResponse<List<MenuCategoryResponse>> list(@PathVariable Long id) {
         return ApiResponse.success(menuCategoryService.getCategoryByRestaurantId(id));
     }
-
- 
 }
