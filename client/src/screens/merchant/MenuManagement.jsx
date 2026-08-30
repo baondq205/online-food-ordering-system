@@ -138,7 +138,7 @@ export default function MenuManagement() {
         if (selectedCategory && selectedCategory !== "all") {
           params.categoryId = selectedCategory.id || selectedCategory;
         }
-        const response = await authApis.get(DISH_ENDPOINTS.GET_DISHES, {
+        const response = await authApis.get(DISH_ENDPOINTS.DISHES, {
           params: params,
         });
         setDishes(response?.data?.content || response?.content || []);
@@ -174,7 +174,7 @@ export default function MenuManagement() {
 
   const handleSaveCategory = async (name) => {
     try {
-      const response = await authApis.post(CATE_ENDPOINTS.CREATE, {
+      const response = await authApis.post(CATE_ENDPOINTS.DISHES, {
         name,
         restaurantId: restaurant.id,
       });

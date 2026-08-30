@@ -79,4 +79,11 @@ public class DishController {
                 favoriteDishService.addToFavorite(id, principal.getName()));
     }
 
+    @DeleteMapping("/{id}/favorites")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public ApiResponse<Void> removeFavorite(@PathVariable Long id, Principal principal) {
+        favoriteDishService.deleteFavoriteDishByDishId(principal.getName(), id);
+        return ApiResponse.success(null);
+    }
+
 }

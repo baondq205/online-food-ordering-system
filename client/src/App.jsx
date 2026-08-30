@@ -22,6 +22,7 @@ import MerchantOrderManagement from './screens/merchant/OrderManagement'
 import Cart from './screens/customer/Cart'
 import RestaurantDishes from './screens/dish/RestaurantDishes'
 import OrderHistory from './screens/customer/OrderHistory'
+import FavoriteDishes from './screens/customer/FavoriteDishes'
 import ShipperDashboard from './screens/shipper/ShipperDashboard'
 import DishDetail from './screens/dish/DishDetail'
 
@@ -63,6 +64,7 @@ function App() {
         <Route path="/cart" element={<Cart />}/>
         <Route path="/restaurants/:id" element={<RestaurantDishes />} />
         <Route path="/orders-history" element={<OrderHistory />} />
+        <Route path="/favorites" element={<FavoriteDishes />} />
         <Route path="/shipper" element={<ShipperDashboard />} />
         <Route path="/restaurants/:restaurantId/dishes/:id" element={<DishDetail />} />
       </Routes>

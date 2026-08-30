@@ -181,3 +181,7 @@ export const MAPBOX_ENDPOINTS = {
 export const REVIEW_ENDPOINTS = {
   REVIEW: (id) => `/review/${id}`,
 }
+
+export const CUSTOMER_ENDPOINTS = {
+  FAVORITE_DISHES: (id) => `/customers/${id}/favorite-dishes`,
+}

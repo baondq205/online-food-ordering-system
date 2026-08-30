@@ -2,6 +2,7 @@ import { Dropdown } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import {
   CaretDownIcon,
+  HeartIcon,
   NewspaperClippingIcon,
   ReceiptIcon,
   ShieldCheckIcon,
@@ -50,6 +51,10 @@ function UserMenu() {
         <Dropdown.Item as={Link} to="/profile" className="dropdown-action-item">
           <UserIcon size={18} weight="regular" />
           <span>Thông tin cá nhân</span>
+        </Dropdown.Item>
+        <Dropdown.Item as={Link} to="/favorites" className="dropdown-action-item">
+          <HeartIcon size={18} weight="regular" />
+          <span>Món ăn yêu thích</span>
         </Dropdown.Item>
         <Dropdown.Item as={Link} to="/orders-history" className="dropdown-action-item">
           <ReceiptIcon size={18} weight="regular" />

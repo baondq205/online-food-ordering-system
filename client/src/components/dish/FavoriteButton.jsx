@@ -1,38 +1,25 @@
-import { HeartIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
-import { Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { authApis, DISH_ENDPOINTS } from "../../configs/Apis";
 import { useMyUser } from "../../contexts/MyUserContext";
+import { useFavorite } from "../../contexts/FavoriteContext";
+import { HeartIcon } from "@phosphor-icons/react";
 import "./style/FavoriteButton.css";
 
-function FavouriteButton({
+function FavoriteButton({
   dish,
-  isFavorite,
-  onToggle,
-  onClick,
   className = "",
-  size = 17,
+  size = 18,
+  onClick,
+  onToggle,
 }) {
   const { user } = useMyUser();
   const navigate = useNavigate();
+  const { isFavorite, toggleFavorite } = useFavorite();
 
-  const [isFav, setIsFav] = useState(
-    Boolean(isFavorite !== undefined ? isFavorite : dish?.isFavorite)
-  );
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    if (isFavorite !== undefined) {
-      setIsFav(Boolean(isFavorite));
-    } else if (dish?.isFavorite !== undefined) {
-      setIsFav(Boolean(dish.isFavorite));
-    }
-  }, [isFavorite, dish?.isFavorite]);
+  const dishId = dish?.id;
+  const isFav = isFavorite(dishId);
 
   const handleClick = async (e) => {
     e.stopPropagation();
-
     if (onClick) {
       onClick(e, dish);
     }
@@ -42,41 +29,27 @@ function FavouriteButton({
       return;
     }
 
-    const dishId = dish?.id ?? dish;
-    if (!dishId || isLoading) return;
+    if (!dishId) return;
 
-    try {
-      setIsLoading(true);
-      const response = await authApis.post(DISH_ENDPOINTS.FAVORITES(dishId));
-      const nextFavState = !isFav;
-      setIsFav(nextFavState);
-
-      if (onToggle) {
-        onToggle(dish, nextFavState, response);
-      }
-    } catch (error) {
-      console.error("Lỗi khi thêm/xóa món ăn yêu thích:", error);
-    } finally {
-      setIsLoading(false);
+    const nextState = await toggleFavorite(dish);
+    if (onToggle) {
+      onToggle(dish, nextState);
     }
   };
-
   return (
-    <Button
-      variant="light"
+    <button
+      type="button"
       className={`dish-favorite-btn ${isFav ? "is-active" : ""} ${className}`.trim()}
       onClick={handleClick}
-      disabled={isLoading}
-      aria-label={isFav ? "Bỏ yêu thích món ăn" : "Yêu thích món ăn"}
       title={isFav ? "Bỏ yêu thích" : "Yêu thích"}
     >
       <HeartIcon
         size={size}
         weight={isFav ? "fill" : "regular"}
-        color={isFav ? "#EF4444" : "#4B5563"}
+        color={isFav ? "#ef4444" : "#4b5563"}
       />
-    </Button>
+    </button>
   );
 }
 
-export default FavouriteButton;
+export default FavoriteButton;
