@@ -1,13 +1,11 @@
 package com.ndqb.foodordering.controller;
 
 import com.ndqb.foodordering.dto.request.RegisterRestaurantRequest;
-import com.ndqb.foodordering.dto.response.ApiResponse;
-import com.ndqb.foodordering.dto.response.DishResponse;
-import com.ndqb.foodordering.dto.response.MenuCategoryResponse;
-import com.ndqb.foodordering.dto.response.RestaurantResponse;
+import com.ndqb.foodordering.dto.response.*;
 import com.ndqb.foodordering.mapper.RestaurantMapper;
 import com.ndqb.foodordering.service.MenuCategoryService;
 import com.ndqb.foodordering.service.RestaurantService;
+import com.ndqb.foodordering.service.VoucherService;
 import com.ndqb.foodordering.utils.PageableUtil;
 
 import jakarta.validation.Valid;
@@ -32,6 +30,7 @@ public class RestaurantController {
     private final RestaurantService restaurantService;
     private final MenuCategoryService menuCategoryService;
     private final RestaurantMapper restaurantMapper;
+    private final VoucherService voucherService;
 
     @GetMapping
     public ApiResponse<Page<RestaurantResponse>> list(
@@ -87,7 +86,13 @@ public class RestaurantController {
     }
 
     @GetMapping("/{id}/categories")
-    public ApiResponse<List<MenuCategoryResponse>> list(@PathVariable Long id) {
+    public ApiResponse<List<MenuCategoryResponse>> listCategories(@PathVariable Long id) {
         return ApiResponse.success(menuCategoryService.getCategoryByRestaurantId(id));
+    }
+
+    @GetMapping("/{id}/vouchers")
+    public ApiResponse<List<VoucherResponse>> listVouchers(@PathVariable Long id) {
+        return ApiResponse.success("Tải danh sách voucher thành công",
+                voucherService.findVoucherByRestaurantId(id));
     }
 }

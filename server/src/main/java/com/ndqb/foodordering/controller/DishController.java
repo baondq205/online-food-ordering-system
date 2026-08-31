@@ -66,6 +66,13 @@ public class DishController {
                 dishService.updateDish(id, request, image));
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public ApiResponse<Void> delete(@PathVariable Long id) {
+        dishService.deleteDishById(id);
+        return ApiResponse.success(null);
+    }
+
     @GetMapping("/{id}/reviews")
     public ApiResponse<List<FoodReviewResponse>> getReviews(@PathVariable Long id) {
         return ApiResponse.success("Tải danh sách đánh giá thành công",

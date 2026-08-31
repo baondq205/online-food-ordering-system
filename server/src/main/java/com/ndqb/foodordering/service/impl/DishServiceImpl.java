@@ -8,6 +8,7 @@ import com.ndqb.foodordering.mapper.DishMapper;
 import com.ndqb.foodordering.pojo.Dish;
 import com.ndqb.foodordering.pojo.MenuCategory;
 import com.ndqb.foodordering.repository.DishRepository;
+import com.ndqb.foodordering.repository.OrderDetailRepository;
 import com.ndqb.foodordering.repository.specification.DishSpecification;
 import com.ndqb.foodordering.service.CloudinaryService;
 import com.ndqb.foodordering.service.DishService;
@@ -34,6 +35,7 @@ public class DishServiceImpl implements DishService {
     private final MenuCategoryService menuCategoryService;
     private final DishMapper dishMapper;
     private final CloudinaryService cloudinaryService;
+    private final OrderDetailRepository orderDetailRepository;
 
     @Override
     public Dish getDishById(Long dishId) {
@@ -116,6 +118,17 @@ public class DishServiceImpl implements DishService {
     public List<DishResponse> getDishesByRestaurantId(Long restaurantId) {
         List<Dish> dishes = dishRepository.findByCategory_Restaurant_Id(restaurantId);
         return dishes.stream().map(dishMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional
+    public void deleteDishById(Long id) {
+        Dish dish = getDishById(id);
+        if (!orderDetailRepository.existsByDish(dish)) {
+            dishRepository.hardDelete(dish.getId());
+        } else {
+            dishRepository.delete(dish);
+        }
     }
 
     @Override

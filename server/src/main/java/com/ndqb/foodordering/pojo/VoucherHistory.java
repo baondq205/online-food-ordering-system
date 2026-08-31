@@ -31,4 +31,14 @@ public class VoucherHistory {
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "used_at", nullable = false)
     private LocalDateTime usedAt;
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "voucher_id", nullable = false)
+    private Voucher voucher;
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "order_id", nullable = false)
+    private Order order;
 }

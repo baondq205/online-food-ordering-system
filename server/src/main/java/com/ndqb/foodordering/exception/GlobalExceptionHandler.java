@@ -18,21 +18,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleNotFoundException(ResourceNotFoundException ex) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(ApiResponse.error(HttpStatus.NOT_FOUND.value(), "Không tìm thấy tài nguyên", ex.getMessage()));
+                .body(ApiResponse.error(HttpStatus.NOT_FOUND.value(),
+                        "Không tìm thấy tài nguyên", ex.getMessage()));
     }
 
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ApiResponse<Void>> handleDuplicateException(DuplicateResourceException ex) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error(HttpStatus.CONFLICT.value(), "Tài nguyên đã tồn tại", ex.getMessage()));
+                .body(ApiResponse.error(HttpStatus.CONFLICT.value(),
+                        "Tài nguyên đã tồn tại", ex.getMessage()));
     }
 
     @ExceptionHandler({ForbiddenExcepition.class, AccessDeniedException.class})
     public ResponseEntity<ApiResponse<Void>> handleForbiddenException(Exception ex) {
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
-                .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "Không có quyền truy cập", ex.getMessage()));
+                .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(),
+                        "Không có quyền truy cập", ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -44,34 +47,55 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.validationError(HttpStatus.BAD_REQUEST.value(), "Dữ liệu không hợp lệ", errors));
+                .body(ApiResponse.validationError(HttpStatus.BAD_REQUEST.value(),
+                        "Dữ liệu không hợp lệ", errors));
     }
 
     @ExceptionHandler(OrderCancellationException.class)
     public ResponseEntity<ApiResponse<Void>> handleOrderCancellationException(OrderCancellationException ex) {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(), "Không thể hủy đơn hàng", ex.getMessage()));
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
+                        "Không thể hủy đơn hàng", ex.getMessage()));
     }
 
     @ExceptionHandler(OrderNotCompleteException.class)
     public ResponseEntity<ApiResponse<Void>> handleOrderNotCompleteException(OrderNotCompleteException ex) {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(), "Đơn hàng chưa hoàn thành", ex.getMessage()));
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
+                        "Đơn hàng chưa hoàn thành", ex.getMessage()));
     }
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ApiResponse<Void>> handleRuntimeException(RuntimeException ex) {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(), "Lỗi xử lý yêu cầu", ex.getMessage()));
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
+                        "Lỗi xử lý yêu cầu", ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception ex) {
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Lỗi hệ thống", ex.getMessage()));
+                .body(ApiResponse.error(HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                        "Lỗi hệ thống", ex.getMessage()));
+    }
+
+    @ExceptionHandler(CategoryNotEmptyException.class)
+    public ResponseEntity<ApiResponse<Void>> handleCategoryNotEmptyException(CategoryNotEmptyException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
+                        "Lỗi xóa danh mục không hợp lệ", ex.getMessage()));
+    }
+
+    @ExceptionHandler(VoucherNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleVoucherNotFoundException(VoucherNotFoundException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(HttpStatus.NOT_FOUND.value(),
+                        "Không tìm thấy dữ liệu", ex.getMessage()));
     }
 }

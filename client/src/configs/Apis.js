@@ -135,10 +135,9 @@ export const DISH_ENDPOINTS = {
 };
 
 export const CATE_ENDPOINTS = {
-  CREATE: "/categories",
+  CATEGORIES: "/categories",
   GET_DISHES: (id) => `/categories/${id}/dishes`,
-  UPDATE: (id) => `/categories/${id}`,
-  DELETE: (id) => `/categories/${id}`,
+  CATEGORY: (id) => `/categories/${id}`,
 };
 
 export const CART_ENDPOINTS = {

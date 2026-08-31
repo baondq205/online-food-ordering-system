@@ -29,6 +29,8 @@ import {
   NotePencilIcon,
   BowlFoodIcon,
   TagIcon,
+  ListDashesIcon,
+  SquaresFourIcon,
 } from "@phosphor-icons/react";
 import { PageHeader, AddButton, EmptyState } from "../admin/AdminComponents";
 import { useToast } from "../../contexts/ToastContext";
@@ -169,12 +171,12 @@ export default function MenuManagement() {
     availabilityFilter,
     currentPage,
     sortConfig,
-    showToast
+    showToast,
   ]);
 
   const handleSaveCategory = async (name) => {
     try {
-      const response = await authApis.post(CATE_ENDPOINTS.DISHES, {
+      const response = await authApis.post(CATE_ENDPOINTS.CATEGORIES, {
         name,
         restaurantId: restaurant.id,
       });
@@ -196,9 +198,9 @@ export default function MenuManagement() {
 
   const handleUpdateCategory = async (cateId, newName) => {
     try {
-      const response = await authApis.put(CATE_ENDPOINTS.UPDATE(cateId),{
+      const response = await authApis.put(CATE_ENDPOINTS.CATEGORY(cateId), {
         name: newName,
-      })
+      });
       const updatedCate = response?.data;
 
       setCategories((prev) =>
@@ -329,21 +331,61 @@ export default function MenuManagement() {
     }
   };
 
+  const handleDeleteCategory = async (category, e) => {
+    e.stopPropagation();
+    const isConfirmed = await confirm({
+      title: `Xác nhận xóa danh mục`,
+      message: `Bạn có chắc chắn muốn xóa danh mục "${category.name}" không?`,
+      confirmText: "Xóa",
+      cancelText: "Hủy",
+      variant: "danger",
+    })
+
+    if (!isConfirmed) return;
+
+    try {
+      await authApis.delete(CATE_ENDPOINTS.CATEGORY(category.id));
+      setCategories((prev) => prev.filter((cate) => cate.id !== category.id));
+      showToast("Đã xóa danh mục", "success", "Thông báo");
+    } catch (error) {
+      showToast("Xóa danh mục thất bại:", "danger", "Đã xảy ra lỗi");
+      console.error(error?.response?.data?.error);
+    }
+  };
+
+  const handleDeleteDish = async (dish) => {
+    const isConfirmed = await confirm({
+      title: "Xác nhận xóa món ăn",
+      message: `Bạn có chắc chắn muốn xóa món "${dish.name}" không?`,
+      confirmText: "Xóa",
+      cancelText: "Hủy",
+      variant: "danger",
+    });
+
+    if (!isConfirmed) return;
+
+    try {
+      await authApis.delete(DISH_ENDPOINTS.DISH(dish.id));
+      setDishes((prev) => prev.filter((d) => d.id !== dish.id));
+      showToast("Đã xóa món ăn thành công", "success", "Thông báo");
+    } catch (error) {
+      showToast("Xóa món ăn thất bại:", "danger", "Đã xảy ra lỗi");
+      console.error(error?.response?.data?.error);
+    }
+  };
+
   return (
     <div className="menu-management admin-container">
-      <PageHeader
-        title="Quản lý thực đơn"
-      />
+      <PageHeader title="Quản lý thực đơn" />
 
       <div className="menu-layout">
         <CategoryPanel
           categories={categories}
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
-          // dishesCount={dishes.length}
           onSave={handleSaveCategory}
           onUpdate={handleUpdateCategory}
-          // onDelete={handleDeleteCategory}
+          onDelete={handleDeleteCategory}
         />
 
         <div className="dishes-panel">
@@ -351,12 +393,12 @@ export default function MenuManagement() {
             <div className="d-flex gap-3">
               <div>
                 <SearchInput
-                value={searchName}
-                onChange={setSearchName}
-                placeholder={"Tìm tên món ăn..."}
-              />
+                  value={searchName}
+                  onChange={setSearchName}
+                  placeholder={"Tìm tên món ăn..."}
+                />
               </div>
-              
+
               <SelectFilter
                 value={availabilityFilter}
                 options={AVAILABILITY_OPTIONS}
@@ -372,7 +414,7 @@ export default function MenuManagement() {
                 title="Chế độ lưới ảnh"
                 onClick={() => setViewMode("grid")}
               >
-                <SquaresFour size={18} weight="bold" />
+                <SquaresFourIcon size={18} weight="bold" />
               </button>
               <button
                 type="button"
@@ -380,7 +422,7 @@ export default function MenuManagement() {
                 title="Chế độ bảng chi tiết"
                 onClick={() => setViewMode("table")}
               >
-                <ListDashes size={18} weight="bold" />
+                <ListDashesIcon size={18} weight="bold" />
               </button>
             </div>
           </div>
@@ -484,7 +526,6 @@ export default function MenuManagement() {
             </Form.Group>
           </div>
 
-          
           <div className="col-md-5">
             <Form.Group>
               <label className="edit-modal-label">
@@ -513,7 +554,6 @@ export default function MenuManagement() {
             </Form.Group>
           </div>
 
-         
           <div className="col-md-6">
             <Form.Group>
               <label className="edit-modal-label">
