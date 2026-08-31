@@ -3,8 +3,6 @@ package com.ndqb.foodordering.controller;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.CustomerVoucherResponse;
 import com.ndqb.foodordering.dto.response.FavoriteDishResponse;
-import com.ndqb.foodordering.dto.response.VoucherResponse;
-import com.ndqb.foodordering.service.CustomerService;
 import com.ndqb.foodordering.service.FavoriteDishService;
 import com.ndqb.foodordering.service.VoucherService;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +26,8 @@ public class CustomerController {
 
     @PostMapping("/{id}/vouchers/{voucherId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<CustomerVoucherResponse> saveVoucher(@PathVariable Long id, @PathVariable Long voucherId) {
+    public ApiResponse<CustomerVoucherResponse> saveVoucher(@PathVariable Long id,
+                                                            @PathVariable Long voucherId) {
         return ApiResponse.created("Lưu voucher thành công",
                 voucherService.saveVoucher(id, voucherId));
     }

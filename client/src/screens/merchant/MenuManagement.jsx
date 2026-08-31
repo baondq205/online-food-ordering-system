@@ -267,6 +267,7 @@ export default function MenuManagement() {
   };
 
   const handleSaveDish = async (e) => {
+    
     e.preventDefault();
     if (!dishForm.name.trim()) {
       showToast("Vui lòng nhập tên món ăn", "warning", "Cảnh báo");

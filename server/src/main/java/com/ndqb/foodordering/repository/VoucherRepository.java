@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface VoucherRepository extends JpaRepository<Voucher, Long> {
     List<Voucher> findByRestaurantId(Long restaurantId);
+    boolean existsByCode(String code);
 }

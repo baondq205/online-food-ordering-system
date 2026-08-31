@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.ndqb.foodordering.repository.specification.OrderSpecification;
+import com.ndqb.foodordering.service.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -29,12 +30,6 @@ import com.ndqb.foodordering.pojo.OrderDetail;
 import com.ndqb.foodordering.pojo.Restaurant;
 import com.ndqb.foodordering.repository.DeliveryPricingRepository;
 import com.ndqb.foodordering.repository.OrderRepository;
-import com.ndqb.foodordering.service.CartService;
-import com.ndqb.foodordering.service.CustomerService;
-import com.ndqb.foodordering.service.OrderAssignmentService;
-import com.ndqb.foodordering.service.OrderDetailService;
-import com.ndqb.foodordering.service.OrderService;
-import com.ndqb.foodordering.service.ShipperService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -52,6 +47,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderMapper orderMapper;
     private final ShipperService shipperService;
     private final OrderAssignmentService orderAssignmentService;
+    private final VoucherService voucherService;
 
     @Override
     @Transactional(readOnly = true)
@@ -65,10 +61,6 @@ public class OrderServiceImpl implements OrderService {
     public OrderResponse createOrder(Long customerId, OrderRequest request) {
         Customer customer = customerService.getCustomerById(customerId);
         Cart cart = cartService.getCartById(request.getCartId());
-
-        // if (!validateCart(customer, cart)) {
-        // throw new ForbiddenExcepition("Khách hàng không sở hữu giỏ hàng này");
-        // }
 
         if (orderRepository.existsByCustomerAndStatusNotIn(
                 customer, List.of(OrderStatus.COMPLETED, OrderStatus.CANCELLED))) {
@@ -88,13 +80,25 @@ public class OrderServiceImpl implements OrderService {
         order.setDeliveryFee(calculateDeliveryFee(request.getDeliveryDistance()));
         order.setOrderedAt(LocalDateTime.now());
         order.setStatus(OrderStatus.PENDING);
+
+        BigDecimal orderFee = this.calculateOrderFee(orderDetails);
+
+        if (request.getVoucherId() != null) {
+            orderFee = voucherService.applyVoucher(request.getVoucherId(), orderFee);
+        }
         Order savedOrder = orderRepository.save(order);
-        return orderMapper.toResponse(savedOrder);
+        OrderResponse orderResponse = orderMapper.toResponse(savedOrder);
+        orderResponse.setOrderFee(orderFee);
+        return orderResponse;
     }
 
-    // private Boolean validateCart(Customer customer, Cart cart) {
-    // return customer.getCart().getId() == cart.getId();
-    // }
+    private BigDecimal calculateOrderFee(List<OrderDetail> orderDetails) {
+        return orderDetails.stream()
+                .map(item ->
+                        item.getDish().getPrice().
+                                multiply(BigDecimal.valueOf(item.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 
     private BigDecimal calculateDeliveryFee(BigDecimal distance) {
         DeliveryPricing deliveryPricing = deliveryPricingRepository.findByIsActive(true)

@@ -98,4 +98,44 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(HttpStatus.NOT_FOUND.value(),
                         "Không tìm thấy dữ liệu", ex.getMessage()));
     }
+
+    @ExceptionHandler(OrderAmountBelowMinimumException.class)
+    public ResponseEntity<ApiResponse<Void>> handleOrderAmountBelowMinimumException(OrderAmountBelowMinimumException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
+                        "Không thể áp mã giảm giá", ex.getMessage()));
+    }
+
+    @ExceptionHandler(VoucherUsageLimitExceededException.class)
+    public ResponseEntity<ApiResponse<Void>> handleVoucherUsageLimitExceededException(VoucherUsageLimitExceededException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
+                        "Lỗi giới hạn lượt sử dụng voucher", ex.getMessage()));
+    }
+
+    @ExceptionHandler(VoucherExpiredException.class)
+    public ResponseEntity<ApiResponse<Void>> handleVoucherExpiredException(VoucherExpiredException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
+                        "Lỗi hết hạn sử dụng voucher", ex.getMessage()));
+    }
+
+    @ExceptionHandler(InactiveVoucherException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInactiveVoucherException(InactiveVoucherException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
+                        "Lỗi voucher không hoạt động", ex.getMessage()));
+    }
+
+    @ExceptionHandler(VoucherCodeExistedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleVoucherCodeExistedException(VoucherCodeExistedException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(HttpStatus.CONFLICT.value(),
+                        "Lỗi trùng mã code", ex.getMessage()));
+    }
 }
