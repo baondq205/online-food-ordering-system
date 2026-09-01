@@ -3,8 +3,8 @@ package com.ndqb.foodordering.controller;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.CustomerVoucherResponse;
 import com.ndqb.foodordering.dto.response.FavoriteDishResponse;
+import com.ndqb.foodordering.service.CustomerVoucherService;
 import com.ndqb.foodordering.service.FavoriteDishService;
-import com.ndqb.foodordering.service.VoucherService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CustomerController {
     private final FavoriteDishService favoriteDishService;
-    private final VoucherService voucherService;
+    private final CustomerVoucherService customerVoucherService;
 
     @GetMapping("/{id}/favorite-dishes")
     public ApiResponse<List<FavoriteDishResponse>> listFavoriteDish(@PathVariable Long id) {
@@ -29,7 +29,14 @@ public class CustomerController {
     public ApiResponse<CustomerVoucherResponse> saveVoucher(@PathVariable Long id,
                                                             @PathVariable Long voucherId) {
         return ApiResponse.created("Lưu voucher thành công",
-                voucherService.saveVoucher(id, voucherId));
+                customerVoucherService.saveVoucher(id, voucherId));
     }
 
+    @DeleteMapping("/{id}/vouchers/{voucherId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public ApiResponse<Void> deleteVoucher(@PathVariable Long id,
+                                           @PathVariable Long voucherId) {
+        customerVoucherService.deleteVoucher(id, voucherId);
+        return ApiResponse.success(null);
+    }
 }

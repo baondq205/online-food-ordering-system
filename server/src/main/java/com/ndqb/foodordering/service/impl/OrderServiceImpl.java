@@ -5,6 +5,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+import com.ndqb.foodordering.enums.PaymentMethod;
+import com.ndqb.foodordering.enums.PaymentStatus;
+import com.ndqb.foodordering.pojo.*;
 import com.ndqb.foodordering.repository.specification.OrderSpecification;
 import com.ndqb.foodordering.service.*;
 import org.springframework.data.domain.Page;
@@ -22,12 +25,6 @@ import com.ndqb.foodordering.exception.OrderNotCompleteException;
 import com.ndqb.foodordering.exception.OrderNotFoundException;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.OrderMapper;
-import com.ndqb.foodordering.pojo.Cart;
-import com.ndqb.foodordering.pojo.Customer;
-import com.ndqb.foodordering.pojo.DeliveryPricing;
-import com.ndqb.foodordering.pojo.Order;
-import com.ndqb.foodordering.pojo.OrderDetail;
-import com.ndqb.foodordering.pojo.Restaurant;
 import com.ndqb.foodordering.repository.DeliveryPricingRepository;
 import com.ndqb.foodordering.repository.OrderRepository;
 
@@ -48,6 +45,7 @@ public class OrderServiceImpl implements OrderService {
     private final ShipperService shipperService;
     private final OrderAssignmentService orderAssignmentService;
     private final VoucherService voucherService;
+    private final InvoiceService invoiceService;
 
     @Override
     @Transactional(readOnly = true)
@@ -81,14 +79,22 @@ public class OrderServiceImpl implements OrderService {
         order.setOrderedAt(LocalDateTime.now());
         order.setStatus(OrderStatus.PENDING);
 
+        order = orderRepository.saveAndFlush(order);
+
         BigDecimal orderFee = this.calculateOrderFee(orderDetails);
 
         if (request.getVoucherId() != null) {
-            orderFee = voucherService.applyVoucher(request.getVoucherId(), orderFee);
+            Voucher voucher = voucherService.getVoucherById(request.getVoucherId());
+            orderFee = voucherService.applyVoucher(order, voucher, orderFee);
         }
-        Order savedOrder = orderRepository.save(order);
-        OrderResponse orderResponse = orderMapper.toResponse(savedOrder);
+
+        OrderResponse orderResponse = orderMapper.toResponse(order);
         orderResponse.setOrderFee(orderFee);
+
+        BigDecimal totalFee = orderFee.add(order.getDeliveryFee());
+
+        invoiceService.createInvoice(order, totalFee, PaymentMethod.valueOf(request.getPaymentMethod()));
+
         return orderResponse;
     }
 

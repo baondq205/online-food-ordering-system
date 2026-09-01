@@ -138,4 +138,36 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(HttpStatus.CONFLICT.value(),
                         "Lỗi trùng mã code", ex.getMessage()));
     }
+
+    @ExceptionHandler(CustomerNotHaveVoucherException.class)
+    public ResponseEntity<ApiResponse<Void>> handleCustomerNotHaveVoucherException(CustomerNotHaveVoucherException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(HttpStatus.NOT_FOUND.value(),
+                        "Lỗi khách hàng không sỡ hữu voucher", ex.getMessage()));
+    }
+
+    @ExceptionHandler(VoucherHasBeenUsedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleVoucherHasBeenUsedException(VoucherHasBeenUsedException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
+                        "Lỗi voucher đã được sử dụng", ex.getMessage()));
+    }
+
+    @ExceptionHandler(VoucherHasBeenSavedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleVoucherHasBeenSavedException(VoucherHasBeenSavedException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(HttpStatus.CONFLICT.value(),
+                        "Lỗi voucher đã được lưu", ex.getMessage()));
+    }
+
+    @ExceptionHandler(InsufficientBalanceException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInsufficientBalanceException(InsufficientBalanceException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(HttpStatus.CONFLICT.value(),
+                        "Lỗi số dư không đủ", ex.getMessage()));
+    }
 }

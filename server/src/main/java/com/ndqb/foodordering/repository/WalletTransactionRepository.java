@@ -1,4 +1,7 @@
 package com.ndqb.foodordering.repository;
 
-public interface WalletTransactionRepository {
+import com.ndqb.foodordering.pojo.WalletTransaction;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface WalletTransactionRepository extends JpaRepository<WalletTransaction, Long> {
 }

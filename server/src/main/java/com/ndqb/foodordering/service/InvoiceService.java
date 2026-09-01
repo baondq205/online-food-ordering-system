@@ -1,5 +1,11 @@
 package com.ndqb.foodordering.service;
 
-public interface InvoiceService {
+import com.ndqb.foodordering.enums.PaymentMethod;
+import com.ndqb.foodordering.pojo.Invoice;
+import com.ndqb.foodordering.pojo.Order;
 
+import java.math.BigDecimal;
+
+public interface InvoiceService {
+    void createInvoice(Order order, BigDecimal amount, PaymentMethod paymentMethod);
 }

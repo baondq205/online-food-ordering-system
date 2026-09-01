@@ -8,12 +8,11 @@ import com.ndqb.foodordering.enums.VoucherStatus;
 import com.ndqb.foodordering.exception.*;
 import com.ndqb.foodordering.mapper.CustomerVoucherMapper;
 import com.ndqb.foodordering.mapper.VoucherMapper;
-import com.ndqb.foodordering.pojo.Customer;
-import com.ndqb.foodordering.pojo.CustomerVoucher;
-import com.ndqb.foodordering.pojo.Voucher;
+import com.ndqb.foodordering.pojo.*;
 import com.ndqb.foodordering.repository.CustomerVoucherRepository;
 import com.ndqb.foodordering.repository.VoucherRepository;
 import com.ndqb.foodordering.service.CustomerService;
+import com.ndqb.foodordering.service.CustomerVoucherService;
 import com.ndqb.foodordering.service.VoucherService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,13 +25,9 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class VoucherServiceImpl implements VoucherService {
-
     private final VoucherMapper voucherMapper;
     private final VoucherRepository voucherRepository;
-    private final CustomerService customerService;
-    private final CustomerVoucherMapper customerVoucherMapper;
-    private final CustomerVoucherRepository customerVoucherRepository;
-
+    private final CustomerVoucherService customerVoucherService;
 
     @Override
     @Transactional
@@ -61,20 +56,6 @@ public class VoucherServiceImpl implements VoucherService {
 
     @Override
     @Transactional
-    public CustomerVoucherResponse saveVoucher(Long customerId, Long voucherId) {
-        Customer customer = customerService.getCustomerById(customerId);
-        Voucher voucher = getVoucherById(voucherId);
-
-        CustomerVoucher customerVoucher = new CustomerVoucher();
-        customerVoucher.setCustomer(customer);
-        customerVoucher.setVoucher(voucher);
-        customerVoucher.setSavedAt(LocalDateTime.now());
-
-        return customerVoucherMapper.toResponse(customerVoucherRepository.save(customerVoucher));
-    }
-
-    @Override
-    @Transactional
     public Voucher getVoucherById(Long id) {
         return voucherRepository.findById(id)
                 .orElseThrow(() -> new VoucherNotFoundException("Không tìm thấy voucher"));
@@ -82,31 +63,37 @@ public class VoucherServiceImpl implements VoucherService {
 
     @Override
     @Transactional
-    public BigDecimal applyVoucher(Long voucherId, BigDecimal amount) {
-        Voucher voucher = getVoucherById(voucherId);
+    public BigDecimal applyVoucher(Order order, Voucher voucher, BigDecimal orderFee) {
+        BigDecimal discountAmount = this.calculateDiscountAmount(voucher, orderFee);
+        customerVoucherService.updateVoucherHistory(order.getCustomer(), voucher, discountAmount);
+        return orderFee.subtract(discountAmount);
+    }
 
+    @Override
+    public void deleteVoucherById(Long id) {
+        voucherRepository.deleteById(id);
+    }
+
+    private BigDecimal calculateDiscountAmount(Voucher voucher, BigDecimal amount) {
         if (amount.compareTo(voucher.getMinOrderAmount()) < 0) {
             throw new OrderAmountBelowMinimumException("Giá trị tối thiểu đơn hàng chưa đủ để áp mã giảm giá");
         }
 
         this.validateVoucher(voucher);
 
-        BigDecimal newAmount = BigDecimal.ZERO;
+        BigDecimal discountAmount = BigDecimal.ZERO;
 
-        switch (voucher.getDiscountType()){
-            case DiscountType.FIXED -> newAmount = amount.subtract(voucher.getDiscountValue());
+        switch (voucher.getDiscountType()) {
+            case DiscountType.FIXED -> discountAmount = voucher.getDiscountValue();
             case DiscountType.PERCENTAGE -> {
-                BigDecimal discountAmount = amount.multiply(voucher.getDiscountValue());
-
+                discountAmount = amount.multiply(voucher.getDiscountValue().divide(new BigDecimal(100)));
                 if (discountAmount.compareTo(voucher.getMaxDiscountAmount()) > 0) {
                     discountAmount = voucher.getMaxDiscountAmount();
                 }
-
-                newAmount = amount.subtract(discountAmount);
             }
         }
 
-        return newAmount;
+        return discountAmount;
     }
 
     private void validateVoucher(Voucher voucher) {

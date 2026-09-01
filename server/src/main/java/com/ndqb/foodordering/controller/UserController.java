@@ -4,8 +4,10 @@ import com.ndqb.foodordering.aspect.annotation.CheckPermission;
 import com.ndqb.foodordering.dto.request.UserRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.UserResponse;
+import com.ndqb.foodordering.dto.response.WalletResponse;
 import com.ndqb.foodordering.mapper.UserMapper;
 import com.ndqb.foodordering.service.UserService;
+import com.ndqb.foodordering.service.WalletService;
 import com.ndqb.foodordering.utils.PageableUtil;
 
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ public class UserController {
 
     private final UserService userService;
     private final UserMapper userMapper;
+    private final WalletService walletService;
 
     @GetMapping
     @CheckPermission({"GET_USERS"})
@@ -85,4 +88,9 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/{id}/wallets")
+    public ApiResponse<WalletResponse> getWallets(@PathVariable Long id) {
+        return ApiResponse.success("Tải ví thành công",
+                walletService.getWalletByUserId(id));
+    }
 }
