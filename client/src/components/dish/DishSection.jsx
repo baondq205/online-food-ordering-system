@@ -1,7 +1,7 @@
 import { Button, Col, Container, Row } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import DishCard from "./DishCard";
-import "./DishSection.css";
+import "./style/DishSection.css";
 
 function DishSection({ title, subTitle, sectionId, icon: Icon, dishes }) {
   const navigate = useNavigate();

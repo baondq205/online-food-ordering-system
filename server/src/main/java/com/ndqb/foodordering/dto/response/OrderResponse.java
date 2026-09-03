@@ -26,19 +26,7 @@ public class OrderResponse {
     private LocalDateTime deliveredAt;
     private String note;
     private BigDecimal deliveryFee;
+    private BigDecimal orderFee;
     private OrderStatus status;
     private List<OrderDetailResponse> orderDetails;
-
-    public String getOrderFee() {
-        if (orderDetails == null) {
-            return BigDecimal.ZERO.toPlainString();
-        }
-
-        BigDecimal total = orderDetails.stream()
-                .map(OrderDetailResponse::getPrice)
-                .filter(java.util.Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        return total.toPlainString();
-    }
 }

@@ -1,0 +1,37 @@
+package com.ndqb.foodordering.controller;
+
+import com.cloudinary.Api;
+import com.ndqb.foodordering.dto.request.FoodReviewRequest;
+import com.ndqb.foodordering.dto.response.ApiResponse;
+import com.ndqb.foodordering.dto.response.FoodReviewResponse;
+import com.ndqb.foodordering.pojo.FoodReview;
+import com.ndqb.foodordering.service.FoodReviewService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+
+@RestController
+@RequestMapping("/api/reviews")
+@RequiredArgsConstructor
+public class FoodReviewController {
+    private final FoodReviewService foodReviewService;
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<FoodReviewResponse> create(@ModelAttribute FoodReviewRequest foodReviewRequest,
+                                                  @RequestParam(value = "image") MultipartFile image ) {
+        return ApiResponse.created("Đánh giá thành công",
+                foodReviewService.addOrUpdateReview(foodReviewRequest, image));
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<FoodReviewResponse> updateReview(@PathVariable Long id,
+                                                        @ModelAttribute FoodReviewRequest foodReviewRequest,
+                                                        @RequestParam(value = "image") MultipartFile image ) {
+        foodReviewRequest.setId(id);
+        return ApiResponse.success("Cập nhật đánh giá thành công",
+                foodReviewService.addOrUpdateReview(foodReviewRequest, image));
+    }
+
+}

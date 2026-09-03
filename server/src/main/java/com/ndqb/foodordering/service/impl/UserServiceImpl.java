@@ -13,6 +13,7 @@ import com.ndqb.foodordering.repository.UserRepository;
 import com.ndqb.foodordering.repository.specification.UserSpecification;
 import com.ndqb.foodordering.service.CustomerService;
 import com.ndqb.foodordering.service.UserService;
+import com.ndqb.foodordering.service.WalletService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
@@ -34,6 +35,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
     private final CustomerService customerService;
+    private final WalletService walletService;
 
     @Override
     @Transactional(readOnly = true)
@@ -83,7 +85,9 @@ public class UserServiceImpl implements UserService {
 
         user.setCreatedAt(LocalDateTime.now());
         User savedUser = userRepo.save(user);
+
         customerService.createCustomer(savedUser);
+        walletService.createWallet(savedUser);
 
         return userMapper.toResponse(savedUser);
     }

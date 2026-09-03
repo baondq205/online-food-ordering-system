@@ -9,7 +9,7 @@ import {
   InfoIcon,
 } from "@phosphor-icons/react";
 import CustomButton from "../CustomButton";
-import "./ViewModal.css";
+import "./style/ViewModal.css";
 
 const formatPrice = (price) => {
   if (typeof price === "number") {

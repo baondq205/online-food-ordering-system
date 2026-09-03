@@ -1,0 +1,555 @@
+import { useEffect, useState } from "react";
+import {
+  Container,
+  Row,
+  Col,
+  Badge,
+  Spinner,
+  Button,
+  Modal,
+  Table,
+  Pagination,
+  Alert,
+} from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
+import {
+  ReceiptIcon,
+  ShoppingBagIcon,
+  ArrowLeftIcon,
+  ClockIcon,
+  MotorcycleIcon,
+  XCircleIcon,
+  EyeIcon,
+  CheckCircleIcon,
+  FunnelSimpleIcon,
+} from "@phosphor-icons/react";
+import Header from "../../components/Header";
+import Footer from "../../components/Footer";
+import SelectFilter from "../../components/admin/SelectFilter";
+import OrderDetailPanel from "../../components/customer/OrderDetailPanel";
+import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
+
+const STATUS_FILTER_OPTIONS = [
+  { id: "PENDING", name: "Chờ xác nhận" },
+  { id: "CONFIRMED", name: "Đã xác nhận" },
+  { id: "PREPARING", name: "Đang chuẩn bị" },
+  { id: "PICKED_UP", name: "Đã lấy món" },
+  { id: "DELIVERING", name: "Đang giao hàng" },
+  { id: "COMPLETED", name: "Đã hoàn thành" },
+  { id: "CANCELLED", name: "Đã hủy" },
+];
+
+const getStatusBadge = (status) => {
+  switch (status) {
+    case "PENDING":
+      return {
+        label: "Chờ xác nhận",
+        className: "text-dark bg-warning-subtle border border-warning",
+      };
+    case "CONFIRMED":
+      return {
+        label: "Đã xác nhận",
+        className: "text-info bg-info-subtle border border-info",
+      };
+    case "PREPARING":
+      return {
+        label: "Đang chuẩn bị",
+        className: "text-primary bg-primary-subtle border border-primary",
+      };
+    case "PICKED_UP":
+      return {
+        label: "Đã lấy món",
+        className: "text-secondary bg-secondary-subtle border border-secondary",
+      };
+    case "DELIVERING":
+      return {
+        label: "Đang giao hàng",
+        className: "text-primary bg-primary-subtle border border-primary",
+      };
+    case "COMPLETED":
+      return {
+        label: "Đã hoàn thành",
+        className: "text-success bg-success-subtle border border-success",
+      };
+    case "CANCELLED":
+      return {
+        label: "Đã hủy",
+        className: "text-danger bg-danger-subtle border border-danger",
+      };
+    default:
+      return {
+        label: status || "Không rõ",
+        className: "text-muted bg-light border",
+      };
+  }
+};
+
+function OrderHistory() {
+  const navigate = useNavigate();
+  const [orders, setOrders] = useState([]);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [selectedStatus, setSelectedStatus] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [cancelModal, setCancelModal] = useState({
+    show: false,
+    orderId: null,
+  });
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [actionMessage, setActionMessage] = useState(null);
+
+  const loadOrders = async () => {
+    try {
+      setIsLoading(true);
+      const params = {
+        page: currentPage - 1,
+        size: 8,
+        sortBy: "id",
+        sortDir: "desc",
+      };
+
+      if (selectedStatus) {
+        params.status = selectedStatus;
+      }
+      
+      const response = await authApis.get(ORDER_ENDPOINTS.ORDER, { params });
+      const pageData = response?.data || response;
+      const content = pageData?.content || [];
+
+      setOrders(content);
+      setTotalPages(pageData?.totalPages || 1);
+
+      if (selectedOrder) {
+        const updatedSelected = content.find((o) => o.id === selectedOrder.id);
+        if (updatedSelected) {
+          setSelectedOrder(updatedSelected);
+        }
+      }
+    } catch (error) {
+      console.error("Lỗi tải danh sách đơn hàng:", error);
+      setOrders([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadOrders();
+  }, [selectedStatus, currentPage]);
+
+  const handleStatusChange = (statusKey) => {
+    setSelectedStatus(statusKey);
+    setCurrentPage(1);
+    setSelectedOrder(null);
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!cancelModal.orderId) return;
+    try {
+      setIsCancelling(true);
+      await authApis.put(ORDER_ENDPOINTS.CANCEL(cancelModal.orderId));
+      setActionMessage({
+        type: "success",
+        text: `Đã hủy đơn hàng #${cancelModal.orderId} thành công!`,
+      });
+      setCancelModal({ show: false, orderId: null });
+      loadOrders();
+    } catch (error) {
+      console.error("Lỗi khi hủy đơn hàng:", error);
+      setActionMessage({
+        type: "danger",
+        text:
+          error?.customMessage ||
+          error?.response?.data?.message ||
+          "Hủy đơn hàng thất bại. Vui lòng thử lại sau!",
+      });
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
+  const handleToggleSelectOrder = (order) => {
+    if (selectedOrder?.id === order.id) {
+      setSelectedOrder(null);
+    } else {
+      setSelectedOrder(order);
+    }
+  };
+
+  return (
+    <div className="order-history-page d-flex flex-column min-vh-100 bg-light">
+      <Header />
+
+      <Container className="py-4 py-lg-5 flex-grow-1">
+
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-2 border-bottom">
+          <div>
+            <h1 className="fw-bold fs-3 text-dark mb-1 d-flex align-items-center gap-2">
+              <ReceiptIcon size={28} weight="bold" className="text-success" />
+              <span>Đơn hàng của tôi</span>
+            </h1>
+            <div className="text-muted small">
+              Theo dõi và kiểm tra trạng thái các đơn hàng đã đặt
+            </div>
+          </div>
+
+          <Button
+            variant="light"
+            className="border rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5"
+            onClick={() => navigate("/")}
+          >
+            <ArrowLeftIcon size={16} weight="bold" />
+            <span>Tiếp tục đặt món</span>
+          </Button>
+        </div>
+
+        {actionMessage && (
+          <Alert
+            variant={actionMessage.type}
+            dismissible
+            onClose={() => setActionMessage(null)}
+            className="rounded-3 shadow-sm mb-4"
+          >
+            {actionMessage.text}
+          </Alert>
+        )}
+
+        <div className="bg-white rounded-4 border p-3 shadow-sm mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div className="d-flex align-items-center gap-2.5 flex-grow-1" style={{ maxWidth: "340px" }}>
+            <div className="d-flex align-items-center gap-1.5 text-muted small fw-semibold text-nowrap">
+              <FunnelSimpleIcon size={18} weight="bold" className="text-success" />
+              <span className="d-none d-sm-inline">Lọc trạng thái:</span>
+            </div>
+            <div className="flex-grow-1">
+              <SelectFilter
+                value={selectedStatus}
+                onChange={handleStatusChange}
+                placeholder="Tất cả trạng thái đơn"
+                options={STATUS_FILTER_OPTIONS}
+              />
+            </div>
+          </div>
+
+          <div className="text-muted small fw-semibold">
+            Tổng cộng: <strong className="text-dark">{orders.length}</strong> đơn hàng
+          </div>
+        </div>
+
+        {isLoading && (
+          <div className="text-center py-5">
+            <Spinner animation="border" variant="success" />
+            <div className="text-muted mt-2 small">
+              Đang tải danh sách đơn hàng...
+            </div>
+          </div>
+        )}
+
+        {!isLoading && orders.length === 0 && (
+          <div className="text-center py-5 bg-white rounded-4 border p-5 shadow-sm my-3">
+            <div
+              className="mx-auto rounded-circle d-flex align-items-center justify-content-center bg-light mb-3"
+              style={{ width: "72px", height: "72px" }}
+            >
+              <ShoppingBagIcon
+                size={36}
+                weight="duotone"
+                className="text-muted"
+              />
+            </div>
+            <h5 className="fw-bold text-dark mb-1">Chưa có đơn hàng nào</h5>
+            <p className="text-muted small mb-3">
+              {selectedStatus
+                ? "Không tìm thấy đơn hàng nào ở trạng thái này."
+                : "Bạn chưa có đơn hàng nào. Hãy khám phá và đặt món ngon ngay nhé!"}
+            </p>
+            <Button
+              variant="success"
+              className="px-4 py-2 fw-semibold rounded-pill shadow-sm"
+              onClick={() => navigate("/")}
+            >
+              Khám phá món ngon
+            </Button>
+          </div>
+        )}
+
+        {!isLoading && orders.length > 0 && (
+          <Row className="g-4 align-items-start">
+            <Col lg={selectedOrder ? 7 : 12} xl={selectedOrder ? 7 : 12} className="transition-all">
+              <div className="d-flex flex-column gap-3">
+                {orders.map((order) => {
+                  const statusBadge = getStatusBadge(order.status);
+                  const orderDetails = order.orderDetails || [];
+                  const orderFeeNum = Number(order.orderFee || 0);
+                  const deliveryFeeNum = Number(order.deliveryFee || 0);
+                  const totalAmount = orderFeeNum + deliveryFeeNum;
+                  const isSelected = selectedOrder?.id === order.id;
+
+                  return (
+                    <div
+                      key={order.id}
+                      className={`order-card bg-white rounded-4 border shadow-sm overflow-hidden transition-all ${
+                        isSelected ? "border-success ring-2 shadow" : ""
+                      }`}
+                      style={{
+                        borderWidth: isSelected ? "2px" : "1px",
+                        borderColor: isSelected ? "#16a34a" : undefined,
+                        transition: "all 0.2s ease",
+                      }}
+                    >
+                      <div className="p-3 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div className="d-flex align-items-center gap-2">
+                          <strong className="text-dark fs-6">
+                            Đơn hàng #{order.id}
+                          </strong>
+                          <span className="text-muted small">·</span>
+                          <span className="text-muted small d-inline-flex align-items-center gap-1">
+                            <ClockIcon size={14} />
+                            {order.orderedAt || "Gần đây"}
+                          </span>
+                        </div>
+
+                        <div className="d-flex align-items-center gap-2">
+                          <span
+                            className={`badge px-2.5 py-1.5 rounded-pill fw-semibold ${statusBadge.className}`}
+                            style={{ fontSize: "0.78rem" }}
+                          >
+                            {statusBadge.label}
+                          </span>
+                        </div>
+                      </div>
+
+                      
+                      <div className="p-3">
+                        <Table responsive hover className="align-middle mb-0">
+                          <tbody>
+                            {orderDetails.slice(0, selectedOrder ? 2 : 5).map((detail) => {
+                              const dish = detail.dish || {};
+                              const itemPrice = Number(dish.price || 0);
+                              const itemTotal = Number(
+                                detail.price || itemPrice * (detail.quantity || 1),
+                              );
+
+                              return (
+                                <tr
+                                  key={detail.id}
+                                  className="border-bottom border-light"
+                                >
+                                  <td style={{ width: "56px", paddingLeft: 0 }}>
+                                    <img
+                                      src={
+                                        dish.imageUrl ||
+                                        "https://placehold.co/60x60?text=Food"
+                                      }
+                                      alt={dish.name || "Món ăn"}
+                                      className="rounded-3 border object-fit-cover"
+                                      style={{ width: "48px", height: "48px" }}
+                                    />
+                                  </td>
+                                  <td>
+                                    <div className="fw-semibold text-dark">
+                                      {dish.name || "Món ăn"}
+                                    </div>
+                                    {!selectedOrder && dish.description && (
+                                      <div
+                                        className="text-muted small text-truncate"
+                                        style={{
+                                          maxWidth: "350px",
+                                          fontSize: "0.78rem",
+                                        }}
+                                      >
+                                        {dish.description}
+                                      </div>
+                                    )}
+                                  </td>
+                                  <td
+                                    className="text-center text-muted small"
+                                    style={{ width: "80px" }}
+                                  >
+                                    x{detail.quantity || 1}
+                                  </td>
+                                  <td
+                                    className="text-end fw-semibold text-dark"
+                                    style={{ width: "110px", paddingRight: 0 }}
+                                  >
+                                    {itemTotal.toLocaleString("vi-VN")} đ
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </Table>
+
+                        
+                        {selectedOrder && orderDetails.length > 2 && (
+                          <div className="text-muted small text-center pt-2">
+                            +{orderDetails.length - 2} món khác (xem chi tiết bên phải)
+                          </div>
+                        )}
+
+                        
+                        {!selectedOrder && order.note && (
+                          <div className="mt-2.5 p-2 bg-light rounded-3 small text-muted">
+                            <strong className="text-dark">Ghi chú:</strong>{" "}
+                            {order.note}
+                          </div>
+                        )}
+                      </div>
+
+                      
+                      <div className="p-3 bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div className="d-flex flex-wrap align-items-center gap-3 small text-muted">
+                          {order.shipperName && (
+                            <div className="d-inline-flex align-items-center gap-1 text-dark">
+                              <MotorcycleIcon
+                                size={16}
+                                className="text-primary"
+                                weight="fill"
+                              />
+                              <span>
+                                Tài xế: <strong>{order.shipperName}</strong>
+                              </span>
+                            </div>
+                          )}
+                          <div>
+                            Phí giao:{" "}
+                            <strong>
+                              {deliveryFeeNum.toLocaleString("vi-VN")} đ
+                            </strong>
+                          </div>
+                        </div>
+
+                        <div className="d-flex align-items-center gap-2">
+                          <div className="text-end me-2">
+                            <span className="text-muted small me-1">Tổng:</span>
+                            <strong className="fs-6 text-danger">
+                              {totalAmount.toLocaleString("vi-VN")} đ
+                            </strong>
+                          </div>
+
+                          
+                          <Button
+                            variant={isSelected ? "success" : "outline-success"}
+                            size="sm"
+                            className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1"
+                            onClick={() => handleToggleSelectOrder(order)}
+                          >
+                            <EyeIcon size={16} weight="bold" />
+                            <span>{isSelected ? "Đang xem" : "Xem chi tiết"}</span>
+                          </Button>
+
+                          
+                          {order.status === "PENDING" && (
+                            <Button
+                              variant="outline-danger"
+                              size="sm"
+                              className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1"
+                              onClick={() =>
+                                setCancelModal({ show: true, orderId: order.id })
+                              }
+                            >
+                              <XCircleIcon size={16} />
+                              <span>Hủy</span>
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                
+                {totalPages > 1 && (
+                  <div className="d-flex justify-content-center mt-3">
+                    <Pagination className="mb-0">
+                      <Pagination.Prev
+                        disabled={currentPage === 1}
+                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      />
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                        (pageNum) => (
+                          <Pagination.Item
+                            key={pageNum}
+                            active={pageNum === currentPage}
+                            onClick={() => setCurrentPage(pageNum)}
+                          >
+                            {pageNum}
+                          </Pagination.Item>
+                        ),
+                      )}
+                      <Pagination.Next
+                        disabled={currentPage === totalPages}
+                        onClick={() =>
+                          setCurrentPage((p) => Math.min(totalPages, p + 1))
+                        }
+                      />
+                    </Pagination>
+                  </div>
+                )}
+              </div>
+            </Col>
+
+            {selectedOrder && (
+              <Col lg={5} xl={5}>
+                <OrderDetailPanel
+                  order={selectedOrder}
+                  onClose={() => setSelectedOrder(null)}
+                  onCancelOrder={(id) =>
+                    setCancelModal({ show: true, orderId: id })
+                  }
+                />
+              </Col>
+            )}
+          </Row>
+        )}
+      </Container>
+
+      <Modal
+        show={cancelModal.show}
+        onHide={() =>
+          !isCancelling && setCancelModal({ show: false, orderId: null })
+        }
+        centered
+      >
+        <Modal.Header closeButton={!isCancelling}>
+          <Modal.Title className="fs-5 fw-bold text-danger d-flex align-items-center gap-2">
+            <XCircleIcon size={22} weight="bold" />
+            <span>Xác nhận hủy đơn hàng</span>
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          Bạn có chắc chắn muốn hủy đơn hàng{" "}
+          <strong>#{cancelModal.orderId}</strong> không? Thao tác này không thể
+          hoàn tác.
+        </Modal.Body>
+        <Modal.Footer>
+          <Button
+            variant="light"
+            disabled={isCancelling}
+            onClick={() => setCancelModal({ show: false, orderId: null })}
+          >
+            Đóng
+          </Button>
+          <Button
+            variant="danger"
+            disabled={isCancelling}
+            onClick={handleConfirmCancel}
+          >
+            {isCancelling ? (
+              <span className="d-inline-flex align-items-center gap-1.5">
+                <Spinner animation="border" size="sm" />
+                <span>Đang hủy...</span>
+              </span>
+            ) : (
+              "Xác nhận hủy đơn"
+            )}
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      <Footer />
+    </div>
+  );
+}
+
+export default OrderHistory;

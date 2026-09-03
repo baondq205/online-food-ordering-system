@@ -1,0 +1,42 @@
+.select-filter-wrap {
+  display: block;
+  width: 100%;
+  min-width: 150px;
+}
+
+.select-filter-control,
+.select-filter-wrap .form-select {
+  height: 42px;
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1px solid #dcd7d4;
+  background-color: #faf9f8;
+  padding: 0 36px 0 14px;
+  font-size: 14px;
+  color: var(--admin-text, #1f2937);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: none;
+}
+
+.select-filter-control:hover,
+.select-filter-wrap .form-select:hover {
+  border-color: #b8b2ae;
+  background-color: #ffffff;
+}
+
+.select-filter-control:focus,
+.select-filter-wrap .form-select:focus {
+  border-color: var(--admin-accent, #16a34a);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+  outline: none;
+}
+
+.select-filter-control option,
+.select-filter-wrap .form-select option {
+  color: #1f2937;
+  background-color: #ffffff;
+  padding: 8px 12px;
+}

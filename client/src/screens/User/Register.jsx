@@ -14,7 +14,7 @@ import {
   validatePhone,
   validatePassword,
 } from '../../utils/userValidation'
-import './Register.css'
+import './style/Register.css'
 
 function Register() {
   const navigate = useNavigate()

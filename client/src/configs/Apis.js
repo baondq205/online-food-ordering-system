@@ -128,40 +128,43 @@ export const ROLE_ENDPOINTS = {
 };
 
 export const DISH_ENDPOINTS = {
-  CREATE: "/dishes",
-  GET_DISHES: "/dishes",
-  UPDATE: (id) => `/dishes/${id}`,
+  DISHES: "/dishes",
+  DISH: (id) => `/dishes/${id}`,
+  REVIEWS: (id) => `/dishes/${id}/reviews`,
+  FAVORITES: (id) => `/dishes/${id}/favorites`
 };
 
 export const CATE_ENDPOINTS = {
-  CREATE: "/categories",
+  CATEGORIES: "/categories",
   GET_DISHES: (id) => `/categories/${id}/dishes`,
-  UPDATE: (id) => `/categories/${id}`,
-  DELETE: (id) => `/categories/${id}`,
+  CATEGORY: (id) => `/categories/${id}`,
 };
 
 export const CART_ENDPOINTS = {
-  GET_CARTS: "/carts",
-  ADD_OR_UPDATE: "/carts",
-  CLEAR_CART: "/carts",
+  CARTS: "/carts",
   UPDATE_CART: (id) => `/carts/${id}`,
   DELETE_ITEM: (id, itemId) => `/carts/${id}/items/${itemId}`,
   DELETE_CART: (id) => `/carts/${id}`,
 };
 
 export const ORDER_ENDPOINTS = {
-  CREATE: "/orders",
+  ORDER: "/orders",
   CANCEL: (id) => `/orders/${id}/cancel`,
+  UPDATE_STATUS: (id) => `/orders/${id}/status`,
+  SHIPPER_ACCEPT: (id) => `/orders/${id}/shipper/accept`,
+  SHIPPER_DECLINE: (id) => `/orders/${id}/shipper/decline`,
 };
 
 export const RESTAURANT_ENDPOINTS = {
   GET: "/restaurants",
   INFO: "/restaurants/info",
+  UPDATE_INFO: "/restaurants/info",
+  UPDATE_STATUS: "/restaurants/status",
   GET_RES: (id) => `/restaurants/${id}`,
   CREATE: "/restaurants",
   GET_CATES: (id) => `/restaurants/${id}/categories`,
   APPROVAL: (id) => `/restaurants/${id}/approval`,
-  GET_DISHES: (id) => `restaurant/${id}`
+  GET_DISHES: (id) => `restaurant/${id}`,
 };
 
 export const SHIPPER_ENDPOINTS = {
@@ -174,4 +177,12 @@ export const MAPBOX_ENDPOINTS = {
   SUGGEST: "/mapbox/suggest",
   RETRIEVE: (id) => `/mapbox/retrieve/${id}`,
   DIRECTION: "/mapbox/directions"
+}
+
+export const REVIEW_ENDPOINTS = {
+  REVIEW: (id) => `/review/${id}`,
+}
+
+export const CUSTOMER_ENDPOINTS = {
+  FAVORITE_DISHES: (id) => `/customers/${id}/favorite-dishes`,
 }

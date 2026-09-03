@@ -5,7 +5,7 @@ import Cookies from "js-cookie";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import brandLogo from "../../assets/bufu-food-logo.png";
 import { api, authApis, USER_ENDPOINTS } from "../../configs/Apis";
-import "./Login.css";
+import "./style/Login.css";
 import MySpinner from "../../components/MySpinner";
 import { useMyUser } from "../../contexts/MyUserContext";
 import CustomButton from "../../components/CustomButton";

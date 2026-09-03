@@ -15,6 +15,8 @@ public interface CartMapper {
     )
     @Mapping(source = "restaurant.id", target = "restaurantId")
     @Mapping(source = "restaurant.name", target = "restaurantName")
+    @Mapping(source = "restaurant.latitude", target = "restaurantLatitude")
+    @Mapping(source = "restaurant.longitude", target = "restaurantLongitude")
     CartResponse toResponse(Cart cart);
 
     default BigDecimal calculateTotalPrice(Cart cart) {

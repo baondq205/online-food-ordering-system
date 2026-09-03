@@ -1,5 +1,5 @@
 import { Image } from "react-bootstrap";
-import "./RestaurantInfo.css";
+import "./style/RestaurantInfo.css";
 
 function RestaurantInfo({ restaurant }) {
   return (

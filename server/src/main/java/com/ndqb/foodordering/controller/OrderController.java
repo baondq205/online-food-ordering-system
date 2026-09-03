@@ -1,23 +1,26 @@
 package com.ndqb.foodordering.controller;
 
+import java.math.BigDecimal;
 import java.security.Principal;
+import java.util.Map;
 
+import com.ndqb.foodordering.utils.PageableUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.ndqb.foodordering.dto.request.OrderRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.OrderResponse;
+import com.ndqb.foodordering.enums.OrderStatus;
 import com.ndqb.foodordering.pojo.Customer;
 import com.ndqb.foodordering.service.CustomerService;
+import com.ndqb.foodordering.service.OrderAssignmentService;
 import com.ndqb.foodordering.service.OrderService;
+import com.ndqb.foodordering.service.UserService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,6 +31,17 @@ import lombok.RequiredArgsConstructor;
 public class OrderController {
     private final OrderService orderService;
     private final CustomerService customerService;
+    private final OrderAssignmentService orderAssignmentService;
+    private final UserService userService;
+
+    @GetMapping
+    public ApiResponse<Page<OrderResponse>> list(@RequestParam Map<String, String> params, @RequestParam(defaultValue = "0") int page,
+                                                 @RequestParam(defaultValue = "10") int size,
+                                                 @RequestParam(defaultValue = "id") String sortBy,
+                                                 @RequestParam(defaultValue = "desc") String sortDir) {
+        Pageable pageable = PageableUtil.creatPageable(page, size, sortBy, sortDir);
+        return ApiResponse.success("Tải danh sách đơn hàng thành công", orderService.getOrders(params, pageable));
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -38,9 +52,30 @@ public class OrderController {
     }
 
     @PutMapping("/{id}/cancel")
-    public ApiResponse<OrderResponse> cancel(Principal principal, @PathVariable(value = "id") Long id) {
+    public ApiResponse<OrderResponse> cancel(Principal principal, @PathVariable Long id) {
         Customer customer = customerService.getCustomerByUserName(principal.getName()); 
         OrderResponse response = orderService.cancelOrder(customer.getId(), id);
         return ApiResponse.success("Hủy đơn thành công", response);
+    }
+
+    @PutMapping("/{id}")
+    public ApiResponse<OrderResponse> updateStatus(@PathVariable Long id,
+            @RequestParam OrderStatus status) {
+        OrderResponse response = orderService.updateStatus(id, status);
+        return ApiResponse.success("Cập nhật trạng thái đơn hàng thành công", response);
+    }
+
+    @PostMapping("/{id}/shipper/accept")
+    public ApiResponse<Void> acceptShipper(@PathVariable Long id, Principal principal) {
+        Long shipperId = userService.getUserByUsername(principal.getName()).getId();
+        orderAssignmentService.acceptAssignment(id, shipperId);
+        return ApiResponse.success("Nhận đơn thành công", null);
+    }
+
+    @PostMapping("/{id}/shipper/decline")
+    public ApiResponse<Void> declineShipper(@PathVariable Long id, Principal principal) {
+        Long shipperId = userService.getUserByUsername(principal.getName()).getId();
+        orderAssignmentService.declineAssignment(id, shipperId);
+        return ApiResponse.success("Đã từ chối đơn", null);
     }
 }

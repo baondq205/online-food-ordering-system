@@ -30,12 +30,12 @@ export const adminNavLinks = [
 
 export const merchantNavLinks = [
   ["Tổng quan", "/merchant", SquaresFourIcon],
+  ["Thông tin quán", "/merchant/restaurant-info", StorefrontIcon],
   ["Thực đơn", "/merchant/foods", BowlFoodIcon],
   ["Đơn hàng", "/merchant/orders", ReceiptIcon],
   ["Khuyến mãi", "/merchant/promotions", TicketIcon],
   ["Đánh giá", "/merchant/reviews", StarAndCrescentIcon],
   ["Doanh thu", "/merchant/revenue", ChartBarHorizontalIcon],
-  ["Thông tin quán", "/merchant/restaurant", StorefrontIcon],
 ];
 
 export default function SidebarContent({

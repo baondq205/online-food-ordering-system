@@ -12,15 +12,14 @@ import java.math.BigDecimal;
 @Table(name = "wallet")
 public class Wallet {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 
     @Column(name = "balance", precision = 15)
-    private BigDecimal balance;
-
-
+    private BigDecimal balance =  BigDecimal.ZERO;
 }

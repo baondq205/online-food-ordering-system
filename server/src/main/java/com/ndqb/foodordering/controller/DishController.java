@@ -3,12 +3,18 @@ package com.ndqb.foodordering.controller;
 import com.ndqb.foodordering.dto.request.DishRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.DishResponse;
+import com.ndqb.foodordering.dto.response.FavoriteDishResponse;
+import com.ndqb.foodordering.dto.response.FoodReviewResponse;
 import com.ndqb.foodordering.service.DishService;
+import com.ndqb.foodordering.service.FavoriteDishService;
+import com.ndqb.foodordering.service.FoodReviewService;
 import com.ndqb.foodordering.utils.PageableUtil;
 
 import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
+import java.security.Principal;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
@@ -24,6 +30,8 @@ import org.springframework.web.multipart.MultipartFile;
 @CrossOrigin
 public class DishController {
     private final DishService dishService;
+    private final FoodReviewService foodReviewService;
+    private final FavoriteDishService favoriteDishService;
 
     @GetMapping
     public ApiResponse<Page<DishResponse>> list(@RequestParam Map<String, String> params,
@@ -34,6 +42,12 @@ public class DishController {
 
         Pageable pageable = PageableUtil.creatPageable(page, size, sortBy, sortDir);
         return ApiResponse.success(dishService.getDishes(params, pageable));
+    }
+
+    @GetMapping("/{id}")
+    public ApiResponse<DishResponse> retrieve(@PathVariable Long id) {
+        return ApiResponse.success("Tải thông tin món ăn thành công",
+                dishService.getDishDTOById(id));
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -51,4 +65,32 @@ public class DishController {
         return ApiResponse.success("Cập nhật món thành công",
                 dishService.updateDish(id, request, image));
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public ApiResponse<Void> delete(@PathVariable Long id) {
+        dishService.deleteDishById(id);
+        return ApiResponse.success(null);
+    }
+
+    @GetMapping("/{id}/reviews")
+    public ApiResponse<List<FoodReviewResponse>> getReviews(@PathVariable Long id) {
+        return ApiResponse.success("Tải danh sách đánh giá thành công",
+                foodReviewService.getReviewByDishId(id));
+    }
+
+    @PostMapping("/{id}/favorites")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<FavoriteDishResponse> addFavorite(@PathVariable Long id, Principal principal) {
+        return ApiResponse.created("Đã thêm vào yêu thích",
+                favoriteDishService.addToFavorite(id, principal.getName()));
+    }
+
+    @DeleteMapping("/{id}/favorites")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public ApiResponse<Void> removeFavorite(@PathVariable Long id, Principal principal) {
+        favoriteDishService.deleteFavoriteDishByDishId(principal.getName(), id);
+        return ApiResponse.success(null);
+    }
+
 }

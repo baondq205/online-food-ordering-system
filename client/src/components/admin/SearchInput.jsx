@@ -1,9 +1,10 @@
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Form } from "react-bootstrap";
+import "./style/SearchInput.css";
 
-function SearchInput({ value, onChange, placeholder = "Tìm kiếm" }) {
+function SearchInput({ value, onChange, placeholder = "Tìm kiếm", className = "" }) {
   return (
-    <div className="admin-search">
+    <div className={`search-input-wrap ${className}`.trim()}>
       <MagnifyingGlassIcon size={18} aria-hidden="true" />
       <Form.Control
         value={value}
@@ -15,3 +16,4 @@ function SearchInput({ value, onChange, placeholder = "Tìm kiếm" }) {
 }
 
 export default SearchInput;
+

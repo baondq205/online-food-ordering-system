@@ -3,6 +3,7 @@ package com.ndqb.foodordering.pojo;
 import java.util.List;
 
 import com.ndqb.foodordering.enums.ApprovalStatus;
+import com.ndqb.foodordering.enums.ShipperStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -41,7 +42,7 @@ public class Shipper {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", columnDefinition = "shipper_status")
-    private ApprovalStatus approvalStatus;
+    private ShipperStatus status;
 
     @OneToMany(mappedBy = "shipper", fetch = FetchType.LAZY)
     private List<Order> orders;

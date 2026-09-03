@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @Table(name = "food_review")
 public class FoodReview {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 
@@ -21,6 +22,9 @@ public class FoodReview {
 
     @Column(name = "comment", length = Integer.MAX_VALUE)
     private String comment;
+
+    @Column(name = "\"imageUrl\"", length = Integer.MAX_VALUE)
+    private String imageUrl;
 
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at", nullable = false)

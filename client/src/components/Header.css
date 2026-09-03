@@ -1,11 +1,12 @@
 .site-header {
-  --brand: var(--color-primary, #16A34A);
+  --header-accent: var(--color-primary, #16a34a);
+  --brand: var(--header-accent);
   --ink: var(--color-text, #111827);
   min-height: 72px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-  background: linear-gradient(90deg, #15803D 0%, #16A34A 100%);
-  color: #ffffff;
-  box-shadow: 0 2px 14px rgba(22, 163, 74, 0.2);
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
 }
 
 .site-header-inner {
@@ -15,10 +16,8 @@
 .site-brand {
   display: inline-flex;
   align-items: center;
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 4px 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  padding: 4px 0;
   line-height: 0;
   transition: transform 180ms ease;
 }
@@ -85,7 +84,7 @@
 .main-nav .nav-link {
   position: relative;
   padding: 8px 14px !important;
-  color: rgba(255, 255, 255, 0.88) !important;
+  color: var(--color-text-secondary, #6b7280) !important;
   font-size: 14px;
   font-weight: 600;
   border-radius: 12px;
@@ -93,14 +92,14 @@
 }
 
 .main-nav .nav-link:hover {
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.16);
+  color: var(--header-accent) !important;
+  background: var(--color-primary-light, #dcfce7);
 }
 
 .main-nav .nav-link.active {
-  color: #ffffff !important;
+  color: var(--header-accent) !important;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.2);
+  background: transparent;
 }
 
 .main-nav .nav-link.active::after {
@@ -110,8 +109,27 @@
   left: 14px;
   height: 3px;
   border-radius: 3px;
-  background: var(--color-secondary, #FACC15);
+  background: var(--header-accent);
   content: '';
+}
+
+/* Highlight the selected in-page destination while leaving the Home link neutral. */
+.main-nav.is-section-active .nav-link.active {
+  color: var(--color-text-secondary, #6b7280) !important;
+  font-weight: 600;
+  background: transparent;
+}
+
+.main-nav.is-section-active .nav-link.active::after {
+  display: none;
+}
+
+.main-nav.section-nearest-restaurants .nav-link[href="/#nearest-restaurants"],
+.main-nav.section-popular-dishes .nav-link[href="/#popular-dishes"],
+.main-nav.section-deals .nav-link[href="/#deals"] {
+  color: var(--header-accent) !important;
+  font-weight: 700;
+  background: transparent;
 }
 
 .header-actions {
@@ -120,64 +138,99 @@
   gap: 12px;
 }
 
-.login-action.btn-link {
+.login-action {
   display: inline-flex;
   align-items: center;
-  padding: 8px 18px;
+  justify-content: center;
+  padding: 8px 20px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--color-primary, #16a34a) !important;
+  background: var(--color-primary, #16a34a) !important;
   color: #ffffff !important;
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
+  box-shadow: 0 2px 8px rgba(var(--color-primary-rgb, 22, 163, 74), 0.25);
   transition: all 180ms ease;
 }
 
-.login-action.btn-link:hover {
-  background: #ffffff !important;
-  color: var(--color-primary, #16A34A) !important;
-  border-color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+.login-action:hover,
+.login-action:focus {
+  background: var(--color-primary-hover, #15803d) !important;
+  border-color: var(--color-primary-hover, #15803d) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(var(--color-primary-rgb, 22, 163, 74), 0.35);
+  transform: translateY(-1px);
+}
+
+.login-action:active {
+  background: var(--color-primary-active, #166534) !important;
+  border-color: var(--color-primary-active, #166534) !important;
+  transform: translateY(0);
 }
 
 .btn-header-cart {
-  display: flex !important;
+  position: relative !important;
+  display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px !important;
-  min-height: 42px !important;
-  max-width: 42px !important;
-  max-height: 42px !important;
-  border-radius: 12px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
   border: none !important;
-  background: rgba(255, 255, 255, 0.16) !important;
-  color: #ffffff !important;
+  background: transparent !important;
+  color: var(--header-accent) !important;
   box-shadow: none !important;
   padding: 0 !important;
   margin: 0 !important;
   line-height: 1 !important;
   transition: all 180ms ease;
   flex-shrink: 0;
+  cursor: pointer;
+}
+
+.header-cart-badge {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  background-color: #ef4444 !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  border-radius: 999px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 4px !important;
+  line-height: 1 !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
 }
 
 .btn-header-cart svg {
   display: block !important;
   margin: auto !important;
   flex-shrink: 0;
+  transition: transform 180ms ease, color 180ms ease;
 }
 
-.btn-header-cart:hover {
-  background: rgba(255, 255, 255, 0.28) !important;
-  color: #ffffff !important;
-  transform: translateY(-1px);
+.btn-header-cart:hover,
+.btn-header-cart:focus {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--color-primary-hover, #15803d) !important;
+  transform: scale(1.1);
 }
 
 .btn-header-cart:active {
-  transform: translateY(0);
-  background: rgba(255, 255, 255, 0.22) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: scale(0.95);
 }
 
 .btn-cart.cart-action {
@@ -208,15 +261,15 @@
 }
 
 .navbar-toggler {
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  background: rgba(255, 255, 255, 0.15) !important;
+  border: 1px solid #bbf7d0 !important;
+  background: var(--color-primary-light, #dcfce7) !important;
   border-radius: 12px !important;
   padding: 6px 10px !important;
   box-shadow: none !important;
 }
 
 .navbar-toggler-icon {
-  filter: brightness(0) invert(1);
+  filter: invert(47%) sepia(68%) saturate(631%) hue-rotate(93deg) brightness(91%) contrast(88%);
 }
 
 .user-dropdown {
@@ -229,10 +282,10 @@
   gap: 9px;
   min-height: 42px;
   padding: 4px 14px 4px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--color-border, #e5e7eb);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: #ffffff;
+  color: var(--ink);
   font-size: 14px;
   font-weight: 600;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
@@ -242,10 +295,10 @@
 .user-menu-toggle.btn:hover,
 .user-menu-toggle.btn:focus,
 .show > .user-menu-toggle.btn {
-  border-color: rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.26);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  border-color: #86efac;
+  background: var(--color-primary-light, #dcfce7);
+  color: var(--header-accent);
+  box-shadow: 0 4px 14px rgba(var(--color-primary-rgb, 22, 163, 74), 0.12);
 }
 
 .user-menu-toggle.btn::after {
@@ -258,8 +311,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #ffffff;
-  color: var(--color-primary, #16A34A);
+  background: var(--color-primary-light, #dcfce7);
+  color: var(--header-accent);
   font-size: 14px;
   font-weight: 800;
   text-transform: uppercase;
@@ -271,18 +324,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .caret-icon {
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--color-text-secondary, #6b7280);
   transition: transform 180ms ease, color 180ms ease;
 }
 
 .show .caret-icon,
 .user-menu-toggle.btn:hover .caret-icon {
   transform: rotate(180deg);
-  color: #ffffff;
+  color: var(--header-accent);
 }
 
 .user-dropdown-menu.dropdown-menu {
@@ -363,6 +416,6 @@
     justify-content: space-between;
     margin-top: 12px;
     padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid var(--color-border, #e5e7eb);
   }
 }
