@@ -28,8 +28,8 @@ public class WalletServiceImpl implements WalletService {
 
     @Override
     @Transactional
-    public WalletResponse getWalletByUserId(Long userId) {
-        Wallet wallet = walletRepository.findWalletByUserId(userId)
+    public WalletResponse getWalletByUserName(String username) {
+        Wallet wallet = walletRepository.findWalletByUser_Username(username)
                 .orElseThrow(() -> new ResourceNotFoundException("Ví không tồn tại"));
         return walletMapper.toResponse(wallet);
     }

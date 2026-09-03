@@ -30,7 +30,7 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<UserResponse> createUser(@Valid @RequestBody UserRequest request) {
-        return ApiResponse.created("Tạo tài khoản thành công!", userService.createUser(request));
+        return ApiResponse.created("Tạo tài khoản thành công!", userService.registerUser(request));
     }
 
     @PostMapping("/login")

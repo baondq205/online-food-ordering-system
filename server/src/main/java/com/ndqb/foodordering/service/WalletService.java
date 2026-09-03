@@ -6,6 +6,6 @@ import com.ndqb.foodordering.pojo.Wallet;
 
 public interface WalletService {
     void createWallet(User user);
-    WalletResponse getWalletByUserId(Long userId);
+    WalletResponse getWalletByUserName(String username);
     Wallet getWalletById(Long id);
 }

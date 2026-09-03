@@ -77,7 +77,12 @@ public class OrderServiceImpl implements OrderService {
         order.setDeliveryDistance(request.getDeliveryDistance());
         order.setDeliveryFee(calculateDeliveryFee(request.getDeliveryDistance()));
         order.setOrderedAt(LocalDateTime.now());
-        order.setStatus(OrderStatus.PENDING);
+
+        if (PaymentMethod.valueOf(request.getPaymentMethod()).equals(PaymentMethod.COD)){
+            order.setStatus(OrderStatus.CONFIRMED);
+        } else {
+            order.setStatus(OrderStatus.PENDING);
+        }
 
         order = orderRepository.saveAndFlush(order);
 

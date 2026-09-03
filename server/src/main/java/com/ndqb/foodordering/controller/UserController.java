@@ -87,10 +87,4 @@ public class UserController {
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
-
-    @GetMapping("/{id}/wallets")
-    public ApiResponse<WalletResponse> getWallets(@PathVariable Long id) {
-        return ApiResponse.success("Tải ví thành công",
-                walletService.getWalletByUserId(id));
-    }
 }
