@@ -186,3 +186,10 @@ export const REVIEW_ENDPOINTS = {
 export const CUSTOMER_ENDPOINTS = {
   FAVORITE_DISHES: (id) => `/customers/${id}/favorite-dishes`,
 }
+
+export const PAYMENT_ENDPOINTS = {
+  VNPAY_RETURN: "/payments/vnpay/payment-return",
+  VNPAY_INVOICE: (id) => `/payments/vnpay/invoices/${id}`,
+  VNPAY_WALLET_TOPUP: "/payments/vnpay/wallet-topups",
+};
+
