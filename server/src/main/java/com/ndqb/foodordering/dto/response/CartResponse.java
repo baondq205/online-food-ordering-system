@@ -12,6 +12,8 @@ public class CartResponse {
     private Long id;
     private Long restaurantId;
     private String restaurantName;
+    private BigDecimal restaurantLatitude;
+    private BigDecimal restaurantLongitude;
     private List<CartItemResponse> cartItems;
     private BigDecimal totalPrice;
 }

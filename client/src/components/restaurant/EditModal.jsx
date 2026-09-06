@@ -5,7 +5,7 @@ import {
   FloppyDiskIcon,
 } from "@phosphor-icons/react";
 import CustomButton from "../CustomButton";
-import "./EditModal.css";
+import "./style/EditModal.css";
 
 /**
  * EditModal - Component modal form dùng chung cho thêm mới / chỉnh sửa dữ liệu

@@ -3,9 +3,12 @@ package com.ndqb.foodordering.pojo;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -23,4 +26,9 @@ public class Customer {
 
     @OneToMany(mappedBy = "customer")
     private List<Cart> carts = new ArrayList<>();
+
+    @OneToMany(mappedBy = "customer")
+    private Set<FavoriteDish> favoriteDishes = new LinkedHashSet<>();
+
+
 }

@@ -1,11 +1,13 @@
 package com.ndqb.foodordering.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.Builder;
 import lombok.Data;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -18,14 +20,15 @@ public class ApiResponse<T> {
     private T data;
     private String error;
     private Object errors;
-    private Instant timestamp;
+    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
+    private LocalDateTime timestamp;
 
     public static <T> ApiResponse<T> success(T data) {
         return ApiResponse.<T>builder()
                 .success(true)
                 .status(200)
                 .data(data)
-                .timestamp(Instant.now())
+                .timestamp(LocalDateTime.now())
                 .build();
     }
 
@@ -35,7 +38,7 @@ public class ApiResponse<T> {
                 .status(200)
                 .message(message)
                 .data(data)
-                .timestamp(Instant.now())
+                .timestamp(LocalDateTime.now())
                 .build();
     }
 
@@ -45,7 +48,7 @@ public class ApiResponse<T> {
                 .status(201)
                 .message(message)
                 .data(data)
-                .timestamp(Instant.now())
+                .timestamp(LocalDateTime.now())
                 .build();
     }
 
@@ -55,7 +58,7 @@ public class ApiResponse<T> {
                 .status(status)
                 .message(message)
                 .error(errorDetail)
-                .timestamp(Instant.now())
+                .timestamp(LocalDateTime.now())
                 .build();
     }
 
@@ -65,7 +68,7 @@ public class ApiResponse<T> {
                 .status(status)
                 .message(message)
                 .errors(fieldErrors)
-                .timestamp(Instant.now())
+                .timestamp(LocalDateTime.now())
                 .build();
     }
 }

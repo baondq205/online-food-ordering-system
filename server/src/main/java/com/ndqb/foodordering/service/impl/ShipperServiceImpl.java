@@ -2,6 +2,16 @@ package com.ndqb.foodordering.service.impl;
 
 import java.util.List;
 
+import com.ndqb.foodordering.dto.request.ShipperRequest;
+import com.ndqb.foodordering.dto.response.ShipperResponse;
+import com.ndqb.foodordering.exception.ResourceNotFoundException;
+import com.ndqb.foodordering.mapper.ShipperMapper;
+import com.ndqb.foodordering.pojo.Shipper;
+import com.ndqb.foodordering.pojo.User;
+import com.ndqb.foodordering.repository.ShipperRepository;
+import com.ndqb.foodordering.service.CloudinaryService;
+import com.ndqb.foodordering.service.RoleService;
+import com.ndqb.foodordering.service.UserService;
 import org.springframework.data.geo.Distance;
 import org.springframework.data.geo.GeoResult;
 import org.springframework.data.geo.GeoResults;
@@ -15,6 +25,8 @@ import org.springframework.stereotype.Service;
 import com.ndqb.foodordering.service.ShipperService;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +35,43 @@ public class ShipperServiceImpl implements ShipperService {
     private static final String HEARBEAT_KEY = "shipper:location-updated-at";
 
     private final StringRedisTemplate redisTemplate;
+    private final UserService userService;
+    private final RoleService roleService;
+    private final CloudinaryService cloudinaryService;
+    private final ShipperRepository shipperRepository;
+    private final ShipperMapper shipperMapper;
+
+    @Override
+    @Transactional
+    public ShipperResponse registerShipper(String username, ShipperRequest shipperRequest, MultipartFile avatar) {
+        User user =  userService.getUserEntityByUsername(username);
+        user.getRoles().add(roleService.getRoleByName("SHIPPER"));
+        user.setAddress(shipperRequest.getAddress());
+        if (avatar != null && !avatar.isEmpty()) {
+            try {
+                user.setAvatar(cloudinaryService.upLoadImage(avatar));
+            } catch (Exception exception) {
+                throw new RuntimeException("Không thể tải ảnh đại diện", exception);
+            }
+        }
+
+        Shipper shipper = new Shipper();
+        shipper.setUser(user);
+        shipper.setCccd(shipperRequest.getCccd());
+        shipper.setPlateNumber(shipperRequest.getPlateNumber());
+
+        shipper = shipperRepository.save(shipper);
+        return shipperMapper.toResponse(shipper);
+    }
+
+    @Override
+    @Transactional
+    public ShipperResponse updateApproval(Long id) {
+        Shipper shipper = shipperRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Shipper không tồn tại"));
+        shipper.setIsActive(!shipper.getIsActive());
+        return shipperMapper.toResponse(shipperRepository.save(shipper));
+    }
 
     @Override
     public void updateLocation(Long shipperId, double latitude, double longitude) {
@@ -75,4 +124,16 @@ public class ShipperServiceImpl implements ShipperService {
         redisTemplate.opsForZSet().remove(HEARBEAT_KEY, id);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public ShipperResponse getCurrentShipper(String username) {
+        User user = userService.getUserEntityByUsername(username);
+        Shipper shipper = shipperRepository.findById(user.getId()).orElse(null);
+        if (shipper != null) {
+            return shipperMapper.toResponse(shipper);
+        }
+        ShipperResponse response = new ShipperResponse();
+        response.setUser(userService.getUserByUsername(username));
+        return response;
+    }
 }

@@ -58,5 +58,4 @@ public class Order {
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "pricing_id", nullable = false)
     private DeliveryPricing deliveryPricing;
-
 }

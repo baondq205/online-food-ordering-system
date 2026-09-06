@@ -2,13 +2,13 @@ package com.ndqb.foodordering.controller;
 
 import java.security.Principal;
 
+import com.ndqb.foodordering.dto.request.ShipperRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.ndqb.foodordering.dto.response.ShipperResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
 import com.ndqb.foodordering.dto.request.ShipperLocationRequest;
 import com.ndqb.foodordering.dto.response.UserResponse;
@@ -17,6 +17,7 @@ import com.ndqb.foodordering.service.UserService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/shippers")
@@ -25,6 +26,21 @@ import lombok.RequiredArgsConstructor;
 public class ShipperController {
     private final ShipperService shipperService;
     private final UserService userService;
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<ShipperResponse> create(@ModelAttribute ShipperRequest shipperRequest,
+                                               Principal principal,
+                                               @RequestParam MultipartFile avatar) {
+        return ApiResponse.created("Đăng ký shipper thành công",
+                shipperService.registerShipper(principal.getName(),shipperRequest,avatar));
+    }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasAuthority('APPROVE_SHIPPER')")
+    public ApiResponse<ShipperResponse> updateApproval(@PathVariable Long id) {
+        return ApiResponse.success(shipperService.updateApproval(id));
+    }
 
     @PutMapping("/location")
     public ApiResponse<Void> updateLocation(Principal principal, @Valid @RequestBody ShipperLocationRequest request) {
@@ -38,5 +54,11 @@ public class ShipperController {
         UserResponse user = userService.getUserByUsername(principal.getName());
         shipperService.markOffline(user.getId());
         return ApiResponse.success("Cập nhật trạng thái offline thành công", null);
+    }
+
+    @GetMapping("/me")
+    public ApiResponse<ShipperResponse> getMyProfile(Principal principal) {
+        return ApiResponse.success("Lấy thông tin shipper thành công",
+                shipperService.getCurrentShipper(principal.getName()));
     }
 }

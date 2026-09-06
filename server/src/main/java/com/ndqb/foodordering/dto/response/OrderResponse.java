@@ -18,27 +18,23 @@ import lombok.Setter;
 @AllArgsConstructor
 public class OrderResponse {
     private Long id;
+    private Long customerId;
     private String customerName;
+    private String customerPhone;
+    private String customerAvatar;
+    private Long shipperId;
     private String shipperName;
+    private String shipperPhone;
+    private String shipperAvatar;
     @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime orderedAt;
     @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime deliveredAt;
     private String note;
     private BigDecimal deliveryFee;
+    private BigDecimal orderFee;
     private OrderStatus status;
     private List<OrderDetailResponse> orderDetails;
-
-    public String getOrderFee() {
-        if (orderDetails == null) {
-            return BigDecimal.ZERO.toPlainString();
-        }
-
-        BigDecimal total = orderDetails.stream()
-                .map(OrderDetailResponse::getPrice)
-                .filter(java.util.Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        return total.toPlainString();
-    }
+    private Boolean isRated;
+    private Short shipperRating;
 }

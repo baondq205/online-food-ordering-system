@@ -1,10 +1,67 @@
 package com.ndqb.foodordering.service.impl;
 
+import com.ndqb.foodordering.dto.response.InvoiceResponse;
+import com.ndqb.foodordering.enums.PaymentMethod;
+import com.ndqb.foodordering.enums.PaymentStatus;
+import com.ndqb.foodordering.exception.ResourceNotFoundException;
+import com.ndqb.foodordering.mapper.InvoiceMapper;
+import com.ndqb.foodordering.pojo.Invoice;
+import com.ndqb.foodordering.pojo.Order;
+import com.ndqb.foodordering.repository.InvoiceRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import com.ndqb.foodordering.service.InvoiceService;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Service
+@RequiredArgsConstructor
 public class InvoiceServiceImpl implements InvoiceService {
 
+    private final InvoiceRepository invoiceRepository;
+    private final InvoiceMapper invoiceMapper;
+
+    @Override
+    @Transactional
+    public void createInvoice(Order order, BigDecimal amount, PaymentMethod paymentMethod) {
+        Invoice invoice = new Invoice();
+        invoice.setOrder(order);
+        invoice.setAmount(amount);
+        invoice.setPaymentMethod(paymentMethod);
+
+        invoiceRepository.save(invoice);
+    }
+
+    @Override
+    @Transactional
+    public Invoice getInvoiceById(Long invoiceId) {
+        return invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Hóa đơn không tồn tại"));
+    }
+
+    @Override
+    @Transactional
+    public InvoiceResponse changePaymentMethod(Long invoiceId, String paymentMethod) {
+        Invoice invoice = this.getInvoiceById(invoiceId);
+        if (invoice.getPaymentStatus().equals(PaymentStatus.PAID)){
+            throw new IllegalArgumentException("Hóa đơn đã thanh toán không thể đổi phương thức");
+        }
+        invoice.setPaymentMethod(PaymentMethod.valueOf(paymentMethod));
+        return invoiceMapper.toResponse(invoice);
+    }
+
+    @Override
+    @Transactional
+    public InvoiceResponse payInvoice(Long invoiceId) {
+        Invoice invoice = this.getInvoiceById(invoiceId);
+        if (invoice.getPaymentStatus().equals(PaymentStatus.PAID)){
+            throw new IllegalArgumentException("Hóa được đã thanh toán rồi");
+        }
+        invoice.setPaymentStatus(PaymentStatus.PAID);
+        invoice.setPaidAt(LocalDateTime.now());
+        return invoiceMapper.toResponse(invoice);
+    }
 }

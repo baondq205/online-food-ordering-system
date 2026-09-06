@@ -2,10 +2,12 @@ package com.ndqb.foodordering.service.impl;
 
 import com.ndqb.foodordering.dto.request.MenuCategoryRequest;
 import com.ndqb.foodordering.dto.response.MenuCategoryResponse;
+import com.ndqb.foodordering.exception.CategoryNotEmptyException;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.MenuCategoryMapper;
 import com.ndqb.foodordering.pojo.MenuCategory;
 import com.ndqb.foodordering.pojo.Restaurant;
+import com.ndqb.foodordering.repository.DishRepository;
 import com.ndqb.foodordering.repository.MenuCategoryRepository;
 import com.ndqb.foodordering.service.MenuCategoryService;
 import com.ndqb.foodordering.service.RestaurantService;
@@ -22,6 +24,7 @@ public class MenuCategoryServiceImpl implements MenuCategoryService {
     private final RestaurantService restaurantService;
     private final MenuCategoryRepository menuCategoryRepository;
     private final MenuCategoryMapper menuCategoryMapper;
+    private final DishRepository dishRepository;
 
     @Override
     public MenuCategoryResponse createCategory(MenuCategoryRequest request) {
@@ -36,10 +39,18 @@ public class MenuCategoryServiceImpl implements MenuCategoryService {
     }
 
     @Override
+    @Transactional
     public void deleteCategory(Long cateId) {
         MenuCategory cate = menuCategoryRepository.findById(cateId)
                 .orElseThrow(() -> new ResourceNotFoundException("Danh mục không tồn tại"));
-        menuCategoryRepository.delete(cate);
+
+        boolean hasDishes = dishRepository.existsByCategory(cate);
+
+        if (hasDishes) {
+            throw new CategoryNotEmptyException("Không thể xóa danh mục có món ăn!");
+        } else {
+            menuCategoryRepository.delete(cate);
+        }
     }
 
     @Override

@@ -19,23 +19,18 @@ export const adminNavLinks = [
   ["Người dùng", "/admin/users", UsersFourIcon],
   ["Đơn hàng", "/admin/orders", ReceiptIcon],
   ["Nhà hàng", "/admin/restaurants", StorefrontIcon],
-  ["Món ăn", "/admin/foods", BowlFoodIcon],
   ["Shipper", "/admin/shippers", MotorcycleIcon],
   ["Khuyến mãi", "/admin/promotions", TicketIcon],
-  ["Ví và giao dịch", "/admin/transactions", WalletIcon],
-  ["Đánh giá", "/admin/reviews", StarAndCrescentIcon],
   ["Vai trò và quyền hạn", "/admin/permissions", ShieldCheckIcon],
-  ["Báo cáo thống kê", "/admin/reports", ChartBarHorizontalIcon],
 ];
 
 export const merchantNavLinks = [
   ["Tổng quan", "/merchant", SquaresFourIcon],
+  ["Thông tin quán", "/merchant/restaurant-info", StorefrontIcon],
   ["Thực đơn", "/merchant/foods", BowlFoodIcon],
   ["Đơn hàng", "/merchant/orders", ReceiptIcon],
   ["Khuyến mãi", "/merchant/promotions", TicketIcon],
-  ["Đánh giá", "/merchant/reviews", StarAndCrescentIcon],
   ["Doanh thu", "/merchant/revenue", ChartBarHorizontalIcon],
-  ["Thông tin quán", "/merchant/restaurant", StorefrontIcon],
 ];
 
 export default function SidebarContent({

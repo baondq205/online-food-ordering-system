@@ -1,19 +1,67 @@
+import { useCallback, useEffect, useState } from "react";
 import { Dropdown } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import {
   CaretDownIcon,
+  HeartIcon,
   NewspaperClippingIcon,
   ReceiptIcon,
   ShieldCheckIcon,
   ShoppingBagIcon,
   SignOutIcon,
   UserIcon,
+  WalletIcon,
+  PlusCircleIcon,
+  ClockCounterClockwiseIcon,
 } from "@phosphor-icons/react";
 import { useMyUser } from "../contexts/MyUserContext";
+import { authApis, WALLET_ENDPOINTS } from "../configs/Apis";
+import TopUpModal from "./wallet/TopUpModal";
+
+const formatVND = (amount) => {
+  if (amount === undefined || amount === null) return "0 đ";
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+  }).format(amount);
+};
 
 function UserMenu() {
   const navigate = useNavigate();
   const { user, dispatch } = useMyUser();
+  const [wallet, setWallet] = useState(null);
+  const [showTopUpModal, setShowTopUpModal] = useState(false);
+
+  const fetchWallet = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await authApis.get(WALLET_ENDPOINTS.GET_WALLET);
+      const data = res?.data || res;
+      setWallet(data);
+    } catch {
+      // Wallet fetch fail shouldn't break user menu
+    }
+  }, [user]);
+
+  useEffect(() => {
+    let ignore = false;
+    const loadWallet = async () => {
+      if (!user) return;
+      try {
+        const res = await authApis.get(WALLET_ENDPOINTS.GET_WALLET);
+        const data = res?.data || res;
+        if (!ignore) {
+          setWallet(data);
+        }
+      } catch {
+        // Ignore silent failure
+      }
+    };
+    loadWallet();
+    return () => {
+      ignore = true;
+    };
+  }, [user]);
 
   if (!user) return null;
 
@@ -29,66 +77,125 @@ function UserMenu() {
   };
 
   return (
-    <Dropdown align="end" className="user-dropdown">
-      <Dropdown.Toggle
-        variant="light"
-        className="admin-account user-menu-toggle"
-      >
-        <div className="user-avatar-badge">
-          {getInitial(user.fullName || user.username)}
-        </div>
-        <span className="user-name">{user.fullName || user.username}</span>
-        <CaretDownIcon size={14} weight="bold" className="caret-icon" />
-      </Dropdown.Toggle>
-
-      <Dropdown.Menu className="user-dropdown-menu">
-        <div className="user-dropdown-header">
-          <strong>{user.fullName || user.username}</strong>
-          {user.email && <small>{user.email}</small>}
-        </div>
-        <Dropdown.Divider />
-        <Dropdown.Item as={Link} to="/profile" className="dropdown-action-item">
-          <UserIcon size={18} weight="regular" />
-          <span>Thông tin cá nhân</span>
-        </Dropdown.Item>
-        <Dropdown.Item as={Link} to="/orders" className="dropdown-action-item">
-          <ReceiptIcon size={18} weight="regular" />
-          <span>Đơn hàng của tôi</span>
-        </Dropdown.Item>
-        <Dropdown.Item
-          as={Link}
-          to="/register-restaurant"
-          className="dropdown-action-item"
+    <>
+      <Dropdown align="end" className="user-dropdown">
+        <Dropdown.Toggle
+          variant="light"
+          className="admin-account user-menu-toggle"
         >
-          <NewspaperClippingIcon size={18} />
-          <span>Đăng ký kinh doanh</span>
-        </Dropdown.Item>
-        {(user.role === "ADMIN" || user.roles?.includes("ADMIN")) && (
-          <Dropdown.Item as={Link} to="/admin" className="dropdown-action-item">
-            <ShieldCheckIcon size={18} weight="regular" />
-            <span>Trang quản trị</span>
+          <div className="user-avatar-badge">
+            {getInitial(user.fullName || user.username)}
+          </div>
+          <span className="user-name">{user.fullName || user.username}</span>
+          {wallet?.balance !== undefined && (
+            <span className="user-wallet-pill d-none d-sm-inline-flex" title="Số dư ví BUFU">
+              <WalletIcon size={13} weight="fill" />
+              <span>{formatVND(wallet.balance)}</span>
+            </span>
+          )}
+          <CaretDownIcon size={14} weight="bold" className="caret-icon" />
+        </Dropdown.Toggle>
+
+        <Dropdown.Menu className="user-dropdown-menu">
+          <div className="user-dropdown-header">
+            <strong>{user.fullName || user.username}</strong>
+            {user.email && <small>{user.email}</small>}
+          </div>
+
+          {/* Prominent Wallet Card inside Dropdown */}
+          <div className="user-dropdown-wallet-card">
+            <div
+              className="user-dropdown-wallet-info"
+              role="button"
+              onClick={() => navigate("/wallet")}
+              title="Nhấn để xem chi tiết ví"
+              style={{ cursor: "pointer" }}
+            >
+              <span className="user-dropdown-wallet-label">
+                <WalletIcon size={14} weight="fill" />
+                <span>Ví BUFU</span>
+              </span>
+              <span className="user-dropdown-wallet-balance">
+                {formatVND(wallet?.balance || 0)}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="user-dropdown-wallet-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowTopUpModal(true);
+              }}
+              title="Nạp tiền vào ví"
+            >
+              <PlusCircleIcon size={14} weight="bold" />
+              <span>Nạp tiền</span>
+            </button>
+          </div>
+
+          <Dropdown.Divider />
+
+          <Dropdown.Item as={Link} to="/wallet" className="dropdown-action-item">
+            <ClockCounterClockwiseIcon size={18} weight="regular" />
+            <span>Lịch sử giao dịch ví</span>
           </Dropdown.Item>
-        )}
-        {(user.role === "MERCHANT" || user.roles?.includes("MERCHANT")) && (
+
+          <Dropdown.Item as={Link} to="/profile" className="dropdown-action-item">
+            <UserIcon size={18} weight="regular" />
+            <span>Thông tin cá nhân</span>
+          </Dropdown.Item>
+          <Dropdown.Item as={Link} to="/favorites" className="dropdown-action-item">
+            <HeartIcon size={18} weight="regular" />
+            <span>Món ăn yêu thích</span>
+          </Dropdown.Item>
+          <Dropdown.Item as={Link} to="/orders-history" className="dropdown-action-item">
+            <ReceiptIcon size={18} weight="regular" />
+            <span>Đơn hàng của tôi</span>
+          </Dropdown.Item>
           <Dropdown.Item
             as={Link}
-            to="/merchant"
+            to="/register-restaurant"
             className="dropdown-action-item"
           >
-            <ShoppingBagIcon size={18} weight="regular" />
-            <span>Quán của tôi</span>
+            <NewspaperClippingIcon size={18} />
+            <span>Đăng ký kinh doanh</span>
           </Dropdown.Item>
-        )}
-        <Dropdown.Divider />
-        <Dropdown.Item
-          onClick={handleLogout}
-          className="dropdown-action-item logout-item"
-        >
-          <SignOutIcon size={18} weight="regular" />
-          <span>Đăng xuất</span>
-        </Dropdown.Item>
-      </Dropdown.Menu>
-    </Dropdown>
+          {(user.role === "ADMIN" || user.roles?.includes("ADMIN")) && (
+            <Dropdown.Item as={Link} to="/admin" className="dropdown-action-item">
+              <ShieldCheckIcon size={18} weight="regular" />
+              <span>Trang quản trị</span>
+            </Dropdown.Item>
+          )}
+          {(user.role === "MERCHANT" || user.roles?.includes("MERCHANT")) && (
+            <Dropdown.Item
+              as={Link}
+              to="/merchant"
+              className="dropdown-action-item"
+            >
+              <ShoppingBagIcon size={18} weight="regular" />
+              <span>Quán của tôi</span>
+            </Dropdown.Item>
+          )}
+          <Dropdown.Divider />
+          <Dropdown.Item
+            onClick={handleLogout}
+            className="dropdown-action-item logout-item"
+          >
+            <SignOutIcon size={18} weight="regular" />
+            <span>Đăng xuất</span>
+          </Dropdown.Item>
+        </Dropdown.Menu>
+      </Dropdown>
+
+      {/* TopUpModal */}
+      <TopUpModal
+        show={showTopUpModal}
+        onHide={() => setShowTopUpModal(false)}
+        onTopUpSuccess={() => {
+          fetchWallet();
+        }}
+      />
+    </>
   );
 }
 

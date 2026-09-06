@@ -9,6 +9,9 @@ import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import com.ndqb.foodordering.dto.request.RestaurantUpdateRequest;
+import org.springframework.web.multipart.MultipartFile;
+
 public interface RestaurantService {
     Page<RestaurantResponse> getRestaurants(Map<String,String> params, Pageable pageable);
 
@@ -20,5 +23,11 @@ public interface RestaurantService {
 
     RestaurantResponse createRestaurant(RegisterRestaurantRequest request);
 
+    RestaurantResponse createRestaurant(RegisterRestaurantRequest request, MultipartFile image);
+
     RestaurantResponse approvalRestaurant(Long restaurantId, String status);
+
+    RestaurantResponse updateRestaurant(String username, RestaurantUpdateRequest request, MultipartFile image);
+
+    RestaurantResponse updateStatus(String username, Boolean isOpen);
 }

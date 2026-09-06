@@ -1,5 +1,6 @@
 package com.ndqb.foodordering.dto.response;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.ndqb.foodordering.enums.ApprovalStatus;
@@ -20,5 +21,7 @@ public class RestaurantResponse {
     private ApprovalStatus approvalStatus;
     private String imageUrl;
     private Boolean isOpen;
+    private BigDecimal latitude;
+    private BigDecimal longitude;
     private LocalDateTime createdAt;
 }

@@ -50,7 +50,7 @@ export default function MerchantLayout() {
 
   return (
     <div className={`admin-app ${collapsed ? "sidebar-collapsed" : ""}`}>
-      {/* Full-width Top Header */}
+      
       <DashboardHeader
         sectionTitle={restaurant.name}
         pageTitle={current}
@@ -60,17 +60,14 @@ export default function MerchantLayout() {
         collapsed={collapsed}
       />
 
-      {/* Main Layout below Header */}
+      
       <div className="admin-layout">
-        {/* Desktop Sidebar */}
         <aside id="merchant-navigation" className="admin-sidebar d-none d-lg-flex">
           <SidebarContent
             collapsed={collapsed}
             navLinks={merchantNavLinks}
           />
         </aside>
-
-        {/* Mobile Sidebar Offcanvas */}
         <Offcanvas
           show={mobileOpen}
           onHide={() => setMobileOpen(false)}
@@ -90,7 +87,7 @@ export default function MerchantLayout() {
           </Offcanvas.Body>
         </Offcanvas>
 
-        {/* Content Area */}
+       
         <main className="admin-main">
           <Outlet context={{ restaurant }}/>
         </main>

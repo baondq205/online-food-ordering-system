@@ -15,4 +15,6 @@ public class OrderRequest {
     private Long cartId;
     private String note;
     private BigDecimal deliveryDistance;
+    private Long voucherId;
+    private String paymentMethod;
 }

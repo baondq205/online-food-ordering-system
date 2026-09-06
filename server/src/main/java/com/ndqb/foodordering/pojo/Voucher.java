@@ -75,11 +75,14 @@ public class Voucher {
     @Column(name = "status", nullable = false)
     private VoucherStatus status;
 
-    @NotNull
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     @NotNull
     @Column(name = "code", nullable = false, length = Integer.MAX_VALUE)
     private String code;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "restaurant_id")
+    private Restaurant restaurant;
 }

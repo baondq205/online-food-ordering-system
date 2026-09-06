@@ -36,19 +36,12 @@ public class MapboxController {
                         @RequestParam(required = false) @DecimalMin("-180") @DecimalMax("180") Double longitude,
 
                         @RequestParam(required = false) @DecimalMin("-90") @DecimalMax("90") Double latitude) {
-                return mapboxService.suggest(
-                                query,
-                                sessionToken,
-                                longitude,
-                                latitude);
+                return mapboxService.suggest(query, sessionToken, longitude, latitude);
         }
 
         @GetMapping("/retrieve/{mapboxId}")
-        public AddressDetail retrieve(@PathVariable String mapboxId,
-                        @RequestParam @NotBlank String sessionToken) {
-                return mapboxService.retrieve(
-                                mapboxId,
-                                sessionToken);
+        public AddressDetail retrieve(@PathVariable String mapboxId, @RequestParam @NotBlank String sessionToken) {
+                return mapboxService.retrieve(mapboxId, sessionToken);
         }
 
         @GetMapping("/directions")
@@ -60,10 +53,6 @@ public class MapboxController {
                         @RequestParam @DecimalMin("-180") @DecimalMax("180") double endLongitude,
 
                         @RequestParam @DecimalMin("-90") @DecimalMax("90") double endLatitude) {
-                return mapboxService.directions(
-                                startLongitude,
-                                startLatitude,
-                                endLongitude,
-                                endLatitude);
+                return mapboxService.directions(startLongitude, startLatitude, endLongitude, endLatitude);
         }
 }
