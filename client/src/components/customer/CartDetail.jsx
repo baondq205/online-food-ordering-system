@@ -71,8 +71,93 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
         </div>
       </div>
 
-      <div className="table-responsive">
-        <Table className="cart-items-table align-middle">
+      {/* Mobile Cart Items Card List */}
+      <div className="cart-mobile-items-list d-md-none p-3">
+        {cartItems.length === 0 ? (
+          <div className="text-center py-3 text-muted small">
+            Chưa có món nào trong giỏ hàng này
+          </div>
+        ) : (
+          cartItems.map((item, index) => {
+            const id = item.id;
+            const dish = item.dish || item;
+            const dishId = dish.id || item.id;
+            const itemPrice = Number(dish.price || 0);
+            const quantity = item.quantity || 1;
+            const subTotal = itemPrice * quantity;
+
+            return (
+              <div key={dishId || index} className="cart-mobile-item pb-3 mb-3 border-bottom">
+                <div className="d-flex gap-2.5 align-items-start">
+                  <Image
+                    src={dish.imageUrl || "https://placehold.co/100x100?text=Food"}
+                    alt={dish.name}
+                    className="cart-mobile-dish-thumb rounded-3"
+                    style={{ width: 64, height: 64, objectFit: "cover", flexShrink: 0 }}
+                  />
+                  <div className="flex-grow-1 min-w-0">
+                    <div className="d-flex justify-content-between align-items-start gap-1">
+                      <div className="cart-dish-title fw-bold text-dark text-truncate" style={{ fontSize: 14 }}>
+                        {dish.name}
+                      </div>
+                      <button
+                        type="button"
+                        className="cart-remove-btn border-0 bg-transparent text-danger p-1"
+                        title="Xóa món"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (onRemoveItem) onRemoveItem(cart?.id, id);
+                        }}
+                      >
+                        <TrashIcon size={16} weight="bold" />
+                      </button>
+                    </div>
+                    <div className="text-muted small mt-0.5">
+                      {itemPrice.toLocaleString("vi-VN")} đ
+                    </div>
+                    <div className="d-flex justify-content-between align-items-center mt-2">
+                      <div
+                        className="qty-stepper"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          className="qty-btn"
+                          disabled={quantity <= 1}
+                          onClick={() =>
+                            onUpdateQuantity &&
+                            onUpdateQuantity(cart?.restaurantId, dishId, quantity - 1)
+                          }
+                        >
+                          <MinusIcon size={13} weight="bold" />
+                        </button>
+                        <span className="qty-value">{quantity}</span>
+                        <button
+                          type="button"
+                          className="qty-btn"
+                          onClick={() =>
+                            onUpdateQuantity &&
+                            onUpdateQuantity(cart?.restaurantId, dishId, quantity + 1)
+                          }
+                        >
+                          <PlusIcon size={13} weight="bold" />
+                        </button>
+                      </div>
+                      <div className="fw-bold text-success font-monospace" style={{ fontSize: 14 }}>
+                        {subTotal.toLocaleString("vi-VN")} đ
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop & Tablet Table */}
+      <div className="table-responsive d-none d-md-block">
+        <Table className="cart-items-table align-middle mb-0">
           <thead>
             <tr>
               <th style={{ width: "70px" }}>Món</th>

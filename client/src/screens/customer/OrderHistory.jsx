@@ -182,6 +182,12 @@ function OrderHistory() {
       setSelectedOrder(null);
     } else {
       setSelectedOrder(order);
+      if (window.innerWidth < 992) {
+        setTimeout(() => {
+          const el = document.getElementById("order-detail-panel-target");
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+      }
     }
   };
 
@@ -521,7 +527,7 @@ function OrderHistory() {
             </Col>
 
             {selectedOrder && (
-              <Col lg={5} xl={5}>
+              <Col lg={5} xl={5} id="order-detail-panel-target">
                 <OrderDetailPanel
                   order={selectedOrder}
                   onClose={() => setSelectedOrder(null)}

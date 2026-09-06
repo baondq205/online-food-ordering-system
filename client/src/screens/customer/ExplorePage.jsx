@@ -412,7 +412,7 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
                 </div>
               ) : (
                 <>
-                  <Row lg={4} md={3} sm={2} xs={1} className="g-3 g-md-4 mb-4">
+                  <Row lg={4} md={3} sm={2} xs={2} className="g-2 g-md-4 mb-4">
                     {dishes.map((dish) => (
                       <Col key={dish.id} className="d-flex">
                         <DishCard dish={dish} isClickable={true} />

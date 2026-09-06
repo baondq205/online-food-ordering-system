@@ -222,12 +222,17 @@
 
 @media (max-width: 480px) {
   .login-card {
-    padding: 28px 22px;
-    border-radius: 12px;
+    padding: 28px 20px;
+    border-radius: 16px;
   }
 
   .login-title {
     font-size: 20px;
   }
+
+  .custom-input {
+    font-size: 16px !important;
+  }
 }
+
 

@@ -459,25 +459,71 @@
 
 /* Responsive */
 @media (max-width: 768px) {
+  .wallet-page-wrapper {
+    padding: 1.25rem 0 3.5rem;
+  }
+
+  .wallet-container {
+    padding: 0 12px;
+  }
+
   .wallet-stats-grid {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .wallet-hero-card {
-    padding: 1.5rem;
+    padding: 1.35rem 1.25rem;
+    border-radius: 16px;
   }
 
   .wallet-balance-amount {
-    font-size: 2rem;
+    font-size: clamp(1.75rem, 7vw, 2.3rem);
+    margin-bottom: 1.25rem;
+  }
+
+  .wallet-hero-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .wallet-hero-footer .btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .wallet-history-header {
     flex-direction: column;
     align-items: flex-start;
+    gap: 12px;
+    padding: 1rem 1.25rem;
   }
 
   .wallet-history-filters {
     width: 100%;
     overflow-x: auto;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .wallet-history-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wallet-filter-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  .wallet-history-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
+

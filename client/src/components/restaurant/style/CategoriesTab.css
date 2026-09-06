@@ -78,15 +78,22 @@
 
 @media (max-width: 768px) {
   .ct-bar {
-    padding: 0 16px;
+    position: sticky;
+    top: 56px;
+    z-index: 1020;
+    padding: 0 14px;
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
   }
 
   .ct-scroll {
-    gap: 20px;
+    gap: 16px;
+    -webkit-overflow-scrolling: touch;
   }
 
   .ct-btn {
-    padding: 12px 2px;
-    font-size: 13.5px;
+    padding: 11px 4px;
+    font-size: 13px;
   }
 }
+

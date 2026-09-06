@@ -68,3 +68,29 @@
 .dish-section-btn-all:active {
   transform: scale(0.97) !important;
 }
+
+@media (max-width: 767.98px) {
+  .dish-section {
+    padding: 24px 0 !important;
+  }
+
+  .dish-section-icon-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .dish-section-title {
+    font-size: 18px;
+  }
+
+  .dish-section-subtitle {
+    font-size: 12.5px;
+  }
+
+  .dish-section-btn-all {
+    padding: 5px 12px !important;
+    font-size: 12px !important;
+  }
+}
+
