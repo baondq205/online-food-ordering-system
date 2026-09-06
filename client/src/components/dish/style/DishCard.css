@@ -201,3 +201,47 @@
   text-align: center;
   line-height: 1;
 }
+
+/* --- Mobile Responsive Rules --- */
+@media (max-width: 767.98px) {
+  .dish-card-header {
+    height: 160px;
+  }
+
+  .dish-card .card-body {
+    padding: 10px 12px !important;
+  }
+
+  .dish-card .card-footer {
+    padding: 0 12px 10px !important;
+  }
+
+  .dish-card-name {
+    font-size: 14px;
+    min-height: 38px;
+  }
+
+  .dish-card-price {
+    font-size: 15px;
+  }
+
+  .dish-qty-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .dish-card-header {
+    height: 145px;
+  }
+
+  .dish-card-restaurant {
+    font-size: 11.5px;
+  }
+
+  .dish-card-rating {
+    font-size: 11px;
+    padding: 1px 5px;
+  }
+}

@@ -147,3 +147,38 @@
   color: var(--color-text, #111827);
   font-size: 14px;
 }
+
+@media (max-width: 768px) {
+  .ri-image-wrap {
+    aspect-ratio: 16 / 9;
+    max-height: 180px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+  }
+
+  .ri-name {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .ri-address {
+    font-size: 12.5px;
+    margin-bottom: 8px;
+  }
+
+  .ri-divider {
+    margin: 12px 0;
+  }
+
+  .ri-info-row {
+    padding: 4px 0;
+    font-size: 12.5px;
+  }
+
+  .ri-info-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+}
+

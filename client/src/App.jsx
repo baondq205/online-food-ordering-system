@@ -31,6 +31,8 @@ import PaymentResult from './screens/customer/PaymentResult'
 import ExplorePage from './screens/customer/ExplorePage'
 import WalletPage from './screens/customer/WalletPage'
 
+import MobileBottomNav from './components/MobileBottomNav'
+
 function ScrollToTop() {
   const { pathname } = useLocation();
 
@@ -45,6 +47,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <MobileBottomNav />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
