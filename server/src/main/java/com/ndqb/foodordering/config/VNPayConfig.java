@@ -1,12 +1,14 @@
 package com.ndqb.foodordering.config;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.context.annotation.Configuration;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Random;
 
+@Configuration
 public class VNPayConfig {
     public static String hmacSHA512(final String key, final String data) {
         try {

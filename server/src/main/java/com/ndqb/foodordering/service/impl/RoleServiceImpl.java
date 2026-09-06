@@ -40,6 +40,13 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
+    @Transactional
+    public Role getRoleByName(String roleName) {
+        return roleRepository.findByRoleName(roleName)
+                .orElseThrow(() -> new ResourceNotFoundException("Vai trò không tồn tại"));
+    }
+
+    @Override
     public RoleResponse createRole(RoleRequest request) {
         Role role = new Role();
 

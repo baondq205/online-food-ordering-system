@@ -52,6 +52,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public User getUserEntityByUsername(String username) {
+        return userRepo.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException("Người dùng không tồn tại"));
+    }
+
+    @Override
     @Transactional
     public UserResponse getUserByUsername(String username) {
         User user = userRepo.findByUsername(username)

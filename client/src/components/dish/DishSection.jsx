@@ -3,8 +3,21 @@ import { useNavigate } from "react-router-dom";
 import DishCard from "./DishCard";
 import "./style/DishSection.css";
 
-function DishSection({ title, subTitle, sectionId, icon: Icon, dishes }) {
+function DishSection({ title, subTitle, sectionId, icon: Icon, dishes, viewAllPath }) {
   const navigate = useNavigate();
+
+  const handleViewAll = () => {
+    if (viewAllPath) {
+      navigate(viewAllPath);
+    } else if (sectionId === "deals") {
+      navigate("/dishes?filter=deals");
+    } else if (sectionId === "best-seller") {
+      navigate("/dishes?filter=best-seller");
+    } else {
+      navigate("/dishes");
+    }
+  };
+
   return (
     <section id={sectionId} className="dish-section py-4 py-md-5">
       <Container>
@@ -24,7 +37,7 @@ function DishSection({ title, subTitle, sectionId, icon: Icon, dishes }) {
           <div>
             <Button
               className="dish-section-btn-all"
-              onClick={() => navigate("/all-dish")}
+              onClick={handleViewAll}
             >
               Xem tất cả
             </Button>

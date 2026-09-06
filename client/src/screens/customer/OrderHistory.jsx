@@ -22,11 +22,16 @@ import {
   EyeIcon,
   CheckCircleIcon,
   FunnelSimpleIcon,
+  ChatCircleDotsIcon,
+  StarIcon,
 } from "@phosphor-icons/react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import SelectFilter from "../../components/admin/SelectFilter";
 import OrderDetailPanel from "../../components/customer/OrderDetailPanel";
+import OrderChatModal from "../../components/chat/OrderChatModal";
+import ShipperRatingModal from "../../components/customer/ShipperRatingModal";
+import { useMyUser } from "../../contexts/MyUserContext";
 import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
 
 const STATUS_FILTER_OPTIONS = [
@@ -86,8 +91,11 @@ const getStatusBadge = (status) => {
 
 function OrderHistory() {
   const navigate = useNavigate();
+  const { user: currentUser } = useMyUser();
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [chatOrder, setChatOrder] = useState(null);
+  const [ratingOrder, setRatingOrder] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [selectedStatus, setSelectedStatus] = useState("");
@@ -419,7 +427,7 @@ function OrderHistory() {
                           </div>
                         </div>
 
-                        <div className="d-flex align-items-center gap-2">
+                        <div className="d-flex flex-wrap align-items-center gap-2">
                           <div className="text-end me-2">
                             <span className="text-muted small me-1">Tổng:</span>
                             <strong className="fs-6 text-danger">
@@ -427,7 +435,6 @@ function OrderHistory() {
                             </strong>
                           </div>
 
-                          
                           <Button
                             variant={isSelected ? "success" : "outline-success"}
                             size="sm"
@@ -438,7 +445,32 @@ function OrderHistory() {
                             <span>{isSelected ? "Đang xem" : "Xem chi tiết"}</span>
                           </Button>
 
-                          
+                          {order.shipperName && order.status !== "CANCELLED" && (
+                            <Button
+                              variant="outline-primary"
+                              size="sm"
+                              className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1"
+                              onClick={() => setChatOrder(order)}
+                              title="Nhắn tin với tài xế"
+                            >
+                              <ChatCircleDotsIcon size={16} weight="fill" />
+                              <span>Nhắn tin</span>
+                            </Button>
+                          )}
+
+                          {order.status === "COMPLETED" && order.shipperName && (
+                            <Button
+                              variant="outline-warning"
+                              size="sm"
+                              className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1 text-dark"
+                              onClick={() => setRatingOrder(order)}
+                              title="Đánh giá tài xế"
+                            >
+                              <StarIcon size={16} weight="fill" className="text-warning" />
+                              <span>Đánh giá tài xế</span>
+                            </Button>
+                          )}
+
                           {order.status === "PENDING" && (
                             <Button
                               variant="outline-danger"
@@ -458,7 +490,6 @@ function OrderHistory() {
                   );
                 })}
 
-                
                 {totalPages > 1 && (
                   <div className="d-flex justify-content-center mt-3">
                     <Pagination className="mb-0">
@@ -497,6 +528,8 @@ function OrderHistory() {
                   onCancelOrder={(id) =>
                     setCancelModal({ show: true, orderId: id })
                   }
+                  onOpenChat={(order) => setChatOrder(order)}
+                  onOpenRating={(order) => setRatingOrder(order)}
                 />
               </Col>
             )}
@@ -546,6 +579,29 @@ function OrderHistory() {
           </Button>
         </Modal.Footer>
       </Modal>
+
+      {/* Order Chat Modal */}
+      {chatOrder && (
+        <OrderChatModal
+          show={!!chatOrder}
+          onHide={() => setChatOrder(null)}
+          order={chatOrder}
+          currentUser={currentUser}
+          userRole="CUSTOMER"
+        />
+      )}
+
+      {/* Shipper Rating Modal */}
+      {ratingOrder && (
+        <ShipperRatingModal
+          show={!!ratingOrder}
+          onHide={() => setRatingOrder(null)}
+          order={ratingOrder}
+          onRatingSuccess={() => {
+            loadOrders();
+          }}
+        />
+      )}
 
       <Footer />
     </div>

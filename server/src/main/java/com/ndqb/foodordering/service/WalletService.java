@@ -8,4 +8,5 @@ public interface WalletService {
     void createWallet(User user);
     WalletResponse getWalletByUserName(String username);
     Wallet getWalletById(Long id);
+    Wallet getWalletByName(String username);
 }

@@ -73,11 +73,20 @@ public class RestaurantController {
                 restaurantService.getRestaurantId(id));
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<RestaurantResponse> create(@Valid @RequestBody RegisterRestaurantRequest request) {
-        return ApiResponse.created("Đăng kí quán thành công",
-                restaurantService.createRestaurant(request));
+    public ApiResponse<RestaurantResponse> create(
+            @RequestPart("restaurant") @Valid RegisterRestaurantRequest request,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
+        return ApiResponse.created("Đăng ký quán thành công",
+                restaurantService.createRestaurant(request, image));
+    }
+
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<RestaurantResponse> createJson(@Valid @RequestBody RegisterRestaurantRequest request) {
+        return ApiResponse.created("Đăng ký quán thành công",
+                restaurantService.createRestaurant(request, null));
     }
 
     @PatchMapping("/{id}/approval")

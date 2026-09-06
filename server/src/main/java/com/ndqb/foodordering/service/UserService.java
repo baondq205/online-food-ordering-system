@@ -14,6 +14,8 @@ public interface UserService {
 
     User getUserById(Long id);
 
+    User getUserEntityByUsername(String username);
+
     UserResponse getUserByUsername(String username);
 
     UserResponse registerUser(UserRequest rq);

@@ -24,8 +24,7 @@ public class UserRequest {
     @Email(message = "Email is not in correct format")
     private String email;
     @NotBlank(message = "Phone numer cannot be blank")
-    @Pattern(regexp = "^0\\d{9}$",
-            message = "Invalid phone number")
+    @Pattern(regexp = "^0\\d{9}$", message = "Invalid phone number")
     private String phone;
     private List<Long> roleIds;
 }

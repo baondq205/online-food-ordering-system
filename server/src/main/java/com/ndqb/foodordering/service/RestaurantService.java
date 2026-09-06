@@ -23,6 +23,8 @@ public interface RestaurantService {
 
     RestaurantResponse createRestaurant(RegisterRestaurantRequest request);
 
+    RestaurantResponse createRestaurant(RegisterRestaurantRequest request, MultipartFile image);
+
     RestaurantResponse approvalRestaurant(Long restaurantId, String status);
 
     RestaurantResponse updateRestaurant(String username, RestaurantUpdateRequest request, MultipartFile image);

@@ -1,11 +1,13 @@
 package com.ndqb.foodordering.service.impl;
 
 import com.ndqb.foodordering.dto.response.WalletTransactionResponse;
+import com.ndqb.foodordering.enums.TransactionStatus;
 import com.ndqb.foodordering.enums.TransactionType;
 import com.ndqb.foodordering.exception.InsufficientBalanceException;
 import com.ndqb.foodordering.mapper.WalletTransactionMapper;
 import com.ndqb.foodordering.pojo.Wallet;
 import com.ndqb.foodordering.pojo.WalletTransaction;
+import com.ndqb.foodordering.repository.WalletRepository;
 import com.ndqb.foodordering.repository.WalletTransactionRepository;
 import com.ndqb.foodordering.service.WalletService;
 import com.ndqb.foodordering.service.WalletTransactionService;
@@ -19,6 +21,7 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class WalletTransactionServiceImpl implements WalletTransactionService {
     private final WalletService walletService;
+    private final WalletRepository walletRepository;
     private final WalletTransactionRepository walletTransactionRepository;
     private final WalletTransactionMapper walletTransactionMapper;
 
@@ -26,24 +29,29 @@ public class WalletTransactionServiceImpl implements WalletTransactionService {
     @Transactional
     public WalletTransactionResponse createWalletTransaction(Long walletId, BigDecimal amount, TransactionType type) {
         Wallet wallet = walletService.getWalletById(walletId);
+        BigDecimal currentBalance = wallet.getBalance() != null ? wallet.getBalance() : BigDecimal.ZERO;
+        BigDecimal newBalance = this.updateBalance(type, wallet, amount);
+        walletRepository.save(wallet);
+
         WalletTransaction trans = new WalletTransaction();
         trans.setWallet(wallet);
         trans.setAmount(amount);
         trans.setType(type);
-        trans.setBalanceBefore(wallet.getBalance());
-        trans.setBalanceAfter(this.updateBalance(type, wallet, amount));
+        trans.setStatus(TransactionStatus.SUCCESS);
+        trans.setBalanceBefore(currentBalance);
+        trans.setBalanceAfter(newBalance);
         trans = walletTransactionRepository.save(trans);
         return walletTransactionMapper.toResponse(trans);
     }
 
     private BigDecimal updateBalance(TransactionType type, Wallet wallet, BigDecimal amount) {
-        BigDecimal balance = wallet.getBalance();
+        BigDecimal balance = wallet.getBalance() != null ? wallet.getBalance() : BigDecimal.ZERO;
         switch (type) {
-            case DEPOSIT, TRANSFER_IN:
+            case DEPOSIT, TRANSFER_IN -> {
                 balance = balance.add(amount);
                 wallet.setBalance(balance);
-            case TRANSFER_OUT:
-            {
+            }
+            case TRANSFER_OUT -> {
                 if (balance.compareTo(amount) < 0) {
                     throw new InsufficientBalanceException("Số dư không đủ để thực hiện giao dịch");
                 }

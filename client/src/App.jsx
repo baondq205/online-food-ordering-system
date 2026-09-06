@@ -27,6 +27,7 @@ import ShipperDashboard from './screens/shipper/ShipperDashboard'
 import DishDetail from './screens/dish/DishDetail'
 import RestaurantInfo from './screens/merchant/RestaurantInfo'
 import PaymentResult from './screens/customer/PaymentResult'
+import ExplorePage from './screens/customer/ExplorePage'
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -67,6 +68,10 @@ function App() {
         <Route path="/cart" element={<Cart />}/>
         <Route path="/payment-result" element={<PaymentResult />} />
         <Route path="/restaurants/:id" element={<RestaurantDishes />} />
+        <Route path="/restaurants" element={<ExplorePage defaultTab="restaurants" />} />
+        <Route path="/dishes" element={<ExplorePage defaultTab="dishes" />} />
+        <Route path="/all-dish" element={<ExplorePage defaultTab="dishes" />} />
+        <Route path="/explore" element={<ExplorePage />} />
         <Route path="/orders-history" element={<OrderHistory />} />
         <Route path="/favorites" element={<FavoriteDishes />} />
         <Route path="/shipper" element={<ShipperDashboard />} />

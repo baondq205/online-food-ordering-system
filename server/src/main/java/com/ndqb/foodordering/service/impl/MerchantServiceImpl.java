@@ -34,10 +34,16 @@ public class MerchantServiceImpl implements MerchantService {
                     if (request.getCccd() != null && !request.getCccd().isBlank()) {
                         existingMerchant.setCccd(request.getCccd());
                     }
+                    if (request.getAddress() != null && !request.getAddress().isBlank()) {
+                        existingMerchant.getUser().setAddress(request.getAddress().trim());
+                    }
                     return merchantRepository.save(existingMerchant);
                 })
                 .orElseGet(() -> {
                     User user = userService.getUserById(request.getId());
+                    if (request.getAddress() != null && !request.getAddress().isBlank()) {
+                        user.setAddress(request.getAddress().trim());
+                    }
                     Merchant merchant = new Merchant();
 
                     merchant.setUser(user);

@@ -7,9 +7,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Service
@@ -30,83 +33,61 @@ public class VNPayServiceImpl implements VNPayService {
 
 
     @Override
-    public String createVnPayPaymentUrl(Long billId, long amount, String bankCode, HttpServletRequest request) {
-
-        String vnp_Version = "2.1.0";
-        String vnp_Command = "pay";
-        String vnp_TxnRef = VNPayConfig.getRandomNumber(8);
-
-        String vnp_IpAddr = VNPayConfig.getIpAddress(request);
-        if (vnp_IpAddr.equals("0:0:0:0:0:0:0:1") || vnp_IpAddr.equals("::1")) {
-            vnp_IpAddr = "127.0.0.1";
+    public String createVnPayPaymentUrl(String txnRef, BigDecimal amount, String bankCode, HttpServletRequest request) {
+        if (txnRef == null || !txnRef.matches("[A-Za-z0-9_-]{1,64}")) {
+            throw new IllegalArgumentException("txnRef must contain 1-64 alphanumeric characters, '_' or '-'");
+        }
+        if (amount == null || amount.signum() <= 0 || amount.stripTrailingZeros().scale() > 0) {
+            throw new IllegalArgumentException("Số tiền thanh toán phải là số VND nguyên và lớn hơn 0");
         }
 
-        Map<String, String> vnp_Params = new HashMap<>();
-        vnp_Params.put("vnp_Version", vnp_Version);
-        vnp_Params.put("vnp_Command", vnp_Command);
-        vnp_Params.put("vnp_TmnCode", vnpTmnCode);
+        long vnpAmount = Math.multiplyExact(amount.longValueExact(), 100L);
 
-        long amountInVND = amount * 100L;
-        vnp_Params.put("vnp_Amount", String.valueOf(amountInVND));
-        vnp_Params.put("vnp_CurrCode", "VND");
-
-        if (bankCode != null && !bankCode.isEmpty()) {
-            vnp_Params.put("vnp_BankCode", bankCode);
+        String clientIp = VNPayConfig.getIpAddress(request);
+        if (clientIp != null && clientIp.contains(",")) {
+            clientIp = clientIp.split(",")[0].trim();
+        }
+        if ("0:0:0:0:0:0:0:1".equals(clientIp) || "::1".equals(clientIp)) {
+            clientIp = "127.0.0.1";
         }
 
-        vnp_Params.put("vnp_TxnRef", vnp_TxnRef);
-        vnp_Params.put("vnp_OrderInfo", "Thanh toan hoa don " + billId);
-        vnp_Params.put("vnp_OrderType", "other");
-        vnp_Params.put("vnp_Locale", "vn");
-        vnp_Params.put("vnp_ReturnUrl", vnpReturnUrl);
+        Map<String, String> params = new TreeMap<>();
+        params.put("vnp_Version", "2.1.0");
+        params.put("vnp_Command", "pay");
+        params.put("vnp_TmnCode", vnpTmnCode);
+        params.put("vnp_Amount", String.valueOf(vnpAmount));
+        params.put("vnp_CurrCode", "VND");
 
-        vnp_Params.put("vnp_IpAddr", vnp_IpAddr);
-
-        Calendar cld = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
-
-        String vnp_CreateDate = formatter.format(cld.getTime());
-        vnp_Params.put("vnp_CreateDate", vnp_CreateDate);
-
-        cld.add(Calendar.MINUTE, 15);
-        String vnp_ExpireDate = formatter.format(cld.getTime());
-        vnp_Params.put("vnp_ExpireDate", vnp_ExpireDate);
-
-        List<String> fieldNames = new ArrayList<>(vnp_Params.keySet());
-        Collections.sort(fieldNames);
-
-        StringBuilder hashData = new StringBuilder();
-        StringBuilder query = new StringBuilder();
-
-        for (String fieldName : fieldNames) {
-            String fieldValue = vnp_Params.get(fieldName);
-            if ((fieldValue != null) && (fieldValue.length() > 0)) {
-                try {
-
-                    String encodedKey = URLEncoder.encode(fieldName, StandardCharsets.US_ASCII.toString());
-                    String encodedValue = URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII.toString());
-
-                    hashData.append(encodedKey).append('=').append(encodedValue).append('&');
-                    query.append(encodedKey).append('=').append(encodedValue).append('&');
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
+        if (bankCode != null && !bankCode.isBlank()) {
+            params.put("vnp_BankCode", bankCode.trim());
         }
 
+        params.put("vnp_TxnRef", txnRef);
+        params.put("vnp_OrderInfo", "Thanh toan giao dich " + txnRef);
+        params.put("vnp_OrderType", "other");
+        params.put("vnp_Locale", "vn");
+        params.put("vnp_ReturnUrl", vnpReturnUrl);
+        params.put("vnp_IpAddr", clientIp);
 
-        if (hashData.length() > 0) {
-            hashData.setLength(hashData.length() - 1);
-        }
-        if (query.length() > 0) {
-            query.setLength(query.length() - 1);
-        }
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+        params.put("vnp_CreateDate", formatter.format(now));
+        params.put("vnp_ExpireDate", formatter.format(now.plusMinutes(15)));
 
-        String queryUrl = query.toString();
-        String vnp_SecureHash = VNPayConfig.hmacSHA512(vnpHashSecret, hashData.toString());
-        queryUrl += "&vnp_SecureHash=" + vnp_SecureHash;
+        String query = buildQuery(params);
+        String secureHash = VNPayConfig.hmacSHA512(vnpHashSecret, query);
 
-        return vnpPayUrl + "?" + queryUrl;
+        return vnpPayUrl.trim() + "?" + query + "&vnp_SecureHash=" + secureHash;
+    }
+
+    private String buildQuery(Map<String, String> params) {
+        return params.entrySet().stream()
+                .filter(entry -> entry.getValue() != null && !entry.getValue().isBlank())
+                .map(entry -> URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8)
+                        + "="
+                        + URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8))
+                .reduce((left, right) -> left + "&" + right)
+                .orElse("");
     }
 
     @Override
@@ -124,21 +105,21 @@ public class VNPayServiceImpl implements VNPayService {
 
             for (String fieldName : fieldNames) {
                 String fieldValue = params.get(fieldName);
-                if ((fieldValue != null) && (fieldValue.length() > 0)) {
+                if ((fieldValue != null) && (!fieldValue.isEmpty())) {
                     if ("vnp_SecureHash".equals(fieldName) || "vnp_SecureHashType".equals(fieldName)) {
                         continue;
                     }
-                    String encodedKey = URLEncoder.encode(fieldName, StandardCharsets.US_ASCII.toString());
-                    String encodedValue = URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII.toString());
+                    String encodedKey = URLEncoder.encode(fieldName, StandardCharsets.UTF_8);
+                    String encodedValue = URLEncoder.encode(fieldValue, StandardCharsets.UTF_8);
 
                     hashData.append(encodedKey).append('=').append(encodedValue).append('&');
                 }
             }
-            if (hashData.length() > 0) {
+            if (!hashData.isEmpty()) {
                 hashData.setLength(hashData.length() - 1);
             }
             String secureHash = VNPayConfig.hmacSHA512(vnpHashSecret, hashData.toString());
-            return secureHash.equals(vnp_SecureHash);
+            return secureHash.equalsIgnoreCase(vnp_SecureHash);
         } catch (Exception e) {
             e.printStackTrace();
             return false;

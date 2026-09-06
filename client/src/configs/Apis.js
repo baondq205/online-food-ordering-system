@@ -131,7 +131,7 @@ export const DISH_ENDPOINTS = {
   DISHES: "/dishes",
   DISH: (id) => `/dishes/${id}`,
   REVIEWS: (id) => `/dishes/${id}/reviews`,
-  FAVORITES: (id) => `/dishes/${id}/favorites`
+  FAVORITES: (id) => `/dishes/${id}/favorites`,
 };
 
 export const CATE_ENDPOINTS = {
@@ -169,6 +169,7 @@ export const RESTAURANT_ENDPOINTS = {
 
 export const SHIPPER_ENDPOINTS = {
   BASE: "/shippers",
+  ME: "/shippers/me",
   UPDATE_LOCATION: "/shippers/location",
   OFFLINE: "/shippers/offline",
 };
@@ -176,16 +177,16 @@ export const SHIPPER_ENDPOINTS = {
 export const MAPBOX_ENDPOINTS = {
   SUGGEST: "/mapbox/suggest",
   RETRIEVE: (id) => `/mapbox/retrieve/${id}`,
-  DIRECTION: "/mapbox/directions"
-}
+  DIRECTION: "/mapbox/directions",
+};
 
 export const REVIEW_ENDPOINTS = {
   REVIEW: (id) => `/review/${id}`,
-}
+};
 
 export const CUSTOMER_ENDPOINTS = {
   FAVORITE_DISHES: (id) => `/customers/${id}/favorite-dishes`,
-}
+};
 
 export const PAYMENT_ENDPOINTS = {
   VNPAY_RETURN: "/payments/vnpay/payment-return",
@@ -193,3 +194,13 @@ export const PAYMENT_ENDPOINTS = {
   VNPAY_WALLET_TOPUP: "/payments/vnpay/wallet-topups",
 };
 
+export const CHAT_ENDPOINTS = {
+  GET_MESSAGES: (orderId) => `/orders/${orderId}/chat`,
+  SEND_MESSAGE: (orderId) => `/orders/${orderId}/chat`,
+};
+
+export const SHIPPER_RATING_ENDPOINTS = {
+  RATE: (orderId) => `/orders/${orderId}/rating`,
+  GET_ORDER_RATING: (orderId) => `/orders/${orderId}/rating`,
+  GET_SHIPPER_RATINGS: (shipperId) => `/shippers/${shipperId}/ratings`,
+};

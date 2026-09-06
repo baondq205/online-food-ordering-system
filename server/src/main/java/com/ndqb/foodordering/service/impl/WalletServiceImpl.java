@@ -40,4 +40,10 @@ public class WalletServiceImpl implements WalletService {
         return walletRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ví không tồn tại"));
     }
+
+    @Override
+    public Wallet getWalletByName(String username) {
+        return walletRepository.findWalletByUser_Username(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Ví không tồn tại"));
+    }
 }

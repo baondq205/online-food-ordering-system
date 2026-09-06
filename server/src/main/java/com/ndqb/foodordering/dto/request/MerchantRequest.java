@@ -12,4 +12,5 @@ import lombok.Setter;
 public class MerchantRequest {
     private Long id;
     private String cccd;
+    private String address;
 }

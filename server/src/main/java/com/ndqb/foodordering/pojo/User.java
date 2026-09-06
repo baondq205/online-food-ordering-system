@@ -46,6 +46,9 @@ public class User {
     @Column(name = "avatar", length = Integer.MAX_VALUE)
     private String avatar;
 
+    @Column(name = "address", length = Integer.MAX_VALUE)
+    private String address;
+
     @ColumnDefault("true")
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
