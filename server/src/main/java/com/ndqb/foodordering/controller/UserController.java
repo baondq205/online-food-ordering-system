@@ -30,7 +30,6 @@ public class UserController {
 
     private final UserService userService;
     private final UserMapper userMapper;
-    private final WalletService walletService;
 
     @GetMapping
     @CheckPermission({"GET_USERS"})
@@ -49,6 +48,34 @@ public class UserController {
         return ApiResponse.success(userMapper.toResponse(userService.getUserById(id)));
     }
 
+    @PutMapping("/{id}")
+    @CheckPermission({"UPDATE_USER"})
+    public ApiResponse<UserResponse> updateUser(@RequestBody UserRequest request, @PathVariable Long id) {
+        return ApiResponse.success("Cập nhật thông tin thành công!",
+                userService.updateUser(id, request));
+    }
+
+    @PostMapping("/{id}/roles")
+    @CheckPermission({"SET_ROLE"})
+    public ApiResponse<UserResponse> setRole(@PathVariable Long id, @RequestBody Set<Long> roleIds) {
+        UserResponse response = userService.setUserRole(id, roleIds);
+        return ApiResponse.success("Thêm vai trò thành công!", response);
+    }
+
+    @DeleteMapping("/{id}/roles")
+    @CheckPermission({"REMOVE_ROLE"})
+    public ApiResponse<UserResponse> removeRole(@PathVariable("id") Long userId, @RequestBody Set<Long> roleIds) {
+        UserResponse response = userService.removeUserRole(userId, roleIds);
+        return ApiResponse.success("Xóa vai trò khỏi người dùng thành công!", response);
+    }
+
+    @DeleteMapping("/{id}")
+    @CheckPermission({"DELETE_USER"})
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        userService.deleteUser(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/profile")
     public ApiResponse<UserResponse> getProfile(Principal principal) {
         return ApiResponse.success(userService.getUserByUsername(principal.getName()));
@@ -56,35 +83,9 @@ public class UserController {
 
     @PatchMapping("/change-password")
     public ApiResponse<Void> changePassword(Principal principal,
-                                                    @RequestParam String oldPassword,
-                                                    @RequestParam String newPassword) {
+                                            @RequestParam String oldPassword,
+                                            @RequestParam String newPassword) {
         userService.changePassword(principal.getName(), oldPassword, newPassword);
         return ApiResponse.success("Đổi mật khẩu thành công", null);
-    }
-    
-    @PutMapping("/{id}")
-    @CheckPermission({"UPDATE_USERS"})
-    public ApiResponse<UserResponse> updateUser(@RequestBody UserRequest request, @PathVariable Long id) {
-        return ApiResponse.success("Cập nhật thông tin thành công!",
-                userService.updateUser(id, request));
-    }
-
-    @PostMapping("/{id}/roles")
-    public ApiResponse<UserResponse> setRole(@PathVariable("id") Long userId, @RequestBody Set<Long> roleIds) {
-        UserResponse response = userService.setUserRole(userId, roleIds);
-        return ApiResponse.success("Thêm vai trò thành công!", response);
-    }
-
-    @PreAuthorize("hasAnyAuthority('REMOVE_ROLE')")
-    @DeleteMapping("/{id}/roles")
-    public ApiResponse<UserResponse> removeRole(@PathVariable("id") Long userId, @RequestBody Set<Long> roleIds) {
-        UserResponse response = userService.removeUserRole(userId, roleIds);
-        return ApiResponse.success("Xóa vai trò thành công!", response);
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        userService.deleteUser(id);
-        return ResponseEntity.noContent().build();
     }
 }

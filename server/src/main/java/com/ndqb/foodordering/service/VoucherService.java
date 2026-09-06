@@ -11,6 +11,14 @@ import java.util.List;
 public interface VoucherService {
     VoucherResponse createVoucher(VoucherRequest request);
 
+    List<VoucherResponse> getAllVouchers(Long restaurantId);
+
+    VoucherResponse getVoucherResponseById(Long id);
+
+    VoucherResponse updateVoucher(Long id, VoucherRequest request);
+
+    VoucherResponse toggleStatus(Long id);
+
     List<VoucherResponse> findVoucherByRestaurantId(Long restaurantId);
 
     Voucher getVoucherById(Long id);

@@ -47,6 +47,7 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
+    @Transactional
     public RoleResponse createRole(RoleRequest request) {
         Role role = new Role();
 
@@ -61,6 +62,11 @@ public class RoleServiceImpl implements RoleService {
         role.setUpdatedAt(LocalDateTime.now());
 
         Role savedRole = roleRepository.save(role);
+
+        if (request.getPermissionIds() != null && !request.getPermissionIds().isEmpty()) {
+            return this.assignPermissionsToRole(savedRole.getId(), request.getPermissionIds());
+        }
+
         return roleMapper.toResponse(savedRole);
     }
 
@@ -76,8 +82,8 @@ public class RoleServiceImpl implements RoleService {
 
         RoleResponse response = roleMapper.toResponse(role);
 
-        if (!request.getPermissionIds().isEmpty()) {
-            response = this.assignPermissionsToRole(roleId,request.getPermissionIds());
+        if (request.getPermissionIds() != null && !request.getPermissionIds().isEmpty()) {
+            response = this.assignPermissionsToRole(roleId, request.getPermissionIds());
         }
 
         return response;
@@ -119,5 +125,15 @@ public class RoleServiceImpl implements RoleService {
         Role savedRole =  roleRepository.save(role);
 
         return roleMapper.toResponse(savedRole);
+    }
+
+    @Override
+    @Transactional
+    public void deleteRole(Long roleId) {
+        Role role = this.getRoleById(roleId);
+        if (role.getUsers() != null && !role.getUsers().isEmpty()) {
+            throw new IllegalStateException("Không thể xóa vai trò đang có " + role.getUsers().size() + " người dùng liên kết");
+        }
+        roleRepository.delete(role);
     }
 }

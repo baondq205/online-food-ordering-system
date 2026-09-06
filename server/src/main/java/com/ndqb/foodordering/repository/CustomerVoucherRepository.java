@@ -12,4 +12,5 @@ public interface CustomerVoucherRepository extends JpaRepository<CustomerVoucher
     Optional<CustomerVoucher> findByCustomerAndVoucher(Customer customer, Voucher voucher);
     boolean existsByCustomerAndVoucher(Customer customer, Voucher voucher);
     void deleteByCustomerAndVoucher(Customer customer, Voucher voucher);
+    void deleteByVoucher(Voucher voucher);
 }

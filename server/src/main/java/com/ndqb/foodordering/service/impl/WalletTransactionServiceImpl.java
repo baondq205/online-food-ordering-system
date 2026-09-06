@@ -44,6 +44,14 @@ public class WalletTransactionServiceImpl implements WalletTransactionService {
         return walletTransactionMapper.toResponse(trans);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.List<WalletTransactionResponse> getTransactionsByUsername(String username) {
+        java.util.List<WalletTransaction> transactions = walletTransactionRepository
+                .findByWallet_User_UsernameOrderByCreatedAtDesc(username);
+        return transactions.stream().map(walletTransactionMapper::toResponse).toList();
+    }
+
     private BigDecimal updateBalance(TransactionType type, Wallet wallet, BigDecimal amount) {
         BigDecimal balance = wallet.getBalance() != null ? wallet.getBalance() : BigDecimal.ZERO;
         switch (type) {

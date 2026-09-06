@@ -1121,10 +1121,27 @@
   text-align: right;
 }
 
-.table-action .btn {
-  width: 34px;
-  height: 34px;
-  padding: 0;
+.table-action .btn,
+.table-action-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.table-action .btn svg,
+.table-action-btn svg {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  flex-shrink: 0 !important;
 }
 
 .status-badge {

@@ -15,4 +15,5 @@ public interface RoleService {
     RoleResponse updateRole(Long roleId, RoleRequest request);
     RoleResponse assignPermissionsToRole(Long roleId, Set<Long> permissionIds);
     RoleResponse removePermissionFromRole(Long roleId, Set<Long> permissionIds);
+    void deleteRole(Long roleId);
 }

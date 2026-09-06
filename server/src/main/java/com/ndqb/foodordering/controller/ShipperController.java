@@ -7,6 +7,7 @@ import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.ShipperResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.ndqb.foodordering.dto.request.ShipperLocationRequest;
@@ -36,6 +37,7 @@ public class ShipperController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasAuthority('APPROVE_SHIPPER')")
     public ApiResponse<ShipperResponse> updateApproval(@PathVariable Long id) {
         return ApiResponse.success(shipperService.updateApproval(id));
     }

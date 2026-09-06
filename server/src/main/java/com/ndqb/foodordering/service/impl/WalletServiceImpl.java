@@ -11,12 +11,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ndqb.foodordering.repository.UserRepository;
+import java.math.BigDecimal;
+
 @Service
 @RequiredArgsConstructor
 public class WalletServiceImpl implements WalletService {
 
     private final WalletRepository walletRepository;
     private final WalletMapper walletMapper;
+    private final UserRepository userRepository;
 
     @Override
     @Transactional
@@ -29,8 +33,7 @@ public class WalletServiceImpl implements WalletService {
     @Override
     @Transactional
     public WalletResponse getWalletByUserName(String username) {
-        Wallet wallet = walletRepository.findWalletByUser_Username(username)
-                .orElseThrow(() -> new ResourceNotFoundException("Ví không tồn tại"));
+        Wallet wallet = getWalletByName(username);
         return walletMapper.toResponse(wallet);
     }
 
@@ -42,8 +45,16 @@ public class WalletServiceImpl implements WalletService {
     }
 
     @Override
+    @Transactional
     public Wallet getWalletByName(String username) {
         return walletRepository.findWalletByUser_Username(username)
-                .orElseThrow(() -> new ResourceNotFoundException("Ví không tồn tại"));
+                .orElseGet(() -> {
+                    User user = userRepository.findByUsername(username)
+                            .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại"));
+                    Wallet wallet = new Wallet();
+                    wallet.setUser(user);
+                    wallet.setBalance(BigDecimal.ZERO);
+                    return walletRepository.save(wallet);
+                });
     }
 }

@@ -125,11 +125,20 @@ export const USER_ENDPOINTS = {
 
 export const ROLE_ENDPOINTS = {
   BASE: "/roles",
+  DETAIL: (id) => `/roles/${id}`,
+  UPDATE: (id) => `/roles/${id}`,
+  ASSIGN_PERMISSION: (id) => `/roles/${id}/assign-permission`,
+  REMOVE_PERMISSION: (id) => `/roles/${id}/remove-permission`,
+  DELETE: (id) => `/roles/${id}`,
+};
+
+export const PERMISSION_ENDPOINTS = {
+  BASE: "/permissions",
 };
 
 export const DISH_ENDPOINTS = {
-  DISHES: "/dishes",
-  DISH: (id) => `/dishes/${id}`,
+  DISHES: "/dishes/public",
+  DISH: (id) => `/dishes/${id}/public`,
   REVIEWS: (id) => `/dishes/${id}/reviews`,
   FAVORITES: (id) => `/dishes/${id}/favorites`,
 };
@@ -156,13 +165,13 @@ export const ORDER_ENDPOINTS = {
 };
 
 export const RESTAURANT_ENDPOINTS = {
-  GET: "/restaurants",
+  GET: "/restaurants/public",
   INFO: "/restaurants/info",
   UPDATE_INFO: "/restaurants/info",
   UPDATE_STATUS: "/restaurants/status",
-  GET_RES: (id) => `/restaurants/${id}`,
+  GET_RES: (id) => `/restaurants/${id}/public`,
   CREATE: "/restaurants",
-  GET_CATES: (id) => `/restaurants/${id}/categories`,
+  GET_CATES: (id) => `/restaurants/${id}/categories/public`,
   APPROVAL: (id) => `/restaurants/${id}/approval`,
   GET_DISHES: (id) => `restaurant/${id}`,
 };
@@ -204,3 +213,18 @@ export const SHIPPER_RATING_ENDPOINTS = {
   GET_ORDER_RATING: (orderId) => `/orders/${orderId}/rating`,
   GET_SHIPPER_RATINGS: (shipperId) => `/shippers/${shipperId}/ratings`,
 };
+
+export const VOUCHER_ENDPOINTS = {
+  BASE: "/vouchers",
+  DETAIL: (id) => `/vouchers/${id}`,
+  UPDATE: (id) => `/vouchers/${id}`,
+  DELETE: (id) => `/vouchers/${id}`,
+  TOGGLE_STATUS: (id) => `/vouchers/${id}/status`,
+};
+
+export const WALLET_ENDPOINTS = {
+  GET_WALLET: "/wallets",
+  GET_TRANSACTIONS: "/wallets/transactions",
+  TOPUP_VNPAY: "/payments/vnpay/wallet-topups",
+};
+

@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.ndqb.foodordering.dto.request.OrderRequest;
@@ -45,6 +46,7 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('CREATE_ORDER')")
     public ApiResponse<OrderResponse> order(@RequestBody OrderRequest request, Principal principal) {
         Customer customer = customerService.getCustomerByUserName(principal.getName()); 
         OrderResponse response = orderService.createOrder(customer.getId(), request);
@@ -52,6 +54,7 @@ public class OrderController {
     }
 
     @PutMapping("/{id}/cancel")
+    @PreAuthorize("hasAuthority('CANCEL_ORDER')")
     public ApiResponse<OrderResponse> cancel(Principal principal, @PathVariable Long id) {
         Customer customer = customerService.getCustomerByUserName(principal.getName()); 
         OrderResponse response = orderService.cancelOrder(customer.getId(), id);
@@ -66,6 +69,7 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/shipper/accept")
+    @PreAuthorize("hasAuthority('ACCEPT_ORDER')")
     public ApiResponse<Void> acceptShipper(@PathVariable Long id, Principal principal) {
         Long shipperId = userService.getUserByUsername(principal.getName()).getId();
         orderAssignmentService.acceptAssignment(id, shipperId);
@@ -73,6 +77,7 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/shipper/decline")
+    @PreAuthorize("hasAuthority('DECLINE_ORDER')")
     public ApiResponse<Void> declineShipper(@PathVariable Long id, Principal principal) {
         Long shipperId = userService.getUserByUsername(principal.getName()).getId();
         orderAssignmentService.declineAssignment(id, shipperId);

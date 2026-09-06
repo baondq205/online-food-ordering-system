@@ -200,7 +200,7 @@ function PaymentResult() {
                       variant="warning"
                       className="w-100 rounded-pill py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2 text-dark"
                       as={Link}
-                      to="/profile"
+                      to="/wallet"
                     >
                       <Wallet size={18} /> Xem ví của bạn <ArrowRight size={18} />
                     </Button>

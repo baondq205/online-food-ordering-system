@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class VoucherResponse {
+    private Long id;
     private String title;
     private BigDecimal discountValue;
     private BigDecimal maxDiscountAmount;
@@ -33,4 +34,5 @@ public class VoucherResponse {
     private LocalDateTime updatedAt;
     private String discountType;
     private Long restaurantId;
+    private String restaurantName;
 }
