@@ -12,7 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import { Col, Container, Image, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import brandLogo from "../assets/bufu-food-logo.png";
+import brandLogo from "../assets/bf-foods-logo.jpg";
 import "./Footer.css";
 
 function Footer() {

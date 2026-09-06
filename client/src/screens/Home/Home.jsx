@@ -278,7 +278,7 @@ export default function Home() {
                   <input
                     type="text"
                     className="form-control home-search-input"
-                    placeholder="Tìm kiếm món ăn theo tên (vd: Cơm tấm, Trà sữa, Bún bò...)"
+                    placeholder="Tìm kiếm món ăn..."
                     value={searchKeyword}
                     onChange={(e) => setSearchKeyword(e.target.value)}
                     onFocus={() => {
@@ -307,10 +307,8 @@ export default function Home() {
                   </button>
                 </div>
 
-                {/* Live Dropdown Results */}
                 {showDropdown && searchKeyword.trim().length > 0 && (
                   <div className="home-search-dropdown shadow-lg">
-                    {/* Dropdown Header */}
                     <div className="dropdown-header-bar d-flex justify-content-between align-items-center">
                       <span className="dropdown-header-title">
                         {isSearching ? (
@@ -339,7 +337,6 @@ export default function Home() {
                       )}
                     </div>
 
-                    {/* Results Body */}
                     {isSearching && searchedDishes.length === 0 ? (
                       <div className="dropdown-loading-state text-center py-4">
                         <Spinner
@@ -450,7 +447,6 @@ export default function Home() {
                       </div>
                     )}
 
-                    {/* Dropdown Footer: View all results */}
                     <div
                       className="dropdown-footer-bar text-center"
                       onClick={handleSearchSubmit}
@@ -462,7 +458,6 @@ export default function Home() {
                 )}
               </form>
 
-              {/* Popular Search Suggestions */}
               <div className="popular-tags-wrapper mt-3 d-flex align-items-center flex-wrap gap-2 justify-content-center">
                 <span className="popular-tags-label text-muted small d-inline-flex align-items-center gap-1">
                   <TagIcon size={14} /> Gợi ý tìm kiếm:
@@ -482,7 +477,6 @@ export default function Home() {
           </Container>
         </section>
 
-        {/* ─── Restaurants Section ─────────────────────────────────────────── */}
         <section
           id="nearest-restaurants"
           className="food-section restaurants-section"
@@ -504,16 +498,6 @@ export default function Home() {
                   >
                     Danh sách quán ăn
                   </h2>
-                  <p
-                    style={{
-                      margin: "4px 0 0",
-                      color: "#64748b",
-                      fontSize: 13.5,
-                    }}
-                  >
-                    Tổng cộng {processedRestaurants.length} quán ăn đối tác chất
-                    lượng
-                  </p>
                 </div>
               </div>
 
