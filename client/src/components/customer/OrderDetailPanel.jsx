@@ -12,6 +12,8 @@ import {
   CookingPotIcon,
   TruckIcon,
   CalendarBlankIcon,
+  ChatCircleDotsIcon,
+  StarIcon,
 } from "@phosphor-icons/react";
 
 const ORDER_STEPS = [
@@ -61,7 +63,7 @@ const getStepIndex = (status) => {
   }
 };
 
-function OrderDetailPanel({ order, onClose, onCancelOrder }) {
+function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRating }) {
   if (!order) return null;
 
   const statusBadge = getStatusBadge(order.status);
@@ -178,12 +180,38 @@ function OrderDetailPanel({ order, onClose, onCancelOrder }) {
         </div>
 
         {order.shipperName && (
-          <div className="d-flex align-items-center justify-content-between mb-2">
-            <span className="text-muted d-inline-flex align-items-center gap-1">
-              <MotorcycleIcon size={16} className="text-primary" weight="fill" />
-              <span>Tài xế giao hàng:</span>
-            </span>
-            <strong className="text-primary">{order.shipperName}</strong>
+          <div className="d-flex flex-column gap-2 mb-2 pb-2 border-bottom border-light-subtle">
+            <div className="d-flex align-items-center justify-content-between">
+              <span className="text-muted d-inline-flex align-items-center gap-1">
+                <MotorcycleIcon size={16} className="text-primary" weight="fill" />
+                <span>Tài xế giao hàng:</span>
+              </span>
+              <strong className="text-primary">{order.shipperName}</strong>
+            </div>
+
+            <div className="d-flex gap-2 mt-1">
+              <Button
+                variant="success"
+                size="sm"
+                className="flex-grow-1 rounded-pill py-1.5 fw-semibold d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
+                onClick={() => onOpenChat && onOpenChat(order)}
+              >
+                <ChatCircleDotsIcon size={16} weight="fill" />
+                <span>Nhắn tin tài xế</span>
+              </Button>
+
+              {order.status === "COMPLETED" && (
+                <Button
+                  variant="warning"
+                  size="sm"
+                  className="flex-grow-1 rounded-pill py-1.5 fw-semibold text-white d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
+                  onClick={() => onOpenRating && onOpenRating(order)}
+                >
+                  <StarIcon size={16} weight="fill" />
+                  <span>Đánh giá</span>
+                </Button>
+              )}
+            </div>
           </div>
         )}
 

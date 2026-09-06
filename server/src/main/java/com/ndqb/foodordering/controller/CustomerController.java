@@ -7,6 +7,7 @@ import com.ndqb.foodordering.service.CustomerVoucherService;
 import com.ndqb.foodordering.service.FavoriteDishService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,6 +27,7 @@ public class CustomerController {
 
     @PostMapping("/{id}/vouchers/{voucherId}")
     @ResponseStatus(HttpStatus.CREATED)
+
     public ApiResponse<CustomerVoucherResponse> saveVoucher(@PathVariable Long id,
                                                             @PathVariable Long voucherId) {
         return ApiResponse.created("Lưu voucher thành công",

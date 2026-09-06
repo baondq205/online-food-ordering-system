@@ -9,6 +9,7 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface VoucherMapper {
     @Mapping(target = "restaurantId", source = "restaurant.id")
+    @Mapping(target = "restaurantName", source = "restaurant.name")
     VoucherResponse toResponse(Voucher voucher);
 
     @Mapping(target = "id", ignore = true)

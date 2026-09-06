@@ -21,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -33,7 +34,7 @@ public class DishController {
     private final FoodReviewService foodReviewService;
     private final FavoriteDishService favoriteDishService;
 
-    @GetMapping
+    @GetMapping("/public")
     public ApiResponse<Page<DishResponse>> list(@RequestParam Map<String, String> params,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -44,33 +45,36 @@ public class DishController {
         return ApiResponse.success(dishService.getDishes(params, pageable));
     }
 
-    @GetMapping("/{id}")
-    public ApiResponse<DishResponse> retrieve(@PathVariable Long id) {
-        return ApiResponse.success("Tải thông tin món ăn thành công",
-                dishService.getDishDTOById(id));
-    }
-
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('CREATE_DISH')")
     public ApiResponse<DishResponse> create(@ModelAttribute DishRequest request,
-            @RequestParam("image") MultipartFile image) throws IOException {
+                                            @RequestParam("image") MultipartFile image) throws IOException {
         return ApiResponse.created("Thêm món thành công",
                 dishService.createDish(request, image));
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAuthority('EDIT_DISH')")
     public ApiResponse<DishResponse> update(@PathVariable Long id,
-            @ModelAttribute DishRequest request,
-            @RequestParam(value = "image", required = false) MultipartFile image) {
+                                            @ModelAttribute DishRequest request,
+                                            @RequestParam(value = "image", required = false) MultipartFile image) {
         return ApiResponse.success("Cập nhật món thành công",
                 dishService.updateDish(id, request, image));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('DELETE_DISH')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public ApiResponse<Void> delete(@PathVariable Long id) {
         dishService.deleteDishById(id);
         return ApiResponse.success(null);
+    }
+
+    @GetMapping("/{id}/public")
+    public ApiResponse<DishResponse> retrieve(@PathVariable Long id) {
+        return ApiResponse.success("Tải thông tin món ăn thành công",
+                dishService.getDishDTOById(id));
     }
 
     @GetMapping("/{id}/reviews")
@@ -92,5 +96,4 @@ public class DishController {
         favoriteDishService.deleteFavoriteDishByDishId(principal.getName(), id);
         return ApiResponse.success(null);
     }
-
 }

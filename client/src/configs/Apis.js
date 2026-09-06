@@ -125,13 +125,22 @@ export const USER_ENDPOINTS = {
 
 export const ROLE_ENDPOINTS = {
   BASE: "/roles",
+  DETAIL: (id) => `/roles/${id}`,
+  UPDATE: (id) => `/roles/${id}`,
+  ASSIGN_PERMISSION: (id) => `/roles/${id}/assign-permission`,
+  REMOVE_PERMISSION: (id) => `/roles/${id}/remove-permission`,
+  DELETE: (id) => `/roles/${id}`,
+};
+
+export const PERMISSION_ENDPOINTS = {
+  BASE: "/permissions",
 };
 
 export const DISH_ENDPOINTS = {
-  DISHES: "/dishes",
-  DISH: (id) => `/dishes/${id}`,
+  DISHES: "/dishes/public",
+  DISH: (id) => `/dishes/${id}/public`,
   REVIEWS: (id) => `/dishes/${id}/reviews`,
-  FAVORITES: (id) => `/dishes/${id}/favorites`
+  FAVORITES: (id) => `/dishes/${id}/favorites`,
 };
 
 export const CATE_ENDPOINTS = {
@@ -156,19 +165,20 @@ export const ORDER_ENDPOINTS = {
 };
 
 export const RESTAURANT_ENDPOINTS = {
-  GET: "/restaurants",
+  GET: "/restaurants/public",
   INFO: "/restaurants/info",
   UPDATE_INFO: "/restaurants/info",
   UPDATE_STATUS: "/restaurants/status",
-  GET_RES: (id) => `/restaurants/${id}`,
+  GET_RES: (id) => `/restaurants/${id}/public`,
   CREATE: "/restaurants",
-  GET_CATES: (id) => `/restaurants/${id}/categories`,
+  GET_CATES: (id) => `/restaurants/${id}/categories/public`,
   APPROVAL: (id) => `/restaurants/${id}/approval`,
   GET_DISHES: (id) => `restaurant/${id}`,
 };
 
 export const SHIPPER_ENDPOINTS = {
   BASE: "/shippers",
+  ME: "/shippers/me",
   UPDATE_LOCATION: "/shippers/location",
   OFFLINE: "/shippers/offline",
 };
@@ -176,13 +186,45 @@ export const SHIPPER_ENDPOINTS = {
 export const MAPBOX_ENDPOINTS = {
   SUGGEST: "/mapbox/suggest",
   RETRIEVE: (id) => `/mapbox/retrieve/${id}`,
-  DIRECTION: "/mapbox/directions"
-}
+  DIRECTION: "/mapbox/directions",
+};
 
 export const REVIEW_ENDPOINTS = {
   REVIEW: (id) => `/review/${id}`,
-}
+};
 
 export const CUSTOMER_ENDPOINTS = {
   FAVORITE_DISHES: (id) => `/customers/${id}/favorite-dishes`,
-}
+};
+
+export const PAYMENT_ENDPOINTS = {
+  VNPAY_RETURN: "/payments/vnpay/payment-return",
+  VNPAY_INVOICE: (id) => `/payments/vnpay/invoices/${id}`,
+  VNPAY_WALLET_TOPUP: "/payments/vnpay/wallet-topups",
+};
+
+export const CHAT_ENDPOINTS = {
+  GET_MESSAGES: (orderId) => `/orders/${orderId}/chat`,
+  SEND_MESSAGE: (orderId) => `/orders/${orderId}/chat`,
+};
+
+export const SHIPPER_RATING_ENDPOINTS = {
+  RATE: (orderId) => `/orders/${orderId}/rating`,
+  GET_ORDER_RATING: (orderId) => `/orders/${orderId}/rating`,
+  GET_SHIPPER_RATINGS: (shipperId) => `/shippers/${shipperId}/ratings`,
+};
+
+export const VOUCHER_ENDPOINTS = {
+  BASE: "/vouchers",
+  DETAIL: (id) => `/vouchers/${id}`,
+  UPDATE: (id) => `/vouchers/${id}`,
+  DELETE: (id) => `/vouchers/${id}`,
+  TOGGLE_STATUS: (id) => `/vouchers/${id}/status`,
+};
+
+export const WALLET_ENDPOINTS = {
+  GET_WALLET: "/wallets",
+  GET_TRANSACTIONS: "/wallets/transactions",
+  TOPUP_VNPAY: "/payments/vnpay/wallet-topups",
+};
+

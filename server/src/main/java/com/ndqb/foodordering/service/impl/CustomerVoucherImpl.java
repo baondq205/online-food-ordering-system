@@ -4,11 +4,13 @@ import com.ndqb.foodordering.dto.response.CustomerVoucherResponse;
 import com.ndqb.foodordering.exception.CustomerNotHaveVoucherException;
 import com.ndqb.foodordering.exception.VoucherHasBeenSavedException;
 import com.ndqb.foodordering.exception.VoucherHasBeenUsedException;
+import com.ndqb.foodordering.exception.VoucherNotFoundException;
 import com.ndqb.foodordering.mapper.CustomerVoucherMapper;
 import com.ndqb.foodordering.pojo.Customer;
 import com.ndqb.foodordering.pojo.CustomerVoucher;
 import com.ndqb.foodordering.pojo.Voucher;
 import com.ndqb.foodordering.repository.CustomerVoucherRepository;
+import com.ndqb.foodordering.repository.VoucherRepository;
 import com.ndqb.foodordering.service.CustomerService;
 import com.ndqb.foodordering.service.CustomerVoucherService;
 import com.ndqb.foodordering.service.VoucherService;
@@ -25,7 +27,7 @@ public class CustomerVoucherImpl implements CustomerVoucherService {
     private final CustomerVoucherRepository customerVoucherRepository;
     private final CustomerVoucherMapper customerVoucherMapper;
     private final CustomerService customerService;
-    private final VoucherService voucherService;
+    private final VoucherRepository voucherRepository;
 
     @Override
     @Transactional
@@ -45,7 +47,8 @@ public class CustomerVoucherImpl implements CustomerVoucherService {
     @Transactional
     public CustomerVoucherResponse saveVoucher(Long customerId, Long voucherId) {
         Customer customer = customerService.getCustomerById(customerId);
-        Voucher voucher = voucherService.getVoucherById(voucherId);
+        Voucher voucher = voucherRepository.findById(voucherId)
+                .orElseThrow(() -> new VoucherNotFoundException("Voucher không tồn tại"));
 
         if (isSavedVoucher(customer,voucher)) {
             throw new VoucherHasBeenSavedException("Bạn đã lưu voucher này rồi");
@@ -62,7 +65,8 @@ public class CustomerVoucherImpl implements CustomerVoucherService {
     @Transactional
     public void deleteVoucher(Long customerId, Long voucherId) {
         Customer customer = customerService.getCustomerById(customerId);
-        Voucher voucher = voucherService.getVoucherById(voucherId);
+        Voucher voucher = voucherRepository.findById(voucherId)
+                .orElseThrow(() -> new VoucherNotFoundException("Voucher không tồn tại"));
 
         if (!isSavedVoucher(customer,voucher)) {
             throw new CustomerNotHaveVoucherException("Bạn chưa có voucher này");

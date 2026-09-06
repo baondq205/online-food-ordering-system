@@ -60,8 +60,23 @@ public class RestaurantServiceImpl implements RestaurantService {
     @Override
     @Transactional
     public RestaurantResponse createRestaurant(RegisterRestaurantRequest request) {
+        return createRestaurant(request, null);
+    }
+
+    @Override
+    @Transactional
+    public RestaurantResponse createRestaurant(RegisterRestaurantRequest request, MultipartFile image) {
         Merchant owner = merchantService.createMerchant(request.getOwner());
         Restaurant restaurant = restaurantMapper.toEntity(request, owner);
+
+        if (image != null && !image.isEmpty()) {
+            try {
+                restaurant.setImageUrl(cloudinaryService.upLoadImage(image));
+            } catch (Exception exception) {
+                throw new RuntimeException("Không thể tải ảnh đại diện quán ăn", exception);
+            }
+        }
+
         return restaurantMapper.toResponse(restaurantRepository.save(restaurant));
     }
 

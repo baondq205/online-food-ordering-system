@@ -1,9 +1,4 @@
-import {
-  EyeClosedIcon,
-  EyeIcon,
-  TrashIcon,
-  TrashSimpleIcon,
-} from "@phosphor-icons/react";
+import { EyeIcon, TrashIcon } from "@phosphor-icons/react";
 import { EmptyState } from "../../screens/admin/AdminComponents";
 import { Button, Table } from "react-bootstrap";
 
@@ -97,9 +92,20 @@ function DataTable({
                         onView(row);
                       }}
                       aria-label={`Xem chi tiết ${row.id}`}
-                      className="d-inline-flex align-items-center justify-content-center p-1.5 border-0 rounded-circle"
+                      className="table-action-btn"
+                      style={{
+                        width: "36px",
+                        height: "36px",
+                        padding: 0,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: "10px",
+                        border: "1px solid #e2e8f0",
+                        backgroundColor: "#f8fafc",
+                      }}
                     >
-                      <EyeIcon size={17} className="text-secondary" />
+                      <EyeIcon size={18} className="text-secondary" style={{ flexShrink: 0 }} />
                     </Button>
                   </td>
                 )}
@@ -113,9 +119,21 @@ function DataTable({
                         e.stopPropagation();
                         onDelete(row);
                       }}
-                      className="d-flex align-items-center justify-content-center p-1.5"
+                      aria-label={`Xóa ${row.id}`}
+                      className="table-action-btn"
+                      style={{
+                        width: "36px",
+                        height: "36px",
+                        padding: 0,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: "10px",
+                        backgroundColor: "#ef4444",
+                        borderColor: "#ef4444",
+                      }}
                     >
-                      <TrashIcon size={17} weight="bold" color="#fff" />
+                      <TrashIcon size={18} weight="bold" color="#fff" style={{ flexShrink: 0 }} />
                     </Button>
                   </td>
                 )}

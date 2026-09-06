@@ -52,6 +52,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public User getUserEntityByUsername(String username) {
+        return userRepo.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException("Người dùng không tồn tại"));
+    }
+
+    @Override
     @Transactional
     public UserResponse getUserByUsername(String username) {
         User user = userRepo.findByUsername(username)
@@ -61,10 +67,21 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserResponse createUser(UserRequest request) {
+    public UserResponse registerUser(UserRequest request) {
         if (userRepo.existsByUsername(request.getUsername())) {
             throw new DuplicateResourceException("Tên tài khoản đã tồn tại");
         }
+        User user = createUser(request);
+
+        User savedUser = userRepo.save(user);
+
+        customerService.createCustomer(savedUser);
+        walletService.createWallet(savedUser);
+
+        return userMapper.toResponse(savedUser);
+    }
+
+    private User createUser(UserRequest request) {
         User user = new User();
         user.setFullName(request.getFullName());
         user.setUsername(request.getUsername());
@@ -83,13 +100,7 @@ public class UserServiceImpl implements UserService {
             user.getRoles().add(customerRole);
         }
 
-        user.setCreatedAt(LocalDateTime.now());
-        User savedUser = userRepo.save(user);
-
-        customerService.createCustomer(savedUser);
-        walletService.createWallet(savedUser);
-
-        return userMapper.toResponse(savedUser);
+        return user;
     }
 
     @Override

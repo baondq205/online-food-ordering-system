@@ -49,6 +49,8 @@ public class VoucherRequest {
 
     private Long restaurantId;
 
+    private String status;
+
     @AssertTrue(message = "Ngày kết thúc phải sau ngày bắt đầu")
     public boolean isEndDateAfterStartDate() {
         if (startDate == null || endDate == null) {

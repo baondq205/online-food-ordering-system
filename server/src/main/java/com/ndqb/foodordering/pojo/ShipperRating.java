@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @Table(name = "shipper_rating")
 public class ShipperRating {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 
@@ -23,9 +24,10 @@ public class ShipperRating {
     @Column(name = "rating")
     private Short rating;
 
+    @Column(name = "comment", length = Integer.MAX_VALUE)
+    private String comment;
+
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
-
-
+    private LocalDateTime createdAt = LocalDateTime.now();
 }

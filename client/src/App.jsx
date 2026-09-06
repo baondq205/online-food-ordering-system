@@ -14,6 +14,7 @@ import UserManagement from './screens/admin/UserManagement'
 import ShipperManagement from './screens/admin/ShipperManagement'
 import ResourceManagement from './screens/admin/ResourceManagement'
 import PermissionManagement from './screens/admin/PermissionManagement'
+import VoucherManagement from './screens/admin/VoucherManagement'
 import RegisterRestaurant from './screens/merchant/RegisterRestaurant'
 import MerchantLayout from './screens/merchant/MerchantLayout'
 import MerchantDashBoard from './screens/merchant/MerchantDashBoard'
@@ -26,6 +27,9 @@ import FavoriteDishes from './screens/customer/FavoriteDishes'
 import ShipperDashboard from './screens/shipper/ShipperDashboard'
 import DishDetail from './screens/dish/DishDetail'
 import RestaurantInfo from './screens/merchant/RestaurantInfo'
+import PaymentResult from './screens/customer/PaymentResult'
+import ExplorePage from './screens/customer/ExplorePage'
+import WalletPage from './screens/customer/WalletPage'
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -53,6 +57,8 @@ function App() {
           <Route path="users" element={<UserManagement />} />
           <Route path="shippers" element={<ShipperManagement />} />
           <Route path="permissions" element={<PermissionManagement />} />
+          <Route path="promotions" element={<VoucherManagement />} />
+          <Route path="vouchers" element={<VoucherManagement />} />
           <Route path=":resource" element={<ResourceManagement />} />
         </Route>
         <Route path="/register-restaurant" element={<RegisterRestaurant />} />
@@ -61,12 +67,20 @@ function App() {
           <Route path="foods" element={<MenuManagement />} />
           <Route path="menu" element={<MenuManagement />} />
           <Route path="orders" element={<MerchantOrderManagement />} />
+          <Route path="promotions" element={<VoucherManagement />} />
+          <Route path="vouchers" element={<VoucherManagement />} />
           <Route path="restaurant-info" element={<RestaurantInfo />}/>
         </Route>
         <Route path="/cart" element={<Cart />}/>
+        <Route path="/payment-result" element={<PaymentResult />} />
         <Route path="/restaurants/:id" element={<RestaurantDishes />} />
+        <Route path="/restaurants" element={<ExplorePage defaultTab="restaurants" />} />
+        <Route path="/dishes" element={<ExplorePage defaultTab="dishes" />} />
+        <Route path="/all-dish" element={<ExplorePage defaultTab="dishes" />} />
+        <Route path="/explore" element={<ExplorePage />} />
         <Route path="/orders-history" element={<OrderHistory />} />
         <Route path="/favorites" element={<FavoriteDishes />} />
+        <Route path="/wallet" element={<WalletPage />} />
         <Route path="/shipper" element={<ShipperDashboard />} />
         <Route path="/restaurants/:restaurantId/dishes/:id" element={<DishDetail />} />
       </Routes>

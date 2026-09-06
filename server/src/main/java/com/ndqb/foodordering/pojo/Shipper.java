@@ -8,6 +8,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 
 @Getter
@@ -27,24 +30,19 @@ public class Shipper {
     @Column(name = "cccd", length = 12)
     private String cccd;
 
-    @Column(name = "street", length = Integer.MAX_VALUE)
-    private String street;
-
-    @Column(name = "district", length = 50)
-    private String district;
-
-    @Column(name = "city", length = 50)
-    private String city;
-
     @NotNull
     @Column(name = "\"plateNumber\"", nullable = false, length = Integer.MAX_VALUE)
     private String plateNumber;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "status", columnDefinition = "shipper_status")
     private ShipperStatus status;
 
     @OneToMany(mappedBy = "shipper", fetch = FetchType.LAZY)
     private List<Order> orders;
+
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive = false;
 
 }

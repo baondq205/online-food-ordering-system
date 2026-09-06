@@ -18,8 +18,14 @@ import lombok.Setter;
 @AllArgsConstructor
 public class OrderResponse {
     private Long id;
+    private Long customerId;
     private String customerName;
+    private String customerPhone;
+    private String customerAvatar;
+    private Long shipperId;
     private String shipperName;
+    private String shipperPhone;
+    private String shipperAvatar;
     @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime orderedAt;
     @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
@@ -29,4 +35,6 @@ public class OrderResponse {
     private BigDecimal orderFee;
     private OrderStatus status;
     private List<OrderDetailResponse> orderDetails;
+    private Boolean isRated;
+    private Short shipperRating;
 }
