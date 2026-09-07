@@ -10,16 +10,34 @@ import {
   CrosshairIcon,
   ClockIcon,
   NavigationArrowIcon,
+  MapTrifoldIcon,
 } from "@phosphor-icons/react";
 
 // Default coordinates in Ho Chi Minh City if not provided
 const DEFAULT_RESTAURANT = [10.7769, 106.7009]; // Ben Nghe, District 1
 const DEFAULT_CUSTOMER = [10.7925, 106.6872]; // Vo Thi Sau, District 3
 
+// Sanitize and validate coordinates safely
+function sanitizeCoord(coord, fallback) {
+  if (!coord || !Array.isArray(coord) || coord.length < 2) return fallback;
+  let lat = Number(coord[0]);
+  let lng = Number(coord[1]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return fallback;
+  if (lat === 0 && lng === 0) return fallback;
+  // If coordinates were reversed (e.g. Mapbox format [lng, lat])
+  if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) {
+    [lat, lng] = [lng, lat];
+  }
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return fallback;
+  return [lat, lng];
+}
+
 // Generate intermediate road-like waypoints between two points
 function generateRouteWaypoints(start, end, numSteps = 24) {
-  const [lat1, lng1] = start;
-  const [lat2, lng2] = end;
+  const safeStart = sanitizeCoord(start, DEFAULT_RESTAURANT);
+  const safeEnd = sanitizeCoord(end, DEFAULT_CUSTOMER);
+  const [lat1, lng1] = safeStart;
+  const [lat2, lng2] = safeEnd;
   const waypoints = [];
 
   // Slight Manhattan curve to simulate city streets instead of a straight air line
@@ -55,15 +73,16 @@ function generateRouteWaypoints(start, end, numSteps = 24) {
 
 export default function DeliveryRouteMap({
   restaurantCoord = DEFAULT_RESTAURANT,
-  restaurantName = "Quán ăn đối tác BUFU",
-  restaurantAddress = "Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+  restaurantName = "Quán ăn",
+  restaurantAddress = "Địa chỉ quán ăn",
   customerCoord = DEFAULT_CUSTOMER,
   customerName = "Địa chỉ nhận hàng",
-  customerAddress = "Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh",
-  shipperName = "Nguyễn Văn Shipper",
-  shipperPlate = "59-X1 888.88",
-  shipperPhone = "0901234567",
-  deliveryStatus = "DELIVERING",
+  customerAddress = "Địa chỉ giao hàng",
+  shipperName = "",
+  shipperPlate = "",
+  shipperPhone = "",
+  hasShipper = false,
+  deliveryStatus = "CONFIRMED",
   initialDistanceKm = 2.8,
   onProgressUpdate,
 }) {
@@ -77,16 +96,17 @@ export default function DeliveryRouteMap({
   const fullRouteLineRef = useRef(null);
   const passedRouteLineRef = useRef(null);
 
-  const rCoordInit = restaurantCoord || DEFAULT_RESTAURANT;
-  const cCoordInit = customerCoord || DEFAULT_CUSTOMER;
+  const safeRCoord = sanitizeCoord(restaurantCoord, DEFAULT_RESTAURANT);
+  const safeCCoord = sanitizeCoord(customerCoord, DEFAULT_CUSTOMER);
 
   // Simulation state with lazy initializer
   const [isSimulating, setIsSimulating] = useState(true);
+  const [mapStyle, setMapStyle] = useState("google"); // "google" | "carto"
   const [routePoints, setRoutePoints] = useState(() =>
-    generateRouteWaypoints(rCoordInit, cCoordInit, 30)
+    generateRouteWaypoints(safeRCoord, safeCCoord, 30)
   );
   const [progressIndex, setProgressIndex] = useState(() =>
-    Math.floor(generateRouteWaypoints(rCoordInit, cCoordInit, 30).length * 0.35)
+    Math.floor(generateRouteWaypoints(safeRCoord, safeCCoord, 30).length * 0.35)
   );
   const [remainingDistance, setRemainingDistance] = useState(initialDistanceKm);
   const [remainingMinutes, setRemainingMinutes] = useState(
@@ -96,47 +116,133 @@ export default function DeliveryRouteMap({
 
   // Update route points when coordinates change
   useEffect(() => {
-    const rCoord = restaurantCoord || DEFAULT_RESTAURANT;
-    const cCoord = customerCoord || DEFAULT_CUSTOMER;
+    const rCoord = sanitizeCoord(restaurantCoord, DEFAULT_RESTAURANT);
+    const cCoord = sanitizeCoord(customerCoord, DEFAULT_CUSTOMER);
     const waypoints = generateRouteWaypoints(rCoord, cCoord, 30);
-    const timeout = setTimeout(() => {
-      setRoutePoints(waypoints);
-      setProgressIndex(Math.floor(waypoints.length * 0.35));
-    }, 0);
-    return () => clearTimeout(timeout);
-  }, [restaurantCoord, customerCoord]);
+    setRoutePoints(waypoints);
+    setProgressIndex((prev) =>
+      prev > 0 && prev < waypoints.length ? prev : Math.floor(waypoints.length * 0.35)
+    );
 
-  const initialCenterRef = useRef([
-    ((rCoordInit)[0] + (cCoordInit)[0]) / 2,
-    ((rCoordInit)[1] + (cCoordInit)[1]) / 2,
+    // Auto re-fit bounds if map is already initialized
+    if (mapInstanceRef.current && waypoints.length > 0) {
+      try {
+        const bounds = L.latLngBounds(waypoints);
+        if (bounds.isValid()) {
+          mapInstanceRef.current.fitBounds(bounds, { padding: [60, 60], maxZoom: 16 });
+        }
+      } catch (e) {
+        console.warn("fitBounds error:", e);
+      }
+    }
+  }, [
+    restaurantCoord?.[0],
+    restaurantCoord?.[1],
+    customerCoord?.[0],
+    customerCoord?.[1],
   ]);
+
+  // Tile layer reference for dynamic switching
+  const tileLayerRef = useRef(null);
 
   // Initialize Leaflet Map
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
+    const rCoord = sanitizeCoord(restaurantCoord, DEFAULT_RESTAURANT);
+    const cCoord = sanitizeCoord(customerCoord, DEFAULT_CUSTOMER);
+    const initialCenter = [(rCoord[0] + cCoord[0]) / 2, (rCoord[1] + cCoord[1]) / 2];
+
     const map = L.map(mapContainerRef.current, {
-      center: initialCenterRef.current,
+      center: initialCenter,
       zoom: 14,
       zoomControl: false,
     });
 
-    // CartoDB Voyager tiles (crisp, modern, pleasant food app style)
-    L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+    // Primary: Google Maps tiles (high speed, accurate, native Vietnamese labels, unblocked)
+    const primaryTile = L.tileLayer(
+      "https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=vi",
       {
-        attribution: '&copy; <a href="https://carto.com/">CARTO</a>, OpenStreetMap',
-        maxZoom: 19,
-        subdomains: "abcd",
+        subdomains: ["0", "1", "2", "3"],
+        attribution: '&copy; <a href="https://maps.google.com" target="_blank" rel="noreferrer">Google Maps</a>',
+        maxZoom: 20,
       }
-    ).addTo(map);
+    );
+
+    // Fallback: CartoDB Voyager if Google fails repeatedly
+    let tileErrorCount = 0;
+    primaryTile.on("tileerror", () => {
+      tileErrorCount++;
+      if (tileErrorCount >= 4 && tileLayerRef.current === primaryTile) {
+        setTimeout(() => {
+          if (mapInstanceRef.current && tileLayerRef.current === primaryTile) {
+            try {
+              map.removeLayer(primaryTile);
+              const fallbackTile = L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+                {
+                  subdomains: "abcd",
+                  attribution: '&copy; <a href="https://carto.com/">CARTO</a>',
+                  maxZoom: 19,
+                }
+              ).addTo(map);
+              tileLayerRef.current = fallbackTile;
+              setMapStyle("carto");
+            } catch (err) {
+              console.warn("Fallback tile switch warning:", err);
+            }
+          }
+        }, 50);
+      }
+    });
+
+    primaryTile.addTo(map);
+    tileLayerRef.current = primaryTile;
 
     // Custom Zoom controls on bottom right
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
     mapInstanceRef.current = map;
 
+    // Force map to adapt to container layout immediately & after DOM stabilization
+    map.invalidateSize();
+    const t1 = setTimeout(() => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.invalidateSize();
+      }
+    }, 150);
+
+    const t2 = setTimeout(() => {
+      if (mapInstanceRef.current && routePoints.length > 0) {
+        mapInstanceRef.current.invalidateSize();
+        try {
+          const bounds = L.latLngBounds(routePoints);
+          if (bounds.isValid()) {
+            mapInstanceRef.current.fitBounds(bounds, { padding: [60, 60], maxZoom: 16 });
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }, 450);
+
+    // ResizeObserver to handle layout / window changes
+    let resizeObserver = null;
+    if (window.ResizeObserver && mapContainerRef.current) {
+      resizeObserver = new ResizeObserver(() => {
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.invalidateSize();
+        }
+      });
+      resizeObserver.observe(mapContainerRef.current);
+    }
+
     return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
       map.remove();
       mapInstanceRef.current = null;
     };
@@ -147,8 +253,8 @@ export default function DeliveryRouteMap({
     const map = mapInstanceRef.current;
     if (!map || routePoints.length === 0) return;
 
-    const rCoord = restaurantCoord || DEFAULT_RESTAURANT;
-    const cCoord = customerCoord || DEFAULT_CUSTOMER;
+    const rCoord = sanitizeCoord(restaurantCoord, DEFAULT_RESTAURANT);
+    const cCoord = sanitizeCoord(customerCoord, DEFAULT_CUSTOMER);
     const currentShipperCoord =
       routePoints[progressIndex] || routePoints[0] || rCoord;
 
@@ -211,37 +317,44 @@ export default function DeliveryRouteMap({
     }
 
     // 3. Shipper Marker with Animated Radar
-    if (!shipperMarkerRef.current) {
-      const shipperIcon = L.divIcon({
-        className: "custom-map-marker",
-        html: `
-          <div class="marker-pin-wrap" id="shipper-marker-pin">
-            <div class="shipper-radar-wave"></div>
-            <div class="shipper-radar-core"></div>
-            <div class="marker-bubble shipper-bubble">
-              <svg width="26" height="26" viewBox="0 0 256 256" fill="currentColor">
-                <path d="M247.31,124.76A8,8,0,0,0,240,120H198.83l-22.11-44.22A16.08,16.08,0,0,0,162.4,67.14L125.7,54.91A16,16,0,0,0,105.45,64.2L89.18,104.88,59.39,75.09A16,16,0,0,0,48.08,70.4H16a8,8,0,0,0,0,16H48.08l32,32L54.7,162.72A48,48,0,1,0,88,176a48.5,48.5,0,0,0-1.85-13.19l31.29-37.55L145,142.14A16,16,0,0,0,157.49,147h34.66a48,48,0,1,0,32.74-21.49ZM48,208a32,32,0,1,1,32-32A32,32,0,0,1,48,208Zm160,0a32,32,0,1,1,32-32A32,32,0,0,1,208,208Z"></path>
-              </svg>
-            </div>
-            <div class="marker-label" style="background: #1d4ed8;">${shipperName} (${shipperPlate})</div>
-          </div>
-        `,
-        iconSize: [52, 60],
-        iconAnchor: [26, 30],
-      });
-
-      const sMarker = L.marker(currentShipperCoord, {
-        icon: shipperIcon,
-        zIndexOffset: 1000,
-      }).addTo(map);
-
-      sMarker.bindPopup(`
-        <div class="map-popup-title">${shipperName}</div>
-        <div class="map-popup-sub">Biển số: ${shipperPlate} - SĐT: ${shipperPhone}</div>
-      `);
-      shipperMarkerRef.current = sMarker;
+    if (!hasShipper) {
+      if (shipperMarkerRef.current) {
+        map.removeLayer(shipperMarkerRef.current);
+        shipperMarkerRef.current = null;
+      }
     } else {
-      shipperMarkerRef.current.setLatLng(currentShipperCoord);
+      if (!shipperMarkerRef.current) {
+        const shipperIcon = L.divIcon({
+          className: "custom-map-marker",
+          html: `
+            <div class="marker-pin-wrap" id="shipper-marker-pin">
+              <div class="shipper-radar-wave"></div>
+              <div class="shipper-radar-core"></div>
+              <div class="marker-bubble shipper-bubble">
+                <svg width="26" height="26" viewBox="0 0 256 256" fill="currentColor">
+                  <path d="M247.31,124.76A8,8,0,0,0,240,120H198.83l-22.11-44.22A16.08,16.08,0,0,0,162.4,67.14L125.7,54.91A16,16,0,0,0,105.45,64.2L89.18,104.88,59.39,75.09A16,16,0,0,0,48.08,70.4H16a8,8,0,0,0,0,16H48.08l32,32L54.7,162.72A48,48,0,1,0,88,176a48.5,48.5,0,0,0-1.85-13.19l31.29-37.55L145,142.14A16,16,0,0,0,157.49,147h34.66a48,48,0,1,0,32.74-21.49ZM48,208a32,32,0,1,1,32-32A32,32,0,0,1,48,208Zm160,0a32,32,0,1,1,32-32A32,32,0,0,1,208,208Z"></path>
+                </svg>
+              </div>
+              <div class="marker-label" style="background: #1d4ed8;">${shipperName || "Tài xế"} (${shipperPlate || "Giao hàng"})</div>
+            </div>
+          `,
+          iconSize: [52, 60],
+          iconAnchor: [26, 30],
+        });
+
+        const sMarker = L.marker(currentShipperCoord, {
+          icon: shipperIcon,
+          zIndexOffset: 1000,
+        }).addTo(map);
+
+        sMarker.bindPopup(`
+          <div class="map-popup-title">${shipperName || "Tài xế phụ trách"}</div>
+          <div class="map-popup-sub">Biển số: ${shipperPlate || "N/A"} - SĐT: ${shipperPhone || "N/A"}</div>
+        `);
+        shipperMarkerRef.current = sMarker;
+      } else {
+        shipperMarkerRef.current.setLatLng(currentShipperCoord);
+      }
     }
 
     // 4. Polylines (Planned route & Passed route)
@@ -269,6 +382,7 @@ export default function DeliveryRouteMap({
       passedRouteLineRef.current.setLatLngs(passedPoints);
     }
   }, [
+    hasShipper,
     routePoints,
     progressIndex,
     restaurantCoord,
@@ -282,9 +396,9 @@ export default function DeliveryRouteMap({
     shipperPhone,
   ]);
 
-  // Simulation loop: advance shipper along the route
+  // Simulation loop: only advance if hasShipper is true
   useEffect(() => {
-    if (!isSimulating || routePoints.length === 0) return;
+    if (!hasShipper || !isSimulating || routePoints.length === 0) return;
 
     const interval = setInterval(() => {
       setProgressIndex((prev) => {
@@ -318,25 +432,63 @@ export default function DeliveryRouteMap({
     }, 1500);
 
     return () => clearInterval(interval);
-  }, [isSimulating, routePoints, initialDistanceKm, onProgressUpdate]);
+  }, [hasShipper, isSimulating, routePoints, initialDistanceKm, onProgressUpdate]);
 
   // Center on Driver
   const handleCenterShipper = useCallback(() => {
     const map = mapInstanceRef.current;
     if (!map || routePoints.length === 0) return;
+    map.invalidateSize();
     const currentCoord = routePoints[progressIndex] || routePoints[0];
     map.flyTo(currentCoord, 16, { animate: true, duration: 1 });
   }, [routePoints, progressIndex]);
 
-  // Fit all bounds (Restaurant, Shipper, Customer)
+  // Fit bounds to show whole trip
   const handleFitBounds = useCallback(() => {
     const map = mapInstanceRef.current;
     if (!map || routePoints.length === 0) return;
-    const rCoord = restaurantCoord || DEFAULT_RESTAURANT;
-    const cCoord = customerCoord || DEFAULT_CUSTOMER;
-    const bounds = L.latLngBounds([rCoord, cCoord, ...routePoints]);
-    map.fitBounds(bounds, { padding: [60, 60], animate: true });
-  }, [routePoints, restaurantCoord, customerCoord]);
+    map.invalidateSize();
+    const bounds = L.latLngBounds(routePoints);
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, { padding: [60, 60], animate: true, duration: 0.8 });
+    }
+  }, [routePoints]);
+
+  // Switch between Google Maps and CartoDB styles
+  const handleToggleMapStyle = useCallback(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    const nextStyle = mapStyle === "google" ? "carto" : "google";
+    setMapStyle(nextStyle);
+
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
+    }
+
+    let newLayer;
+    if (nextStyle === "carto") {
+      newLayer = L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        {
+          subdomains: "abcd",
+          attribution: '&copy; <a href="https://carto.com/">CARTO</a>',
+          maxZoom: 19,
+        }
+      );
+    } else {
+      newLayer = L.tileLayer(
+        "https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=vi",
+        {
+          subdomains: ["0", "1", "2", "3"],
+          attribution: '&copy; <a href="https://maps.google.com" target="_blank" rel="noreferrer">Google Maps</a>',
+          maxZoom: 20,
+        }
+      );
+    }
+
+    newLayer.addTo(map);
+    tileLayerRef.current = newLayer;
+  }, [mapStyle]);
 
   return (
     <div className="delivery-map-wrapper">
@@ -346,45 +498,51 @@ export default function DeliveryRouteMap({
       {/* Floating Top Bar */}
       <div className="map-floating-panel map-top-bar">
         <div className="map-live-status-pill">
-          <span className="map-live-dot" />
+          <span className={`map-live-dot ${hasShipper ? "" : "pulse-amber"}`} />
           <span>
             {deliveryStatus === "COMPLETED"
               ? "Đã giao thành công"
+              : !hasShipper
+              ? "Đang quét tìm tài xế gần quán ăn..."
               : isSimulating
-              ? "Đang theo dõi trực tiếp vị trí tài xế"
+              ? `Tài xế ${shipperName || ""} đang di chuyển`
               : "Đã tạm dừng mô phỏng"}
           </span>
         </div>
 
         <div className="map-action-buttons">
-          <button
-            type="button"
-            className={`map-glass-btn ${isSimulating ? "active" : ""}`}
-            onClick={() => setIsSimulating((prev) => !prev)}
-            title={isSimulating ? "Tạm dừng mô phỏng" : "Tiếp tục mô phỏng"}
-          >
-            {isSimulating ? (
-              <>
-                <PauseIcon size={14} weight="bold" />
-                <span>Tạm dừng</span>
-              </>
-            ) : (
-              <>
-                <PlayIcon size={14} weight="bold" />
-                <span>Tiếp tục</span>
-              </>
-            )}
-          </button>
+          {hasShipper && (
+            <>
+              <button
+                type="button"
+                className={`map-glass-btn ${isSimulating ? "active" : ""}`}
+                onClick={() => setIsSimulating((prev) => !prev)}
+                title={isSimulating ? "Tạm dừng mô phỏng" : "Tiếp tục mô phỏng"}
+              >
+                {isSimulating ? (
+                  <>
+                    <PauseIcon size={14} weight="bold" />
+                    <span>Tạm dừng</span>
+                  </>
+                ) : (
+                  <>
+                    <PlayIcon size={14} weight="bold" />
+                    <span>Tiếp tục</span>
+                  </>
+                )}
+              </button>
 
-          <button
-            type="button"
-            className="map-glass-btn"
-            onClick={handleCenterShipper}
-            title="Tập trung vị trí tài xế"
-          >
-            <CrosshairIcon size={14} weight="bold" />
-            <span>Định vị tài xế</span>
-          </button>
+              <button
+                type="button"
+                className="map-glass-btn"
+                onClick={handleCenterShipper}
+                title="Tập trung vị trí tài xế"
+              >
+                <CrosshairIcon size={14} weight="bold" />
+                <span>Định vị tài xế</span>
+              </button>
+            </>
+          )}
 
           <button
             type="button"
@@ -394,6 +552,16 @@ export default function DeliveryRouteMap({
           >
             <ArrowsOutCardinalIcon size={14} weight="bold" />
             <span>Toàn tuyến</span>
+          </button>
+
+          <button
+            type="button"
+            className="map-glass-btn"
+            onClick={handleToggleMapStyle}
+            title={mapStyle === "google" ? "Đổi sang bản đồ CartoDB" : "Đổi sang bản đồ Google Maps"}
+          >
+            <MapTrifoldIcon size={14} weight="bold" />
+            <span>{mapStyle === "google" ? "Google" : "CartoDB"}</span>
           </button>
         </div>
       </div>
@@ -406,7 +574,9 @@ export default function DeliveryRouteMap({
           </div>
           <div>
             <div className="map-metric-label">Thời gian dự kiến</div>
-            <div className="map-metric-val">~{remainingMinutes} phút</div>
+            <div className="map-metric-val">
+              {hasShipper ? `~${remainingMinutes} phút` : "~15 - 25 phút"}
+            </div>
           </div>
         </div>
 
@@ -415,8 +585,8 @@ export default function DeliveryRouteMap({
             <NavigationArrowIcon size={20} weight="fill" />
           </div>
           <div>
-            <div className="map-metric-label">Khoảng cách còn lại</div>
-            <div className="map-metric-val">{remainingDistance} km</div>
+            <div className="map-metric-label">Khoảng cách tuyến</div>
+            <div className="map-metric-val">{Number(initialDistanceKm || 2.5).toFixed(1)} km</div>
           </div>
         </div>
 
@@ -425,8 +595,10 @@ export default function DeliveryRouteMap({
             <MotorcycleIcon size={20} weight="fill" />
           </div>
           <div>
-            <div className="map-metric-label">Tốc độ tài xế</div>
-            <div className="map-metric-val">{currentSpeed} km/h</div>
+            <div className="map-metric-label">Trạng thái tài xế</div>
+            <div className="map-metric-val text-truncate" style={{ maxWidth: "160px" }}>
+              {hasShipper ? `${currentSpeed} km/h` : "Đang điều phối..."}
+            </div>
           </div>
         </div>
       </div>

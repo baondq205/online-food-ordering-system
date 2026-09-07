@@ -39,7 +39,6 @@ function RestaurantInfo() {
   const [isTogglingStatus, setIsTogglingStatus] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
-  // Form states
   const [formData, setFormData] = useState({
     name: "",
     address: "",
@@ -255,8 +254,8 @@ function RestaurantInfo() {
 
   if (!restaurant) {
     return (
-      <div className="admin-page-container">
-        <PageHeader title="Thông tin quán ăn" subtitle="Hồ sơ và cấu hình quán" />
+      <div className="admin-page-container restaurant-info-page">
+        <PageHeader title="Thông tin quán ăn" description="Hồ sơ và cấu hình quán" />
         <div className="res-card text-center py-5">
           <StorefrontIcon size={56} className="text-muted mb-3" />
           <h5 className="fw-bold">Chưa tìm thấy thông tin quán ăn</h5>
@@ -273,14 +272,14 @@ function RestaurantInfo() {
     <div className="admin-page-container restaurant-info-page">
       <PageHeader
         title="Thông tin quán ăn"
-        subtitle="Quản lý thông tin hiển thị, địa chỉ và trạng thái mở cửa của quán"
+        description="Quản lý thông tin hiển thị, địa chỉ và trạng thái mở cửa của quán"
       />
 
-      {/* ─── HERO COVER BANNER ─── */}
+      
       <div className="res-hero-banner">
         <div className="res-banner-cover" />
         <div className="res-banner-body">
-          {/* Avatar / Logo with quick upload */}
+          
           <div
             className="res-avatar-wrapper"
             onClick={() => fileInputRef.current?.click()}
@@ -304,7 +303,7 @@ function RestaurantInfo() {
             />
           </div>
 
-          {/* Quick Info & Titles */}
+          
           <div className="res-hero-meta">
             <div className="res-hero-name">
               <span>{restaurant.name}</span>
@@ -315,8 +314,7 @@ function RestaurantInfo() {
               <span>{restaurant.address || "Chưa cập nhật địa chỉ"}</span>
             </p>
           </div>
-
-          {/* Quick Header Actions */}
+         
           <div className="res-hero-actions">
             {selectedImageFile && (
               <Button
@@ -351,17 +349,13 @@ function RestaurantInfo() {
         </div>
       </div>
 
-      {/* ─── TWO COLUMN GRID ─── */}
+      
       <div className="res-grid-container">
-        {/* LEFT COLUMN: STATUS & QUICK METRICS */}
+        
         <div className="d-flex flex-column gap-4">
-          {/* Status Card */}
+          
           <div className="res-card">
             <div className="res-card-header">
-              <h5 className="res-card-title">
-                <StorefrontIcon size={20} weight="bold" className="text-success" />
-                <span>Trạng thái hoạt động</span>
-              </h5>
               <span className={`res-status-badge ${restaurant.isOpen ? "open" : "closed"}`}>
                 {restaurant.isOpen ? "Đang mở cửa" : "Đang đóng cửa"}
               </span>
@@ -393,7 +387,7 @@ function RestaurantInfo() {
             )}
           </div>
 
-          {/* Quick Profile Summary */}
+          
           <div className="res-card">
             <div className="res-card-header">
               <h5 className="res-card-title">
@@ -440,7 +434,7 @@ function RestaurantInfo() {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: DETAILED INFO / EDIT FORM */}
+        
         <div className="res-card">
           <div className="res-card-header">
             <h5 className="res-card-title">
@@ -455,7 +449,7 @@ function RestaurantInfo() {
           </div>
 
           <Form onSubmit={handleSubmit}>
-            {/* Tên quán ăn */}
+            
             <div className="res-form-group">
               <label className="res-form-label" htmlFor="res-name-input">
                 Tên quán ăn <span className="required-star">*</span>
@@ -477,7 +471,7 @@ function RestaurantInfo() {
               <p className="res-form-helper">Tên quán sẽ hiển thị trên trang chủ và kết quả tìm kiếm của khách hàng.</p>
             </div>
 
-            {/* Địa chỉ quán ăn */}
+            
             <div className="res-form-group">
               <label className="res-form-label" htmlFor="res-address-input">
                 Địa chỉ quán ăn <span className="required-star">*</span>
@@ -499,7 +493,7 @@ function RestaurantInfo() {
               <p className="res-form-helper">Địa chỉ chính xác giúp Shipper và khách hàng dễ dàng tìm đến quán.</p>
             </div>
 
-            {/* Tọa độ GPS */}
+            
             <Row className="g-3 res-form-group mb-4">
               <Col md={6}>
                 <label className="res-form-label" htmlFor="res-lat-input">
@@ -545,7 +539,7 @@ function RestaurantInfo() {
               </Col>
             </Row>
 
-            {/* Image upload in edit mode */}
+            
             {isEditing && (
               <div className="res-form-group p-3 bg-light rounded-3 border">
                 <label className="res-form-label">
@@ -574,7 +568,7 @@ function RestaurantInfo() {
               </div>
             )}
 
-            {/* Action Buttons */}
+            
             {isEditing && (
               <div className="d-flex align-items-center justify-content-end gap-3 pt-3 border-top mt-4">
                 <Button

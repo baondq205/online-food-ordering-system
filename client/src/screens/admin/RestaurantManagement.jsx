@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, CheckIcon, Lock, LockIcon, LockKeyIcon, X } from "@phosphor-icons/react";
+import {
+  Check,
+  CheckIcon,
+  Lock,
+  LockIcon,
+  LockKeyIcon,
+  X,
+} from "@phosphor-icons/react";
 import {
   AddButton,
   PageHeader,
@@ -55,8 +62,6 @@ const RESTAURANT_COLUMNS = [
   },
   { key: "ownerName", label: "Chủ nhà hàng" },
   { key: "address", label: "Địa chỉ" },
-  { key: "orders", label: "Tổng đơn hàng" },
-  { key: "revenue", label: "Tổng doanh thu", render: formatVND },
   {
     key: "approvalStatus",
     label: "Trạng thái",
@@ -91,11 +96,6 @@ const RESTAURANT_FIELDS = [
     label: "Địa chỉ",
     placeholder: "Nhập địa chỉ",
     required: true,
-  },
-  {
-    name: "revenue",
-    label: "Tổng doanh thu",
-    disabled: true,
   },
   {
     name: "approvalStatus",
@@ -200,7 +200,8 @@ function RestaurantManagement() {
   }, [restaurants, sortConfig]);
 
   const isPendingRestaurant = selectedRestaurant?.approvalStatus === "PENDING";
-  const isApprovedRestaurant = selectedRestaurant?.approvalStatus === "APPROVED" 
+  const isApprovedRestaurant =
+    selectedRestaurant?.approvalStatus === "APPROVED";
 
   const handleReasonAction = () => {
     setReasonDialogTitle(
@@ -220,7 +221,7 @@ function RestaurantManagement() {
           params: {
             status: approvalStatus,
           },
-        }
+        },
       );
       if (approvalStatus === "APPROVED") {
         showToast("Đã chấp nhận yêu cầu đăng ký quán", "success", "Thông báo");
@@ -233,15 +234,15 @@ function RestaurantManagement() {
         prev.map((r) =>
           r.id === selectedRestaurant.id
             ? { ...r, approvalStatus: approvalStatus }
-            : r
-        )
+            : r,
+        ),
       );
       setSelectedRestaurant(null);
     } catch (error) {
       showToast(
         `Lỗi ${error.response?.data?.error || error.response?.data?.message || error.message}`,
         "danger",
-        "Đã xảy ra lỗi"
+        "Đã xảy ra lỗi",
       );
     } finally {
       setLoading(false);
@@ -251,16 +252,18 @@ function RestaurantManagement() {
   return (
     <div className="admin-container container-fluid">
       <PageHeader
-        title="Quản lý nhà hàng"
-        description="Duyệt đối tác và giám sát chất lượng hoạt động."
+        title="Quản lý quán ăn"
+        description="Giám sát và quản lý các quán ăn trên hệ thống"
       />
 
       <FilterBar
         search={filters.name}
         setSearch={(val) => setFilters((prev) => ({ ...prev, name: val }))}
+        placeholder="Tìm theo tên quán ăn..."
         onReset={handleReset}
       >
-        <SelectFilter
+        <div className="d-flex gap-2 pe-3">
+          <SelectFilter
           value={filters.status}
           onChange={(val) => setFilters((prev) => ({ ...prev, status: val }))}
           placeholder="Tất cả trạng thái"
@@ -280,7 +283,10 @@ function RestaurantManagement() {
           placeholder="Sắp xếp theo doanh thu"
           options={REVENUE_SORT_OPTIONS}
         />
+        </div>
       </FilterBar>
+
+      
 
       <section className="table-panel" aria-label="Danh sách nhà hàng">
         <DataTable
@@ -289,7 +295,7 @@ function RestaurantManagement() {
           onView={setSelectedRestaurant}
         />
 
-         <Pagination
+        <Pagination
           page={currentPage}
           totalPages={totalPages}
           onPageChange={(newPage) => setCurrentPage(newPage)}
@@ -307,7 +313,9 @@ function RestaurantManagement() {
             selectedRestaurant
               ? {
                   ...selectedRestaurant,
-                  approvalStatus: RESTAURANT_STATUSES[selectedRestaurant.approvalStatus] || selectedRestaurant.approvalStatus,
+                  approvalStatus:
+                    RESTAURANT_STATUSES[selectedRestaurant.approvalStatus] ||
+                    selectedRestaurant.approvalStatus,
                   isOpen: selectedRestaurant.isOpen
                     ? "Đang mở cửa"
                     : "Đang đóng cửa",

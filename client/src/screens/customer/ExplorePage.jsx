@@ -487,12 +487,12 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
                         </div>
 
                         <div className="explore-res-body">
-                          <div className="explore-res-name">{res.name}</div>
-                          <div className="explore-res-addr">
+                          <div className="explore-res-name text-truncate" title={res.name}>{res.name}</div>
+                          <div className="explore-res-addr text-truncate" title={res.address}>
                             <MapPinIcon
                               size={14}
                               color="#64748b"
-                              style={{ display: "inline", marginRight: 3 }}
+                              style={{ display: "inline", marginRight: 3, flexShrink: 0 }}
                             />
                             {res.address || "Chưa cập nhật địa chỉ"}
                           </div>
@@ -500,12 +500,20 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
                           <div className="explore-res-footer">
                             {res.estMinutes ? (
                               <span className="explore-res-time">
-                                <ClockIcon size={14} /> Giao ~{res.estMinutes}{" "}
-                                phút
+                                <ClockIcon size={14} /> Giao ~{res.estMinutes} phút
                               </span>
                             ) : (
-                              <span style={{ color: "#64748b" }}>
-                                {res.ownerName || "Đối tác BUFU"}
+                              <span
+                                style={{
+                                  color: "#16a34a",
+                                  fontWeight: 600,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 4,
+                                  fontSize: 12,
+                                }}
+                              >
+                                <ClockIcon size={13} /> Giao nhanh
                               </span>
                             )}
                             <span

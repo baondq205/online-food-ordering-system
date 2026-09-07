@@ -6,13 +6,12 @@ import {
   MapPinIcon,
   MotorcycleIcon,
   NotePencilIcon,
-  ArrowRightIcon,
-  ShieldCheckIcon,
   InfoIcon,
 } from "@phosphor-icons/react";
 import { authApis, MAPBOX_ENDPOINTS } from "../../configs/Apis";
 import CustomButton from "../CustomButton";
 import AddressSearchInput from "../AddressSearchInput";
+import PaymentMethodSelector from "./PaymentMethodSelector";
 
 function CartSummaryCard({
   selectedCart,
@@ -25,6 +24,7 @@ function CartSummaryCard({
   const [deliveryDistance, setDeliveryDistance] = useState(0);
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [distanceLoading, setDistanceLoading] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("COD");
 
   const cartItems = selectedCart?.cartItems || [];
 
@@ -38,7 +38,6 @@ function CartSummaryCard({
 
   const totalFee = orderFee + deliveryFee;
 
-  // Tính khoảng cách khi tọa độ giao hàng hoặc giỏ hàng thay đổi
   useEffect(() => {
     const calcDistance = async () => {
       if (!deliveryCoords) {
@@ -70,7 +69,6 @@ function CartSummaryCard({
         const roundedDist = Math.round(distKm * 10) / 10;
         setDeliveryDistance(roundedDist);
 
-        // Tính phí ship: tối thiểu 10.000đ, 5.000đ/km
         const fee = Math.max(10000, Math.round((distKm * 5000) / 1000) * 1000);
         setDeliveryFee(fee);
       } catch (err) {
@@ -104,6 +102,7 @@ function CartSummaryCard({
         cartId: selectedCart.id,
         note,
         deliveryDistance,
+        paymentMethod,
         cart: selectedCart,
         grandTotal: totalFee,
       });
@@ -128,7 +127,6 @@ function CartSummaryCard({
 
   return (
     <div className="order-summary-sticky-card shadow-sm border">
-      {/* Header */}
       <div className="summary-header pb-3 mb-3 border-bottom">
         <div className="d-flex justify-content-between align-items-center mb-2">
           <div className="summary-title d-flex align-items-center gap-2 fw-bold fs-5 text-dark">
@@ -148,9 +146,7 @@ function CartSummaryCard({
         </div>
       </div>
 
-      {/* Delivery Section */}
       <div className="summary-delivery-box bg-light rounded-3 p-3 mb-3 border">
-        {/* Điểm đi: Quán ăn */}
         <div className="d-flex align-items-start gap-2 mb-2 pb-2 border-bottom border-light-subtle">
           <StorefrontIcon size={18} weight="fill" className="text-secondary mt-1 flex-shrink-0" />
           <div className="small flex-grow-1 min-w-0">
@@ -161,7 +157,6 @@ function CartSummaryCard({
           </div>
         </div>
 
-        {/* Điểm đến: Địa chỉ giao */}
         <div className="d-flex align-items-start gap-2 mb-2">
           <MapPinIcon size={18} weight="fill" className="text-danger mt-1 flex-shrink-0" />
           <div className="flex-grow-1">
@@ -181,7 +176,6 @@ function CartSummaryCard({
           </div>
         </div>
 
-        {/* Thông tin quãng đường */}
         <div className="d-flex align-items-center justify-content-between pt-2 border-top border-light-subtle small text-muted">
           <div className="d-flex align-items-center gap-1.5">
             <MotorcycleIcon size={16} weight="bold" className="text-primary" />
@@ -202,7 +196,6 @@ function CartSummaryCard({
         </div>
       </div>
 
-      {/* Ghi chú đơn hàng */}
       <div className="mb-3">
         <label className="form-label small fw-semibold text-dark d-flex align-items-center gap-1 mb-1">
           <NotePencilIcon size={15} weight="bold" className="text-muted" />
@@ -211,7 +204,7 @@ function CartSummaryCard({
         <Form.Control
           as="textarea"
           rows={2}
-          placeholder="Ví dụ: Ít cay, giao lên lầu 2, gọi trước khi đến..."
+          placeholder="Ghi chú...."
           className="rounded-3"
           style={{ fontSize: "0.85rem", resize: "none" }}
           value={note}
@@ -219,7 +212,13 @@ function CartSummaryCard({
         />
       </div>
 
-      {/* Breakdown Giá */}
+      <PaymentMethodSelector
+        selectedMethod={paymentMethod}
+        onSelectMethod={setPaymentMethod}
+        totalAmount={totalFee}
+        disabled={isOrdering}
+      />
+
       <div className="summary-lines d-flex flex-column gap-2 mb-3 pb-3 border-bottom border-dashed">
         <div className="d-flex justify-content-between align-items-center text-secondary small">
           <span>Tiền món ({cartItems.length} món)</span>
@@ -238,12 +237,11 @@ function CartSummaryCard({
             )}
           </span>
           <span className="fw-semibold text-dark">
-            {deliveryFee > 0 ? `${Number(deliveryFee).toLocaleString("vi-VN")} đ` : "—"}
+            {deliveryFee > 0 ? `${Number(deliveryFee).toLocaleString("vi-VN")} đ` : "0 đ"}
           </span>
         </div>
       </div>
 
-      {/* Tổng thanh toán */}
       <div className="d-flex justify-content-between align-items-baseline mb-3">
         <div>
           <div className="fw-bold text-dark fs-6">Tổng thanh toán</div>
@@ -254,7 +252,6 @@ function CartSummaryCard({
         </div>
       </div>
 
-      {/* Nút đặt hàng */}
       <CustomButton
         onClick={handleCheckout}
         loading={isOrdering}
@@ -263,22 +260,13 @@ function CartSummaryCard({
       >
         <div className="d-flex align-items-center justify-content-center gap-2">
           <span>Đặt hàng</span>
-          <ArrowRightIcon size={18} weight="bold" />
         </div>
       </CustomButton>
 
-      {/* Cam kết / Subtext */}
       {!deliveryCoords && (
         <div className="text-center text-muted small mt-2 d-flex align-items-center justify-content-center gap-1" style={{ fontSize: "0.78rem" }}>
           <InfoIcon size={14} className="text-warning" weight="fill" />
           <span>Vui lòng chọn địa chỉ giao để tiếp tục đặt hàng</span>
-        </div>
-      )}
-
-      {deliveryCoords && (
-        <div className="text-center text-muted small mt-2 d-flex align-items-center justify-content-center gap-1" style={{ fontSize: "0.75rem" }}>
-          <ShieldCheckIcon size={14} className="text-success" weight="fill" />
-          <span>Đảm bảo giao món nóng hổi tận tay</span>
         </div>
       )}
     </div>

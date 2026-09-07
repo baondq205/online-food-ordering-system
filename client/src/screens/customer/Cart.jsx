@@ -1,21 +1,30 @@
 import { useMemo, useState } from "react";
-import { Container, Row, Col, Alert, Spinner, Button } from "react-bootstrap";
+import { Container, Row, Col, Alert, Spinner, Button, Badge } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import {
   ShoppingBagIcon,
   ArrowLeftIcon,
+  CheckCircleIcon,
+  MotorcycleIcon,
+  ReceiptIcon,
 } from "@phosphor-icons/react";
 import CartDetail from "../../components/customer/CartDetail";
 import CartSummaryCard from "../../components/customer/CartSummaryCard";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
-import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
+import { authApis, ORDER_ENDPOINTS, PAYMENT_ENDPOINTS } from "../../configs/Apis";
 import "../../components/customer/style/Cart.css";
 import { useCart } from "../../contexts/CartContext";
 
 function Cart() {
   const navigate = useNavigate();
-  const { carts, isLoading: loading, addToCart, removeItem, loadCarts } = useCart();
+  const {
+    carts,
+    isLoading: loading,
+    addToCart,
+    removeItem,
+    loadCarts,
+  } = useCart();
   const [selectedCartId, setSelectedCartId] = useState(null);
   const [error, setError] = useState(null);
   const [isOrdering, setIsOrdering] = useState(false);
@@ -43,19 +52,38 @@ function Cart() {
       setIsOrdering(true);
       setError(null);
 
+      const chosenPaymentMethod = orderPayload.paymentMethod || "COD";
       const payload = {
         cartId: orderPayload.cartId,
         note: orderPayload.note || "",
         deliveryDistance: orderPayload.deliveryDistance || 0,
+        paymentMethod: chosenPaymentMethod,
       };
 
       const response = await authApis.post(ORDER_ENDPOINTS.ORDER, payload);
+      const orderData = response?.data?.data || response?.data || response;
+      const orderId = orderData?.id || "Mới";
+      const invoiceId = orderData?.invoiceId;
+
+      // Neu la VNPAY va he thong tra ve invoiceId, goi API tao URL thanh toan va chuyen huong
+      if (chosenPaymentMethod === "VNPAY" && invoiceId) {
+        try {
+          const vnpayRes = await authApis.post(PAYMENT_ENDPOINTS.VNPAY_INVOICE(invoiceId));
+          const vnpayData = vnpayRes?.data?.data || vnpayRes?.data || vnpayRes;
+          if (vnpayData?.vnpayUrl) {
+            window.location.href = vnpayData.vnpayUrl;
+            return;
+          }
+        } catch (vnpayErr) {
+          console.error("Lỗi tạo thanh toán VNPAY:", vnpayErr);
+        }
+      }
 
       setOrderSuccess({
-        orderId: response?.data?.id || response?.id || "Mới",
-        restaurantName:
-          orderPayload.cart?.restaurantName || "Quán ăn",
+        orderId: orderId,
+        restaurantName: orderPayload.cart?.restaurantName || "Quán ăn",
         grandTotal: orderPayload.grandTotal,
+        paymentMethod: chosenPaymentMethod,
       });
 
       setSelectedCartId(null);
@@ -71,7 +99,6 @@ function Cart() {
       setIsOrdering(false);
     }
   };
-
 
   return (
     <div className="cart-page-wrapper d-flex flex-column min-vh-100">
@@ -112,6 +139,74 @@ function Cart() {
           </div>
         )}
 
+        {orderSuccess && (
+          <div className="text-center py-5 bg-white rounded-4 border p-4 p-md-5 shadow-sm my-4">
+            <div
+              className="mx-auto rounded-circle d-flex align-items-center justify-content-center mb-3"
+              style={{
+                width: "80px",
+                height: "80px",
+                background: "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)",
+                color: "#16a34a",
+              }}
+            >
+              <CheckCircleIcon size={46} weight="fill" />
+            </div>
+
+            <h3 className="fw-bold text-dark mb-1">Đặt hàng thành công!</h3>
+            <p className="text-muted small mb-3">
+              Mã đơn hàng: <strong className="text-dark">#{orderSuccess.orderId}</strong> : Quán ăn: <strong className="text-dark">{orderSuccess.restaurantName}</strong>
+            </p>
+
+            <div className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-light border mb-4">
+              <span className="small text-muted">Phương thức:</span>
+              <Badge bg={orderSuccess.paymentMethod === "COD" ? "success" : orderSuccess.paymentMethod === "VNPAY" ? "primary" : "info"}>
+                {orderSuccess.paymentMethod === "COD"
+                  ? "Tiền mặt (COD)"
+                  : orderSuccess.paymentMethod === "VNPAY"
+                  ? "Cổng VNPAY"
+                  : "Ví FoodOrdering"}
+              </Badge>
+              <span className="text-muted small">|</span>
+              <span className="small text-muted">Tổng tiền:</span>
+              <strong className="text-danger small">
+                {Number(orderSuccess.grandTotal).toLocaleString("vi-VN")} đ
+              </strong>
+            </div>
+
+            <div className="d-flex justify-content-center flex-wrap gap-2.5">
+              <Button
+                variant="success"
+                className="px-3.5 py-2 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5 shadow-sm"
+                onClick={() => navigate(`/orders/${orderSuccess.orderId}/track`)}
+              >
+                <MotorcycleIcon size={18} weight="bold" />
+                <span>Theo dõi lộ trình shipper</span>
+              </Button>
+
+              <Button
+                variant="outline-dark"
+                className="px-3.5 py-2 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5"
+                onClick={() => navigate("/orders-history")}
+              >
+                <ReceiptIcon size={18} weight="bold" />
+                <span>Xem lịch sử đơn</span>
+              </Button>
+
+              <Button
+                variant="light"
+                className="border px-3.5 py-2 fw-semibold rounded-pill"
+                onClick={() => {
+                  setOrderSuccess(null);
+                  navigate("/");
+                }}
+              >
+                <span>Tiếp tục mua hàng</span>
+              </Button>
+            </div>
+          </div>
+        )}
+
         {!loading && carts.length === 0 && !orderSuccess && (
           <div className="text-center py-5 bg-white rounded-4 border p-5 shadow-sm my-4">
             <div
@@ -128,14 +223,14 @@ function Cart() {
               Giỏ hàng của bạn đang trống
             </h4>
 
-            <div className="d-flex justify-content-center gap-3">
+            <div className="d-flex justify-content-center gap-3 pt-3">
               <Button
                 variant="success"
                 size="md"
                 className="px-4 fw-bold rounded-pill shadow-sm"
                 onClick={() => navigate("/")}
               >
-                Khám phá món ngon
+                Thêm món ngay
               </Button>
             </div>
           </div>

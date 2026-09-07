@@ -158,8 +158,9 @@ export const CART_ENDPOINTS = {
 
 export const ORDER_ENDPOINTS = {
   ORDER: "/orders",
+  DETAIL: (id) => `/orders/${id}`,
   CANCEL: (id) => `/orders/${id}/cancel`,
-  UPDATE_STATUS: (id) => `/orders/${id}/status`,
+  UPDATE_STATUS: (id) => `/orders/${id}`,
   SHIPPER_ACCEPT: (id) => `/orders/${id}/shipper/accept`,
   SHIPPER_DECLINE: (id) => `/orders/${id}/shipper/decline`,
 };

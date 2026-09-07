@@ -527,7 +527,7 @@ export default function Home() {
               </button>
             </div>
 
-            {/* Restaurant Cards Grid */}
+            
             {loadingRestaurants ? (
               <div className="empty-state-card">
                 <div
@@ -566,74 +566,91 @@ export default function Home() {
                 )}
               </div>
             ) : (
-              <Row lg={4} md={3} sm={2} xs={1} className="g-3 g-md-4">
-                {processedRestaurants.map((res) => (
-                  <Col key={res.id} className="d-flex">
-                    <Link
-                      to={`/restaurants/${res.id}`}
-                      className="restaurant-card-link w-100"
-                    >
-                      <div className="restaurant-card-item">
-                        {/* Media Cover */}
-                        <div className="restaurant-media-wrapper">
-                          <img
-                            src={res.imageUrl || foodDefaultImg}
-                            alt={res.name}
-                            className="restaurant-media-img"
-                            onError={(e) => {
-                              e.target.onerror = null;
-                              e.target.src = foodDefaultImg;
-                            }}
-                          />
-                          <span
-                            className={`restaurant-open-badge ${
-                              res.isOpen ? "open" : "closed"
-                            }`}
-                          >
-                            {res.isOpen ? "Đang mở" : "Tạm đóng"}
-                          </span>
-                        </div>
-
-                        {/* Body Details */}
-                        <div className="restaurant-body-content">
-                          <div className="restaurant-card-title">
-                            {res.name}
-                          </div>
-                          <div className="restaurant-card-address">
-                            <MapPinIcon
-                              size={14}
-                              color="#64748b"
-                              style={{
-                                flexShrink: 0,
-                                marginRight: 4,
-                                display: "inline",
+              <>
+                <Row lg={4} md={3} sm={2} xs={1} className="g-3 g-md-4">
+                  {processedRestaurants.slice(0, 4).map((res) => (
+                    <Col key={res.id} className="d-flex">
+                      <Link
+                        to={`/restaurants/${res.id}`}
+                        className="restaurant-card-link w-100"
+                      >
+                        <div className="restaurant-card-item">
+                          
+                          <div className="restaurant-media-wrapper">
+                            <img
+                              src={res.imageUrl || foodDefaultImg}
+                              alt={res.name}
+                              className="restaurant-media-img"
+                              onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = foodDefaultImg;
                               }}
                             />
-                            {res.address || "Chưa cập nhật địa chỉ"}
+                            <span
+                              className={`restaurant-open-badge ${
+                                res.isOpen ? "open" : "closed"
+                              }`}
+                            >
+                              {res.isOpen ? "Đang mở" : "Tạm đóng"}
+                            </span>
                           </div>
 
-                          <div className="restaurant-card-foot">
-                            <span style={{ color: "#64748b" }}>
-                              {res.ownerName || "Đối tác BUFU"}
-                            </span>
-                            <span
-                              style={{
-                                color: "#16a34a",
-                                fontWeight: 700,
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 2,
-                              }}
+                          
+                          <div className="restaurant-body-content">
+                            <div
+                              className="restaurant-card-title text-truncate"
+                              title={res.name}
                             >
-                              Xem món <ArrowRightIcon size={12} />
-                            </span>
+                              {res.name}
+                            </div>
+                            <div
+                              className="restaurant-card-address text-truncate"
+                              title={res.address}
+                            >
+                              <MapPinIcon
+                                size={14}
+                                color="#64748b"
+                                style={{
+                                  flexShrink: 0,
+                                  marginRight: 4,
+                                  display: "inline",
+                                }}
+                              />
+                              {res.address || "Chưa cập nhật địa chỉ"}
+                            </div>
+
+                            <div className="restaurant-card-foot">
+                      
+                              <span
+                                style={{
+                                  color: "#16a34a",
+                                  fontWeight: 700,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 2,
+                                }}
+                              >
+                                Xem món <ArrowRightIcon size={12} />
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </Link>
-                  </Col>
-                ))}
-              </Row>
+                      </Link>
+                    </Col>
+                  ))}
+                </Row>
+
+                {processedRestaurants.length > 4 && (
+                  <div className="d-flex justify-content-center mt-4">
+                    <Button
+                      className="dish-section-btn-all px-4 py-2"
+                      onClick={() => navigate("/restaurants")}
+                    >
+                      Xem tất cả {processedRestaurants.length} quán ăn <ArrowRightIcon size={14} className="ms-1" />
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </Container>
         </section>

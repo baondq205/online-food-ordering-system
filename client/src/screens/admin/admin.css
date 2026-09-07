@@ -987,18 +987,37 @@
 }
 
 .filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 14px;
-  padding: 14px;
+  padding: 12px 14px;
   border: 1px solid var(--admin-line);
   border-radius: var(--admin-radius);
   background: #fff;
+}
+
+.filter-bar .search-input-wrap {
+  width: auto;
+  flex: 0 1 240px;
+  max-width: 260px;
+  min-width: 180px;
+  height: 38px;
+}
+
+.filter-bar .select-filter-control,
+.filter-bar .select-filter-wrap .form-select {
+  height: 38px;
+  min-height: 38px;
+  font-size: 13.5px;
 }
 
 .admin-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 420px;
+  max-width: 320px;
   padding: 0 11px;
   border: 1px solid #dcd7d4;
   border-radius: 12px;
@@ -1011,7 +1030,7 @@
 }
 
 .admin-search .form-control {
-  height: 42px;
+  height: 38px;
   padding: 0 0 0 4px;
   border: 0;
   background: transparent;
