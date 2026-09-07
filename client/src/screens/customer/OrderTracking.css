@@ -1,0 +1,201 @@
+/* OrderTracking.css */
+/* Modern Live Tracking Screen Styling */
+
+.order-tracking-page {
+  background-color: #f8fafc;
+  min-height: 100dvh;
+}
+
+/* Tracking Header */
+.tracking-header-wrap {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tracking-title-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* Stepper Box */
+.tracking-stepper-card {
+  border-radius: 1.25rem;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+.stepper-track-wrap {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+
+.stepper-track-bg {
+  position: absolute;
+  top: 24px;
+  left: 20px;
+  right: 20px;
+  height: 3px;
+  background-color: #e2e8f0;
+  z-index: 1;
+}
+
+.stepper-track-fill {
+  position: absolute;
+  top: 24px;
+  left: 20px;
+  height: 3px;
+  background: linear-gradient(90deg, #10b981 0%, #2563eb 100%);
+  z-index: 2;
+  transition: width 0.4s ease;
+}
+
+.stepper-node {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+}
+
+.stepper-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  background-color: #ffffff;
+  border: 2px solid #cbd5e1;
+  color: #64748b;
+  transition: all 0.3s ease;
+}
+
+.stepper-circle.active {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+  transform: scale(1.1);
+}
+
+.stepper-circle.passed {
+  background-color: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.stepper-label {
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+.stepper-label.active {
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.stepper-label.passed {
+  color: #0f172a;
+}
+
+/* ETA Banner Card */
+.eta-highlight-card {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 1px solid #bfdbfe;
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.eta-countdown-badge {
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.25rem;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  letter-spacing: -0.02em;
+}
+
+/* Shipper Card */
+.shipper-profile-card {
+  border-radius: 1.25rem;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+.shipper-avatar-box {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #e2e8f0;
+  background: #f1f5f9;
+}
+
+/* Order Route Details Box */
+.route-endpoint-box {
+  position: relative;
+  padding-left: 28px;
+}
+
+.route-endpoint-line {
+  position: absolute;
+  left: 9px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-left: 2px dashed #cbd5e1;
+}
+
+.route-endpoint-dot {
+  position: absolute;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #10b981;
+}
+
+.route-endpoint-dot.destination {
+  border-color: #ef4444;
+}
+
+/* Dishes List styling */
+.dishes-summary-scroll {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.dishes-summary-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dishes-summary-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+@media (max-width: 991px) {
+  .delivery-map-wrapper {
+    height: 380px;
+  }
+}

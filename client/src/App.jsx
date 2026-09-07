@@ -30,6 +30,7 @@ import RestaurantInfo from './screens/merchant/RestaurantInfo'
 import PaymentResult from './screens/customer/PaymentResult'
 import ExplorePage from './screens/customer/ExplorePage'
 import WalletPage from './screens/customer/WalletPage'
+import OrderTracking from './screens/customer/OrderTracking'
 
 import MobileBottomNav from './components/MobileBottomNav'
 
@@ -82,6 +83,8 @@ function App() {
         <Route path="/all-dish" element={<ExplorePage defaultTab="dishes" />} />
         <Route path="/explore" element={<ExplorePage />} />
         <Route path="/orders-history" element={<OrderHistory />} />
+        <Route path="/orders/:id/track" element={<OrderTracking />} />
+        <Route path="/orders/track" element={<OrderTracking />} />
         <Route path="/favorites" element={<FavoriteDishes />} />
         <Route path="/wallet" element={<WalletPage />} />
         <Route path="/shipper" element={<ShipperDashboard />} />

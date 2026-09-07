@@ -24,6 +24,7 @@ import {
   FunnelSimpleIcon,
   ChatCircleDotsIcon,
   StarIcon,
+  NavigationArrowIcon,
 } from "@phosphor-icons/react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
@@ -450,6 +451,19 @@ function OrderHistory() {
                             <EyeIcon size={16} weight="bold" />
                             <span>{isSelected ? "Đang xem" : "Xem chi tiết"}</span>
                           </Button>
+
+                          {["CONFIRMED", "PREPARING", "PICKED_UP", "DELIVERING"].includes(order.status) && (
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs"
+                              onClick={() => navigate(`/orders/${order.id}/track`)}
+                              title="Theo dõi vị trí tài xế trên bản đồ"
+                            >
+                              <NavigationArrowIcon size={16} weight="fill" />
+                              <span>Theo dõi lộ trình</span>
+                            </Button>
+                          )}
 
                           {order.shipperName && order.status !== "CANCELLED" && (
                             <Button
