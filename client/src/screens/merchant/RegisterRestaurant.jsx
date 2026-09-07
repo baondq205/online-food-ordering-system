@@ -93,7 +93,7 @@ export default function RegisterRestaurant() {
     }
   };
 
-  // Drag & Drop Handlers
+ 
   const handleDragOver = (e) => {
     e.preventDefault();
     setIsDragging(true);
@@ -111,7 +111,7 @@ export default function RegisterRestaurant() {
     }
   };
 
-  // Handle Restaurant Address Selection from Mapbox Suggestion
+ 
   const handleSelectAddress = (detail) => {
     if (detail) {
       setAddress(detail.fullAddress || detail.name || "");
@@ -124,7 +124,7 @@ export default function RegisterRestaurant() {
     }
   };
 
-  // Submit Handler
+ 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -225,79 +225,17 @@ export default function RegisterRestaurant() {
 
       <main className="merchant-register-main">
         <div className="merchant-minimal-container">
-          {/* ─── Minimalist Header ────────────────────────────────────────── */}
+          
           <div className="reg-minimal-header">
             <div className="reg-minimal-badge">
               <StorefrontIcon size={16} weight="fill" />
-              Đối tác Nhà hàng BUFU
+              Đăng ký để trở thành đối tác của BF Foods
             </div>
-            <h1 className="reg-minimal-title">Đăng ký Mở Gian hàng</h1>
-            <p className="reg-minimal-desc">
-              Điền thông tin đại diện và gian hàng để bắt đầu bán món ngon trên hệ thống BUFU Food.
-            </p>
+            <h1 className="reg-minimal-title">Đăng ký Mở Quán</h1>
           </div>
-
-          {/* ─── Main Form Card ───────────────────────────────────────────── */}
+          
           <div className="reg-card-minimal">
-            {/* Logged in User Banner */}
-            {user ? (
-              <div className="user-info-banner-minimal">
-                <div className="user-banner-identity">
-                  <div className="user-banner-avatar">
-                    {(user.fullName || user.username || "U").charAt(0).toUpperCase()}
-                  </div>
-                  <div>
-                    <div className="user-banner-name">
-                      {user.fullName || user.username}
-                    </div>
-                    <div className="user-banner-sub">
-                      Tài khoản: @{user.username}
-                    </div>
-                  </div>
-                </div>
-                <span
-                  style={{
-                    background: "#dcfce7",
-                    color: "#15803d",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    padding: "3px 10px",
-                    borderRadius: "999px",
-                  }}
-                >
-                  ✓ Đã đăng nhập
-                </span>
-              </div>
-            ) : (
-              <div
-                className="user-info-banner-minimal"
-                style={{
-                  background: "#fef3c7",
-                  borderColor: "rgba(217, 119, 6, 0.3)",
-                }}
-              >
-                <div className="user-banner-identity">
-                  <WarningCircleIcon size={22} color="#d97706" weight="fill" />
-                  <div>
-                    <div className="user-banner-name" style={{ color: "#92400e" }}>
-                      Chưa đăng nhập tài khoản
-                    </div>
-                    <div className="user-banner-sub" style={{ color: "#b45309" }}>
-                      Vui lòng đăng nhập trước khi gửi hồ sơ đăng ký.
-                    </div>
-                  </div>
-                </div>
-                <Link
-                  to="/login"
-                  className="btn btn-sm btn-primary"
-                  style={{ whiteSpace: "nowrap" }}
-                >
-                  Đăng nhập
-                </Link>
-              </div>
-            )}
-
-            {/* Error Alert */}
+            
             {alertMsg.text && (
               <div
                 className={`alert alert-${alertMsg.type} d-flex align-items-center gap-2 mb-4`}
@@ -309,24 +247,24 @@ export default function RegisterRestaurant() {
             )}
 
             <form onSubmit={handleSubmit}>
-              {/* ─── 1. Thông tin Chủ Quán ─── */}
+              
               <div className="reg-section-title">
                 <div className="reg-section-icon-badge">
                   <IdentificationCardIcon weight="bold" />
                 </div>
-                1. Thông tin Chủ sở hữu / Người đại diện
+                1. Thông tin Chủ sở hữu
               </div>
 
               <div className="reg-form-group">
                 <label className="reg-label">
-                  Số Căn cước công dân (CCCD / CMND)
+                  Số Căn cước công dân
                   <span className="required-star">*</span>
                 </label>
                 <div className="reg-input-addon-wrap">
                   <input
                     type={showCccd ? "text" : "password"}
                     className="reg-input mono-num"
-                    placeholder="Nhập 9 hoặc 12 số CCCD của chủ quán"
+                    placeholder="Nhập số CCCD 12 chữ số..."
                     value={cccd}
                     maxLength={12}
                     onChange={(e) => setCccd(e.target.value.replace(/\D/g, ""))}
@@ -341,13 +279,10 @@ export default function RegisterRestaurant() {
                     {showCccd ? <EyeSlashIcon size={18} /> : <EyeIcon size={18} />}
                   </button>
                 </div>
-                <div className="reg-hint-text">
-                  <ShieldCheckIcon size={14} color="#16a34a" weight="fill" />
-                  Mã số CCCD được bảo mật dùng để đối chiếu khi xác thực tài khoản.
-                </div>
+              
               </div>
 
-              {/* NEW: Owner's Personal Address */}
+             
               <div className="reg-form-group">
                 <label className="reg-label">
                   Địa chỉ thường trú / Liên hệ của chủ quán
@@ -357,44 +292,41 @@ export default function RegisterRestaurant() {
                   <input
                     type="text"
                     className="reg-input"
-                    placeholder="Ví dụ: 123 Nguyễn Thị Minh Khai, Phường Bến Nghé, Quận 1, TP.HCM"
+                    placeholder="Nhập địa liên hệ của chủ sỡ hữu..."
                     value={ownerAddress}
                     onChange={(e) => setOwnerAddress(e.target.value)}
                     required
                   />
                 </div>
-                <div className="reg-hint-text">
-                  <HouseIcon size={14} color="#64748b" weight="fill" />
-                  Địa chỉ cá nhân dùng cho mục đích xác minh hồ sơ và gửi hợp đồng đối tác.
-                </div>
+                
               </div>
 
               <div className="reg-divider" />
 
-              {/* ─── 2. Thông tin Quán Ăn ─── */}
+              
               <div className="reg-section-title">
                 <div className="reg-section-icon-badge">
                   <StorefrontIcon weight="bold" />
                 </div>
-                2. Thông tin Gian hàng & Địa điểm kinh doanh
+                2. Thông tin kinh doanh của quán
               </div>
 
               <div className="reg-form-group">
                 <label className="reg-label">
-                  Tên quán ăn / Thương hiệu
+                  Tên quán ăn
                   <span className="required-star">*</span>
                 </label>
                 <input
                   type="text"
                   className="reg-input"
-                  placeholder="Ví dụ: Cơm Tấm Sài Gòn, Tiệm Trà Sữa BUFU..."
+                  placeholder="Nhập tên quán của bạn..."
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
                 />
               </div>
 
-              {/* Restaurant Business Address with Mapbox autocomplete */}
+              
               <div className="reg-form-group">
                 <label className="reg-label">
                   Địa chỉ kinh doanh của quán ăn
@@ -411,11 +343,7 @@ export default function RegisterRestaurant() {
                     }
                   }}
                 />
-                <div className="reg-hint-text">
-                  <MapPinIcon size={14} color="#2563eb" weight="fill" />
-                  Chọn từ danh sách gợi ý để hệ thống lấy tọa độ GPS chính xác cho tài xế nhận đơn.
-                </div>
-
+                
                 {coords.latitude && coords.longitude && (
                   <div className="coord-badge-box-minimal">
                     <div className="coord-dot" />
@@ -431,10 +359,10 @@ export default function RegisterRestaurant() {
                 )}
               </div>
 
-              {/* Image Upload Zone */}
+              
               <div className="reg-form-group">
                 <label className="reg-label">
-                  Ảnh đại diện / Mặt tiền quán (Tùy chọn)
+                  Ảnh của quán ăn
                 </label>
 
                 <input
@@ -512,7 +440,7 @@ export default function RegisterRestaurant() {
                 </label>
               </div>
 
-              {/* Submit Action */}
+              
               <button
                 type="submit"
                 className="btn-submit-merchant"
@@ -522,8 +450,7 @@ export default function RegisterRestaurant() {
                   <>Đang gửi hồ sơ...</>
                 ) : (
                   <>
-                    <RocketLaunchIcon size={18} weight="fill" />
-                    Gửi hồ sơ đăng ký mở quán
+                    Gửi hồ sơ đăng ký ngay
                   </>
                 )}
               </button>
@@ -532,7 +459,7 @@ export default function RegisterRestaurant() {
         </div>
       </main>
 
-      {/* ─── Success Confirmation Modal ────────────────────────────────────── */}
+      
       {showSuccessModal && submittedData && (
         <div className="modal-success-overlay">
           <div className="modal-success-card">
@@ -541,7 +468,7 @@ export default function RegisterRestaurant() {
             </div>
             <h2 className="success-title">Hồ sơ đã được gửi thành công!</h2>
             <p className="success-desc">
-              Cảm ơn bạn đã đăng ký trở thành đối tác ẩm thực của <strong>BUFU Food</strong>. Đội ngũ kiểm duyệt sẽ liên hệ và phê duyệt hồ sơ trong vòng <strong>24 giờ làm việc</strong>.
+              Cảm ơn bạn đã đăng ký trở thành đối tác ẩm thực của <strong>BF Foods</strong>. Đội ngũ kiểm duyệt sẽ liên hệ và phê duyệt hồ sơ trong vòng <strong>24 giờ làm việc</strong>.
             </p>
 
             <div className="success-summary-box">
@@ -568,7 +495,7 @@ export default function RegisterRestaurant() {
               <div className="summary-row">
                 <span className="summary-label">Trạng thái:</span>
                 <span className="summary-val" style={{ color: "#d97706" }}>
-                  ⏳ Chờ Admin phê duyệt
+                   Chờ Admin phê duyệt
                 </span>
               </div>
             </div>
@@ -580,7 +507,7 @@ export default function RegisterRestaurant() {
                 navigate("/");
               }}
             >
-              Về Trang chủ BUFU Food
+              Về Trang chủ BF Foods
             </button>
           </div>
         </div>

@@ -23,7 +23,6 @@ const ORDER_STATUS_MAP = {
   PENDING: { label: "Chờ xác nhận", bg: "warning", className: "text-dark bg-warning-subtle border border-warning" },
   CONFIRMED: { label: "Đã xác nhận", bg: "info", className: "text-info bg-info-subtle border border-info" },
   PREPARING: { label: "Đang chuẩn bị", bg: "primary", className: "text-primary bg-primary-subtle border border-primary" },
-  PICKED_UP: { label: "Đã lấy món", bg: "secondary", className: "text-secondary bg-secondary-subtle border border-secondary" },
   DELIVERING: { label: "Đang giao", bg: "primary", className: "text-primary bg-primary-subtle border border-primary" },
   COMPLETED: { label: "Đã hoàn thành", bg: "success", className: "text-success bg-success-subtle border border-success" },
   CANCELLED: { label: "Đã hủy", bg: "danger", className: "text-danger bg-danger-subtle border border-danger" },
@@ -33,7 +32,6 @@ const STATUS_FILTER_OPTIONS = [
   { id: "PENDING", name: "Chờ xác nhận" },
   { id: "CONFIRMED", name: "Đã xác nhận" },
   { id: "PREPARING", name: "Đang chuẩn bị" },
-  { id: "PICKED_UP", name: "Đã lấy món" },
   { id: "DELIVERING", name: "Đang giao hàng" },
   { id: "COMPLETED", name: "Đã hoàn thành" },
   { id: "CANCELLED", name: "Đã hủy" },
@@ -72,18 +70,15 @@ export default function OrderManagement() {
   const [isLoading, setIsLoading] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
 
-  // Filters & Pagination
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
 
-  // Drawer
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showDrawer, setShowDrawer] = useState(false);
 
-  // Debounce search input for server-side search
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchQuery(searchQuery);
@@ -120,7 +115,6 @@ export default function OrderManagement() {
       setOrders(pageData?.content || []);
       setTotalPages(pageData?.totalPages || 0);
 
-      // Đồng bộ order trong drawer nếu đang mở
       if (selectedOrder) {
         const updated = (pageData?.content || []).find((o) => o.id === selectedOrder.id);
         if (updated) setSelectedOrder(updated);
@@ -142,7 +136,7 @@ export default function OrderManagement() {
     loadOrders();
   }, [restaurant?.id, currentPage, statusFilter, debouncedSearchQuery]);
 
-  // Xử lý chuyển đơn sang trạng thái Đang chuẩn bị món
+ 
   const handleUpdateStatus = async (orderId, newStatus = "PREPARING") => {
     try {
       setUpdatingId(orderId);
@@ -398,7 +392,6 @@ export default function OrderManagement() {
               )}
             </div>
 
-            {/* Quick Status Changer in Drawer (Only PREPARING for Merchant) */}
             {(selectedOrder.status === "PENDING" || selectedOrder.status === "CONFIRMED") && (
               <div className="p-3 bg-white rounded-3 border shadow-sm">
                 <div className="d-flex justify-content-between align-items-center">
@@ -433,7 +426,6 @@ export default function OrderManagement() {
               </div>
             )}
 
-            {/* Dishes list */}
             <div>
               <div className="fw-bold small text-dark mb-2">
                 Danh sách món ăn ({(selectedOrder.orderDetails || []).length} món):
@@ -483,7 +475,6 @@ export default function OrderManagement() {
               </div>
             </div>
 
-            {/* Ghi chú */}
             {selectedOrder.note && (
               <div className="p-2.5 bg-light rounded-3 border small">
                 <div className="d-flex align-items-center gap-1 text-muted mb-1" style={{ fontSize: "0.75rem" }}>
@@ -494,7 +485,6 @@ export default function OrderManagement() {
               </div>
             )}
 
-            {/* Price breakdown */}
             <div className="p-3 bg-light rounded-3 border">
               <div className="d-flex justify-content-between small text-secondary mb-1">
                 <span>Tiền món:</span>

@@ -20,12 +20,13 @@ import {
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
 import CustomButton from "../../components/CustomButton";
 
-export function PageHeader({ title, description, actions }) {
+export function PageHeader({ title, description, subtitle, actions }) {
+  const desc = description || subtitle;
   return (
     <div className="admin-page-heading">
       <div>
         <h1>{title}</h1>
-        <p>{description}</p>
+        {desc && <p>{desc}</p>}
       </div>
       {actions && <div className="page-actions">{actions}</div>}
     </div>

@@ -1,0 +1,111 @@
+.payment-method-selector {
+  user-select: none;
+}
+
+.payment-security-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #15803d;
+  background-color: #f0fdf4;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid #bbf7d0;
+}
+
+.payment-options-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.payment-option-card {
+  position: relative;
+  background-color: #ffffff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.payment-option-card:hover:not(.is-disabled) {
+  border-color: #cbd5e1;
+  background-color: #fafafa;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+}
+
+.payment-option-card.is-selected {
+  border-color: #16a34a;
+  background: linear-gradient(135deg, rgba(240, 253, 244, 0.65) 0%, #ffffff 100%);
+  box-shadow: 0 2px 10px rgba(22, 163, 74, 0.1);
+}
+
+.payment-option-card.is-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #f9fafb;
+}
+
+.payment-icon-wrapper {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease;
+}
+
+.payment-option-card:hover:not(.is-disabled) .payment-icon-wrapper {
+  transform: scale(1.05);
+}
+
+.payment-card-title {
+  font-size: 0.88rem;
+  letter-spacing: -0.01em;
+}
+
+.payment-badge {
+  font-size: 0.68rem;
+  padding: 3px 7px;
+  letter-spacing: 0.02em;
+}
+
+.payment-card-desc {
+  font-size: 0.77rem;
+  line-height: 1.35;
+}
+
+.payment-radio-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.8px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  transition: all 0.15s ease;
+}
+
+.payment-option-card.is-selected .payment-radio-circle {
+  border-color: #16a34a;
+  background-color: #16a34a;
+}
+
+.payment-radio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+.wallet-status-row {
+  margin-top: 6px;
+}
+
+.wallet-insufficient-alert {
+  font-size: 0.76rem;
+  line-height: 1.3;
+}

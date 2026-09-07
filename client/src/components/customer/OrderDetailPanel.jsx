@@ -1,11 +1,10 @@
-import { Badge, Table, Button } from "react-bootstrap";
+import { Table, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import {
   XIcon,
   ReceiptIcon,
   ClockIcon,
   MotorcycleIcon,
-  StorefrontIcon,
   NotePencilIcon,
   XCircleIcon,
   CheckCircleIcon,
@@ -173,6 +172,33 @@ function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRat
         <div className="p-3 mb-3 rounded-3 bg-danger-subtle border border-danger-subtle text-danger d-flex align-items-center gap-2 small">
           <XCircleIcon size={20} weight="fill" />
           <span>Đơn hàng đã được hủy bỏ thành công.</span>
+        </div>
+      )}
+
+      {!isCancelled && (
+        <div className="mb-3 p-3 rounded-3 bg-success-subtle border border-success-subtle">
+          <div className="d-flex align-items-center justify-content-between mb-1.5">
+            <div className="d-flex align-items-center gap-1.5 fw-bold text-success small">
+              <MotorcycleIcon size={18} weight="fill" />
+              <span>Bản đồ lộ trình shipper</span>
+            </div>
+            {["CONFIRMED", "PREPARING", "PICKED_UP", "DELIVERING"].includes(order.status) && (
+              <span className="badge bg-success rounded-pill px-2 py-0.5" style={{ fontSize: "0.68rem" }}>
+                Thời gian thực
+              </span>
+            )}
+          </div>
+          <p className="text-muted small mb-2.5" style={{ fontSize: "0.78rem", lineHeight: "1.35" }}>
+            Theo dõi vị trí tài xế, quán ăn và đường đi trực tiếp trên bản đồ vệ tinh.
+          </p>
+          <Button
+            variant="success"
+            className="w-100 py-2 fw-bold rounded-pill d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
+            onClick={() => navigate(`/orders/${order.id}/track`)}
+          >
+            <NavigationArrowIcon size={16} weight="fill" />
+            <span>Xem lộ trình di chuyển</span>
+          </Button>
         </div>
       )}
 

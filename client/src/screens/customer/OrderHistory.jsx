@@ -3,7 +3,6 @@ import {
   Container,
   Row,
   Col,
-  Badge,
   Spinner,
   Button,
   Modal,
@@ -20,7 +19,6 @@ import {
   MotorcycleIcon,
   XCircleIcon,
   EyeIcon,
-  CheckCircleIcon,
   FunnelSimpleIcon,
   ChatCircleDotsIcon,
   StarIcon,
@@ -192,6 +190,10 @@ function OrderHistory() {
     }
   };
 
+  const activeOngoingOrder = orders.find((o) =>
+    ["PENDING", "CONFIRMED", "PREPARING", "PICKED_UP", "DELIVERING"].includes(o.status)
+  );
+
   return (
     <div className="order-history-page d-flex flex-column min-vh-100 bg-light">
       <Header />
@@ -219,6 +221,7 @@ function OrderHistory() {
           </Button>
         </div>
 
+        
         {actionMessage && (
           <Alert
             variant={actionMessage.type}
@@ -234,7 +237,7 @@ function OrderHistory() {
           <div className="d-flex align-items-center gap-2.5 flex-grow-1" style={{ maxWidth: "340px" }}>
             <div className="d-flex align-items-center gap-1.5 text-muted small fw-semibold text-nowrap">
               <FunnelSimpleIcon size={18} weight="bold" className="text-success" />
-              <span className="d-none d-sm-inline">Lọc trạng thái:</span>
+              <span className="d-none d-sm-inline pe-3">Lọc trạng thái:</span>
             </div>
             <div className="flex-grow-1">
               <SelectFilter
@@ -452,9 +455,9 @@ function OrderHistory() {
                             <span>{isSelected ? "Đang xem" : "Xem chi tiết"}</span>
                           </Button>
 
-                          {["CONFIRMED", "PREPARING", "PICKED_UP", "DELIVERING"].includes(order.status) && (
+                          {order.status !== "CANCELLED" && (
                             <Button
-                              variant="primary"
+                              variant={["DELIVERING", "PICKED_UP", "PREPARING", "CONFIRMED"].includes(order.status) ? "success" : "outline-success"}
                               size="sm"
                               className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs"
                               onClick={() => navigate(`/orders/${order.id}/track`)}

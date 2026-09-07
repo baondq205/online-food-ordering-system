@@ -190,6 +190,12 @@
   animation: live-blink 1.4s infinite;
 }
 
+.map-live-dot.pulse-amber {
+  background-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+  animation: live-blink 1s infinite;
+}
+
 @keyframes live-blink {
   0%, 100% {
     opacity: 1;
