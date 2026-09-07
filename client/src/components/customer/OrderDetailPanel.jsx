@@ -1,4 +1,5 @@
 import { Badge, Table, Button } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
 import {
   XIcon,
   ReceiptIcon,
@@ -14,6 +15,7 @@ import {
   CalendarBlankIcon,
   ChatCircleDotsIcon,
   StarIcon,
+  NavigationArrowIcon,
 } from "@phosphor-icons/react";
 
 const ORDER_STEPS = [
@@ -64,6 +66,7 @@ const getStepIndex = (status) => {
 };
 
 function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRating }) {
+  const navigate = useNavigate();
   if (!order) return null;
 
   const statusBadge = getStatusBadge(order.status);
@@ -212,6 +215,18 @@ function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRat
                 </Button>
               )}
             </div>
+
+            {["CONFIRMED", "PREPARING", "PICKED_UP", "DELIVERING"].includes(order.status) && (
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-100 rounded-pill py-2 fw-semibold d-flex align-items-center justify-content-center gap-1.5 shadow-sm mt-2"
+                onClick={() => navigate(`/orders/${order.id}/track`)}
+              >
+                <NavigationArrowIcon size={16} weight="fill" />
+                <span>Theo dõi lộ trình trên bản đồ</span>
+              </Button>
+            )}
           </div>
         )}
 
