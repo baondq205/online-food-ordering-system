@@ -44,10 +44,17 @@ import {
   WarningCircleIcon,
   ChatCircleDotsIcon,
   StarIcon,
+  CoinsIcon,
+  CreditCardIcon,
 } from "@phosphor-icons/react";
 import "./ShipperDashboard.css";
 
 const TIMER_SECONDS = 30;
+
+const TOA_DO_DEMO = {
+  latitude: 10.762622,
+  longitude: 106.660172,
+}
 
 export default function ShipperDashboard() {
   const navigate = useNavigate();
@@ -60,7 +67,12 @@ export default function ShipperDashboard() {
   const [currentCoords, setCurrentCoords] = useState(null);
   const [pendingRequest, setPendingRequest] = useState(null);
   const [activeOrder, setActiveOrder] = useState(null);
+  const [codCollected, setCodCollected] = useState(false);
   const [chatOrder, setChatOrder] = useState(null);
+
+  useEffect(() => {
+    setCodCollected(false);
+  }, [activeOrder?.orderId]);
   const [ratingSummary, setRatingSummary] = useState({
     averageRating: 5.0,
     totalRatings: 0,
@@ -139,6 +151,10 @@ export default function ShipperDashboard() {
           customerAddress: ord.customerAddress || "Địa chỉ nhận hàng",
           status: ord.status,
           fee: ord.deliveryFee || 25000,
+          deliveryFee: ord.deliveryFee || 25000,
+          orderFee: ord.orderFee || 0,
+          paymentMethod: ord.paymentMethod || "COD",
+          invoiceId: ord.invoiceId,
           orderDetails: ord.orderDetails || [],
         });
       } else {
@@ -283,6 +299,7 @@ export default function ShipperDashboard() {
           latitude: lat,
           longitude: lng,
         });
+        console.log(`Vị trí đã được cập nhật: ${lat}, ${lng} (${sourceLabel})`);
         setCurrentCoords({ latitude: lat, longitude: lng });
         setIsOnline(true);
 
@@ -329,9 +346,14 @@ export default function ShipperDashboard() {
         },
       });
     } catch (_) {}
-    setIsOnline(false);
-    setPendingRequest(null);
-    addActivity("Đã chuyển sang chế độ Offline", "offline");
+    if (status === "OFFLINE") {
+      setIsOnline(false);
+      setPendingRequest(null);
+      addActivity("Đã chuyển sang chế độ Offline", "offline");
+    } else {
+      setIsOnline(true);
+      addActivity("Đã chuyển sang chế độ Online", "online");
+    }
   };
 
   const handleAccept = async (orderId) => {
@@ -380,6 +402,7 @@ export default function ShipperDashboard() {
         `${ORDER_ENDPOINTS.UPDATE_STATUS(completedId)}?status=COMPLETED`,
       );
       setActiveOrder(null);
+      setCodCollected(false);
       setStats((s) => ({
         ...s,
         deliveries: s.deliveries + 1,
@@ -394,6 +417,22 @@ export default function ShipperDashboard() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCollectCod = () => {
+    setCodCollected(true);
+    const codSum = isCod ? computedFoodFee + deliveryFee : 0;
+    addActivity(
+      `Đã thu ${codSum.toLocaleString("vi-VN")}₫ tiền mặt (COD) đơn #${activeOrder?.orderId}`,
+      "accept",
+    );
+    playNotificationSound();
+  };
+
+  const handleCollectCodAndComplete = async () => {
+    if (!activeOrder?.orderId) return;
+    setCodCollected(true);
+    await handleCompleteDelivery();
   };
 
   const handleDecline = async (orderId, timeout = false) => {
@@ -544,6 +583,21 @@ export default function ShipperDashboard() {
   const displayPlate = shipperDetails?.vehicleNumber || "59-X1 999.99";
   const displayCccd = shipperDetails?.identityCardNumber || "079090000123";
 
+  const isCod =
+    activeOrder?.paymentMethod === "COD" || !activeOrder?.paymentMethod;
+  const orderFoodFee = Number(activeOrder?.orderFee || 0);
+  const deliveryFee = Number(
+    activeOrder?.deliveryFee || activeOrder?.fee || 25000,
+  );
+  const computedFoodFee =
+    orderFoodFee > 0
+      ? orderFoodFee
+      : (activeOrder?.orderDetails || []).reduce((sum, item) => {
+          const price = item.dish?.price || item.price || 0;
+          return sum + Number(price) * (item.quantity || 1);
+        }, 0);
+  const totalCodAmount = isCod ? computedFoodFee + deliveryFee : 0;
+
   return (
     <div className="shipper-dashboard">
       <header className="shipper-header">
@@ -564,10 +618,13 @@ export default function ShipperDashboard() {
               className={`tab-btn ${activeTab === "dispatch" ? "active" : ""}`}
               onClick={() => setActiveTab("dispatch")}
             >
-              <MotorcycleIcon
-                size={16}
-                weight={activeTab === "dispatch" ? "fill" : "regular"}
-              />
+              <div className="tab-icon-wrap">
+                <MotorcycleIcon
+                  size={18}
+                  weight={activeTab === "dispatch" ? "fill" : "regular"}
+                />
+                {activeOrder && <span className="tab-badge-dot" />}
+              </div>
               <span>Nhận đơn</span>
             </button>
             <button
@@ -576,7 +633,7 @@ export default function ShipperDashboard() {
               onClick={() => setActiveTab("reviews")}
             >
               <StarIcon
-                size={16}
+                size={18}
                 weight={activeTab === "reviews" ? "fill" : "regular"}
               />
               <span>Đánh giá ({ratingSummary.totalRatings})</span>
@@ -590,7 +647,7 @@ export default function ShipperDashboard() {
               }}
             >
               <UserIcon
-                size={16}
+                size={18}
                 weight={activeTab === "profile" ? "fill" : "regular"}
               />
               <span>Hồ sơ</span>
@@ -616,7 +673,7 @@ export default function ShipperDashboard() {
                 {loading
                   ? "Đang xử lý..."
                   : isOnline
-                    ? "Đang trực tuyến"
+                    ? "Trực tuyến"
                     : "Ngoại tuyến"}
               </span>
             </button>
@@ -697,6 +754,63 @@ export default function ShipperDashboard() {
       <main className="shipper-main">
         {activeTab === "dispatch" && (
           <>
+            {/* Quick Activity Toggle Banner - Bật / Tắt hoạt động rõ ràng trên Mobile & Desktop */}
+            <div
+              className={`quick-status-banner ${isOnline ? "is-online" : "is-offline"}`}
+            >
+              <div className="status-banner-left">
+                <div className="status-radar-box">
+                  {isOnline ? (
+                    <div className="radar-waves">
+                      <span className="wave-ring" />
+                      <WifiHighIcon size={20} weight="bold" />
+                    </div>
+                  ) : (
+                    <div className="radar-offline">
+                      <WifiSlashIcon size={20} weight="bold" />
+                    </div>
+                  )}
+                </div>
+                <div className="status-banner-texts">
+                  <div className="status-banner-title">
+                    {isOnline
+                      ? "Đang trực tuyến nhận đơn"
+                      : "Đang ở chế độ Ngoại tuyến"}
+                  </div>
+                  <div className="status-banner-desc">
+                    {isOnline
+                      ? "Radar GPS bật · Đang quét đơn trong bán kính 2km"
+                      : "Bật trực tuyến để hệ thống bắt đầu quét và điều phối đơn giao"}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className={`btn-status-switch ${isOnline ? "btn-switch-offline" : "btn-switch-online"}`}
+                onClick={
+                  isOnline
+                    ? () => handleUpdateStatus("OFFLINE")
+                    : handleGoOnline
+                }
+                disabled={loading}
+                title={isOnline ? "Nghỉ nhận đơn" : "Bắt đầu nhận đơn"}
+              >
+                {loading ? (
+                  <span>Đang xử lý...</span>
+                ) : isOnline ? (
+                  <>
+                    <WifiSlashIcon size={16} weight="bold" />
+                    <span>Nghỉ nhận đơn</span>
+                  </>
+                ) : (
+                  <>
+                    <WifiHighIcon size={16} weight="bold" />
+                    <span>Bật trực tuyến</span>
+                  </>
+                )}
+              </button>
+            </div>
+
             {activeOrder && (
               <div className="active-delivery-card">
                 <div className="active-delivery-header">
@@ -777,6 +891,101 @@ export default function ShipperDashboard() {
                     </div>
                   )}
 
+                {/* Thông tin thanh toán & Thu tiền COD */}
+                <div className="delivery-payment-box">
+                  <div className="payment-box-header">
+                    <div className="payment-box-title">
+                      <CreditCardIcon size={18} weight="bold" />
+                      <span>Thông tin thanh toán</span>
+                    </div>
+                    <span
+                      className={`payment-method-badge ${isCod ? "is-cod" : "is-prepaid"}`}
+                    >
+                      {isCod ? (
+                        <>
+                          <CoinsIcon size={14} weight="fill" />
+                          <span>Thu tiền mặt (COD)</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircleIcon size={14} weight="fill" />
+                          <span>
+                            Đã thanh toán trước (
+                            {activeOrder.paymentMethod || "Online"})
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="payment-breakdown">
+                    <div className="payment-row">
+                      <span className="payment-label">Tiền món ăn:</span>
+                      <span className="payment-val mono-num">
+                        {computedFoodFee.toLocaleString("vi-VN")}₫
+                      </span>
+                    </div>
+                    <div className="payment-row">
+                      <span className="payment-label">
+                        Cước phí giao hàng (thu nhập):
+                      </span>
+                      <span className="payment-val mono-num">
+                        {deliveryFee.toLocaleString("vi-VN")}₫
+                      </span>
+                    </div>
+                    <div className="payment-divider" />
+                    <div className="payment-total-row">
+                      <div className="payment-total-label-wrap">
+                        <span className="payment-total-label">
+                          {isCod
+                            ? "Số tiền cần thu từ khách:"
+                            : "Số tiền thu của khách:"}
+                        </span>
+                        <span className="payment-total-sub">
+                          {isCod
+                            ? "Vui lòng thu đúng tiền mặt khi giao món cho khách"
+                            : "Khách đã thanh toán trực tuyến - Không thu thêm tiền"}
+                        </span>
+                      </div>
+                      <div
+                        className={`payment-total-amount mono-num ${isCod ? "cod-amount" : "prepaid-amount"}`}
+                      >
+                        {isCod
+                          ? `${totalCodAmount.toLocaleString("vi-VN")}₫`
+                          : "0₫"}
+                      </div>
+                    </div>
+
+                    {/* Quick COD Collection Button */}
+                    {isCod && activeOrder.status === "DELIVERING" && (
+                      <div className="cod-confirm-section">
+                        {!codCollected ? (
+                          <button
+                            type="button"
+                            className="btn-cod-collect"
+                            onClick={handleCollectCod}
+                            disabled={loading}
+                          >
+                            <CoinsIcon size={18} weight="fill" />
+                            <span>
+                              Xác nhận đã thu{" "}
+                              {totalCodAmount.toLocaleString("vi-VN")}₫ tiền mặt
+                            </span>
+                          </button>
+                        ) : (
+                          <div className="cod-collected-confirmed">
+                            <CheckCircleIcon size={18} weight="fill" />
+                            <span>
+                              Đã xác nhận thu đủ{" "}
+                              {totalCodAmount.toLocaleString("vi-VN")}₫ tiền mặt
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 {/* Action Buttons */}
                 <div className="delivery-actions-footer">
                   <div className="delivery-actions-secondary">
@@ -821,18 +1030,18 @@ export default function ShipperDashboard() {
                           {loading ? "Đang cập nhật..." : "Bắt đầu đi giao"}
                         </span>
                       </button>
-                    ) : activeOrder.paymentMethod === "COD" ? (
+                    ) : isCod && !codCollected ? (
                       <button
                         type="button"
                         className="btn-delivery-action btn-cod"
                         onClick={handleCollectCodAndComplete}
                         disabled={loading}
                       >
-                        <MoneyIcon size={18} weight="bold" />
+                        <CoinsIcon size={18} weight="bold" />
                         <span>
                           {loading
                             ? "Đang xử lý..."
-                            : "Thu tiền và hoàn thành giao hàng"}
+                            : `Thu ${totalCodAmount.toLocaleString("vi-VN")}₫ & Giao xong`}
                         </span>
                       </button>
                     ) : (
@@ -854,61 +1063,6 @@ export default function ShipperDashboard() {
                 </div>
               </div>
             )}
-
-            {!activeOrder &&
-              (isOnline ? (
-                <div className="status-strip is-online">
-                  <div className="status-strip-info">
-                    <div className="status-strip-icon">
-                      <WifiHighIcon size={22} weight="bold" />
-                    </div>
-                    <div>
-                      <div className="status-strip-title">
-                        Đang trực tuyến sẵn sàng nhận đơn
-                      </div>
-                      <div className="status-strip-sub">
-                        Hệ thống đang tự động quét các đơn đặt món mới nhất
-                        trong khu vực của bạn.
-                      </div>
-                    </div>
-                  </div>
-                  <span className="hero-tag verified">
-                    <span
-                      className="status-dot"
-                      style={{ width: 6, height: 6, display: "inline-block" }}
-                    />{" "}
-                    Radar GPS bật
-                  </span>
-                </div>
-              ) : (
-                <div className="status-strip is-offline">
-                  <div className="status-strip-info">
-                    <div className="status-strip-icon">
-                      <WifiSlashIcon size={22} weight="bold" />
-                    </div>
-                    <div>
-                      <div className="status-strip-title">
-                        Bạn đang ở chế độ Ngoại tuyến
-                      </div>
-                      <div className="status-strip-sub">
-                        Bật trực tuyến để nhận tín hiệu điều phối đơn hàng trong
-                        bán kính 2km.
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-primary-action"
-                    onClick={handleGoOnline}
-                    disabled={loading}
-                  >
-                    <WifiHighIcon size={16} weight="bold" />
-                    <span>
-                      {loading ? "Đang kết nối..." : "Bắt đầu nhận đơn"}
-                    </span>
-                  </button>
-                </div>
-              ))}
 
             <div className="stat-grid">
               <div className="stat-card">
