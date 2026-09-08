@@ -105,6 +105,9 @@ function CartSummaryCard({
         paymentMethod,
         cart: selectedCart,
         grandTotal: totalFee,
+        deliveryLatitude: deliveryCoords?.lat,
+        deliveryLongitude: deliveryCoords?.lng,
+        deliveryAddress: deliveryAddress,
       });
     }
   };

@@ -36,7 +36,7 @@ public class ShipperController {
                 shipperService.registerShipper(principal.getName(),shipperRequest,avatar));
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{id}/approval")
     @PreAuthorize("hasAuthority('APPROVE_SHIPPER')")
     public ApiResponse<ShipperResponse> updateApproval(@PathVariable Long id) {
         return ApiResponse.success(shipperService.updateApproval(id));
@@ -49,11 +49,11 @@ public class ShipperController {
         return ApiResponse.success("Cập nhật vị trí thành công", null);
     }
 
-    @PostMapping("/offline")
-    public ApiResponse<Void> offline(Principal principal) {
+    @PatchMapping("/status")
+    public ApiResponse<ShipperResponse> offline(Principal principal, @RequestParam String status) {
         UserResponse user = userService.getUserByUsername(principal.getName());
-        shipperService.markOffline(user.getId());
-        return ApiResponse.success("Cập nhật trạng thái offline thành công", null);
+        return ApiResponse.success("Cập nhật trạng thái offline thành công",
+                shipperService.updateStatus(user.getId(), status));
     }
 
     @GetMapping("/me")

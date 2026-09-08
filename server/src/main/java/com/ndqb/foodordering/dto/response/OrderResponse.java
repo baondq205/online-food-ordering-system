@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ndqb.foodordering.enums.OrderStatus;
+import com.ndqb.foodordering.enums.PaymentMethod;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -37,4 +38,12 @@ public class OrderResponse {
     private List<OrderDetailResponse> orderDetails;
     private Boolean isRated;
     private Short shipperRating;
+    private Long invoiceId;
+    private PaymentMethod paymentMethod;
+    private Long restaurantId;
+    private String restaurantName;
+    private String restaurantAddress;
+    private BigDecimal restaurantLatitude;
+    private BigDecimal restaurantLongitude;
+    private String customerAddress;
 }

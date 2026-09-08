@@ -9,4 +9,5 @@ public interface WalletService {
     WalletResponse getWalletByUserName(String username);
     Wallet getWalletById(Long id);
     Wallet getWalletByName(String username);
+    Wallet getWalletByUserId(Long userId);
 }

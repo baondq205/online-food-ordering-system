@@ -9,7 +9,7 @@ import com.ndqb.foodordering.pojo.Cart;
 import com.ndqb.foodordering.pojo.CartItem;
 import com.ndqb.foodordering.pojo.Order;
 import com.ndqb.foodordering.pojo.OrderDetail;
-import com.ndqb.foodordering.repository.OrderDetailRepository;
+// import com.ndqb.foodordering.repository.OrderDetailRepository;
 import com.ndqb.foodordering.service.OrderDetailService;
 
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class OrderDetailServiceImpl implements OrderDetailService {
 
-    private final OrderDetailRepository orderDetailRepository;
+    // private final OrderDetailRepository orderDetailRepository;
 
     @Override
     public List<OrderDetail> createOrderDetail(Cart cart, Order order) {
@@ -28,7 +28,6 @@ public class OrderDetailServiceImpl implements OrderDetailService {
             orderDetail.setDish(cartItem.getDish());
             orderDetail.setQuantity(cartItem.getQuantity());
             orderDetail.setOrder(order);
-            orderDetailRepository.save(orderDetail);
             orderDetails.add(orderDetail);
         }
         return orderDetails;

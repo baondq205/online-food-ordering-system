@@ -134,11 +134,31 @@
   box-shadow: var(--sp-shadow-xs);
 }
 
+.tab-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-badge-dot {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--sp-rose);
+  border: 1.5px solid #ffffff;
+  animation: pulsePing 2s infinite;
+}
+
 /* ─── Header Actions ─── */
 .header-actions {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 /* Online / Offline Status Toggle Pill */
@@ -562,6 +582,342 @@
 
 .btn-delivery-action.btn-complete:hover {
   background: var(--sp-emerald-hover);
+}
+
+.btn-delivery-action.btn-cod {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);
+}
+
+.btn-delivery-action.btn-cod:hover {
+  background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.4);
+}
+
+/* ─── Delivery Payment Box & COD Details ─── */
+.delivery-payment-box {
+  background: #f8fafc;
+  border: 1px solid var(--sp-border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.payment-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.payment-box-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--sp-text);
+}
+
+.payment-method-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--sp-radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.payment-method-badge.is-cod {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.payment-method-badge.is-prepaid {
+  background: var(--sp-emerald-light);
+  color: var(--sp-emerald);
+  border: 1px solid var(--sp-emerald-border);
+}
+
+.payment-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.payment-label {
+  color: var(--sp-text-secondary);
+}
+
+.payment-val {
+  font-weight: 600;
+  color: var(--sp-text);
+}
+
+.payment-divider {
+  height: 1px;
+  background: var(--sp-border);
+  margin: 4px 0;
+}
+
+.payment-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.payment-total-label-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.payment-total-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sp-text);
+}
+
+.payment-total-sub {
+  font-size: 12px;
+  color: var(--sp-text-muted);
+}
+
+.payment-total-amount {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.payment-total-amount.cod-amount {
+  color: #b45309;
+}
+
+.payment-total-amount.prepaid-amount {
+  color: var(--sp-emerald);
+}
+
+/* COD Quick Confirm Section */
+.cod-confirm-section {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--sp-border);
+}
+
+.btn-cod-collect {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1.5px solid #fcd34d;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: var(--sp-shadow-xs);
+}
+
+.btn-cod-collect:hover {
+  background: #fde68a;
+  border-color: #f59e0b;
+}
+
+.btn-cod-collect:active {
+  transform: scale(0.99);
+}
+
+.cod-collected-confirmed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  background: var(--sp-emerald-light);
+  color: var(--sp-emerald);
+  border: 1px solid var(--sp-emerald-border);
+  box-sizing: border-box;
+}
+
+/* ─── Quick Status Banner (Top of Dispatch Tab) ─── */
+.quick-status-banner {
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--sp-shadow-xs);
+  transition: all 0.2s ease;
+}
+
+.quick-status-banner.is-online {
+  border-left: 4px solid var(--sp-emerald);
+  background: linear-gradient(to right, #f0fdf4 0%, #ffffff 45%);
+}
+
+.quick-status-banner.is-offline {
+  border-left: 4px solid var(--sp-text-muted);
+  background: linear-gradient(to right, #f8fafc 0%, #ffffff 45%);
+}
+
+.status-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.status-radar-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quick-status-banner.is-online .status-radar-box {
+  background: var(--sp-emerald-light);
+  color: var(--sp-emerald);
+}
+
+.quick-status-banner.is-offline .status-radar-box {
+  background: var(--sp-surface-subtle);
+  color: var(--sp-text-muted);
+}
+
+.radar-waves {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.wave-ring {
+  position: absolute;
+  inset: 2px;
+  border-radius: 10px;
+  border: 2px solid var(--sp-emerald);
+  opacity: 0.5;
+  animation: radarRipple 2s ease-out infinite;
+}
+
+@keyframes radarRipple {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.radar-offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-banner-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.status-banner-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sp-text);
+  line-height: 1.3;
+}
+
+.status-banner-desc {
+  font-size: 12.5px;
+  color: var(--sp-text-secondary);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-status-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--sp-radius-pill);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: var(--sp-shadow-xs);
+}
+
+.btn-status-switch:active {
+  transform: scale(0.97);
+}
+
+.btn-status-switch:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-switch-online {
+  background: var(--sp-emerald);
+  color: #ffffff;
+}
+
+.btn-switch-online:hover {
+  background: var(--sp-emerald-hover);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+}
+
+.btn-switch-offline {
+  background: #ffffff;
+  color: var(--sp-rose);
+  border: 1.5px solid #fecdd3;
+}
+
+.btn-switch-offline:hover {
+  background: var(--sp-rose-light);
+  border-color: #fda4af;
 }
 
 /* ─── State Status Banners (When no active delivery) ─── */
@@ -1249,7 +1605,7 @@
 @media (max-width: 768px) {
   .shipper-dashboard {
     /* Extra bottom space so elements don't get hidden behind the mobile bottom bar */
-    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
   .shipper-header {
@@ -1260,25 +1616,39 @@
     padding: 8px 12px;
     gap: 8px;
     justify-content: space-between;
+    align-items: center;
   }
 
   .brand-group {
     gap: 8px;
+    flex-shrink: 1;
+    min-width: 0;
   }
 
   .brand-logo-badge {
     width: 32px;
     height: 32px;
     border-radius: 8px;
+    flex-shrink: 0;
   }
 
   .brand-title {
-    font-size: 15px;
+    font-size: 14.5px;
     letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .brand-sub {
     display: none;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
   }
 
   /* ── Native-Style Fixed Mobile Bottom Navigation Bar ── */
@@ -1288,18 +1658,18 @@
     left: 0;
     right: 0;
     width: 100%;
-    z-index: 990;
+    z-index: 999;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--sp-border);
     border-radius: 0;
-    padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
     margin: 0;
-    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
     display: flex;
     justify-content: space-around;
-    gap: 6px;
+    gap: 4px;
     box-sizing: border-box;
   }
 
@@ -1310,7 +1680,7 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 6px 4px;
+    padding: 6px 2px;
     font-size: 11px;
     font-weight: 600;
     border-radius: 10px;
@@ -1330,11 +1700,79 @@
     box-shadow: none;
   }
 
-  /* Compact Header Controls */
+  .tab-badge-dot {
+    top: -1px;
+    right: -4px;
+  }
+
+  /* Compact Header Controls - Always visible on mobile */
   .status-toggle-pill {
+    display: inline-flex !important;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
     padding: 6px 10px;
     font-size: 12px;
     gap: 6px;
+  }
+
+  /* ── Quick Status Banner on Mobile ── */
+  .quick-status-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .status-banner-left {
+    gap: 10px;
+  }
+
+  .status-banner-texts {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .status-banner-title {
+    font-size: 14.5px;
+  }
+
+  .status-banner-desc {
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  .btn-status-switch {
+    width: 100%;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  /* ── Delivery Payment Box on Mobile ── */
+  .delivery-payment-box {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .payment-box-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .payment-total-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .payment-total-amount {
+    font-size: 22px;
+  }
+
+  .btn-cod-collect {
+    min-height: 46px;
+    font-size: 14px;
   }
 
   .user-pill-name,

@@ -43,13 +43,13 @@ public class OrderAssignmentServiceImpl implements OrderAssignmentService {
 
         String queueKey = QUEUE_KEY_PREFIX + orderId;
 
-        // Lưu toàn bộ danh sách shipper vào Redis List (skip shipper đầu tiên — sẽ gửi ngay)
+
         for (int i = 1; i < shipperIds.size(); i++) {
             redisTemplate.opsForList().rightPush(queueKey, shipperIds.get(i).toString());
         }
         redisTemplate.expire(queueKey, QUEUE_TTL_MINUTES, TimeUnit.MINUTES);
 
-        // Gửi yêu cầu đến shipper đầu tiên ngay
+
         Long firstShipperId = shipperIds.get(0);
         sendShipperRequest(orderId, firstShipperId);
     }
@@ -60,7 +60,6 @@ public class OrderAssignmentServiceImpl implements OrderAssignmentService {
         String nextShipperIdStr = redisTemplate.opsForList().leftPop(queueKey);
 
         if (nextShipperIdStr == null) {
-            // Hết shipper trong queue
             log.warn("Hết shipper trong queue cho đơn hàng #{}", orderId);
             notifyMerchantNoShipper(orderId);
             return;
@@ -76,7 +75,6 @@ public class OrderAssignmentServiceImpl implements OrderAssignmentService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Đơn hàng không tồn tại: " + orderId));
 
-        // Kiểm tra đơn chưa bị gán bởi shipper khác (tránh race condition)
         if (order.getShipper() != null) {
             log.warn("Đơn hàng #{} đã được gán shipper khác", orderId);
             return;
@@ -88,10 +86,8 @@ public class OrderAssignmentServiceImpl implements OrderAssignmentService {
         order.setShipper(shipper);
         Order saved = orderRepository.save(order);
 
-        // Xóa queue Redis
         redisTemplate.delete(QUEUE_KEY_PREFIX + orderId);
 
-        // Thông báo cho Merchant và Customer qua WebSocket
         OrderResponse response = orderMapper.toResponse(saved);
         broadcastOrderUpdate(orderId, response, "SHIPPER_ASSIGNED");
 
@@ -104,7 +100,6 @@ public class OrderAssignmentServiceImpl implements OrderAssignmentService {
         sendRequestToNextShipper(orderId);
     }
 
-    // --------------- PRIVATE HELPERS ---------------
 
     private void sendShipperRequest(Long orderId, Long shipperId) {
         log.info("Gửi yêu cầu nhận đơn #{} đến Shipper #{}", orderId, shipperId);
@@ -114,7 +109,6 @@ public class OrderAssignmentServiceImpl implements OrderAssignmentService {
         payload.put("orderId", orderId);
         payload.put("message", "Bạn có đơn hàng mới. Nhận đơn không?");
 
-        // Gửi đến topic riêng của shipper đó
         messagingTemplate.convertAndSend("/topic/shipper/" + shipperId, (Object) payload);
     }
 
@@ -124,7 +118,6 @@ public class OrderAssignmentServiceImpl implements OrderAssignmentService {
         payload.put("orderId", orderId);
         payload.put("message", "Không tìm được shipper nào trong khu vực 2km");
 
-        // Merchant subscribe vào /topic/order/{orderId}
         messagingTemplate.convertAndSend("/topic/order/" + orderId, (Object) payload);
     }
 
@@ -134,7 +127,6 @@ public class OrderAssignmentServiceImpl implements OrderAssignmentService {
         payload.put("orderId", orderId);
         payload.put("order", response);
 
-        // Broadcast cho tất cả người quan tâm đến đơn này
         messagingTemplate.convertAndSend("/topic/order/" + orderId, (Object) payload);
     }
 }

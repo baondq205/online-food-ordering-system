@@ -57,4 +57,11 @@ public class WalletServiceImpl implements WalletService {
                     return walletRepository.save(wallet);
                 });
     }
+
+    @Override
+    @Transactional
+    public Wallet getWalletByUserId(Long userId) {
+        return walletRepository.findWalletByUser_Id(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ví không tồn tại"));
+    }
 }
