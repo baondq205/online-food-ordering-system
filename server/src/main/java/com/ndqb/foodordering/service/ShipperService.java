@@ -11,6 +11,6 @@ public interface ShipperService {
     ShipperResponse updateApproval(Long id);
     void updateLocation(Long shipperId, double latitude, double longitude);
     List<Long> findNearByAvailableShippers(double restaurantLatitude, double restaurantLongitude, double radiusKm);
-    void markOffline(Long shipperId);
+    ShipperResponse updateStatus(Long shipperId, String status);
     ShipperResponse getCurrentShipper(String username);
 }

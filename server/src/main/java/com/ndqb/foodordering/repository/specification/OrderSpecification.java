@@ -19,6 +19,29 @@ public class OrderSpecification {
                 predicates.add(criteriaBuilder.equal(root.get("status"), OrderStatus.valueOf(orderStatus)));
             }
 
+            String idParam = params.get("id");
+            if (idParam != null && !idParam.trim().isEmpty()) {
+                try {
+                    Long specificOrderId = Long.parseLong(idParam.trim());
+                    predicates.add(criteriaBuilder.equal(root.get("id"), specificOrderId));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+
+            String shipperIdParam = params.get("shipperId");
+            if (shipperIdParam != null && !shipperIdParam.trim().isEmpty()) {
+                try {
+                    Long sId = Long.parseLong(shipperIdParam.trim());
+                    predicates.add(criteriaBuilder.equal(root.get("shipper").get("id"), sId));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+
+            String notCompleted = params.get("notCompleted");
+            if ("true".equalsIgnoreCase(notCompleted)) {
+                predicates.add(root.get("status").in(List.of(OrderStatus.COMPLETED, OrderStatus.CANCELLED)).not());
+            }
+
             String kw = params.get("kw") != null ? params.get("kw") : params.get("search");
             if (kw != null && !kw.trim().isEmpty()) {
                 String kwTrim = kw.trim();

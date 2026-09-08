@@ -8,7 +8,9 @@ import com.ndqb.foodordering.pojo.Order;
 import java.math.BigDecimal;
 
 public interface InvoiceService {
-    void createInvoice(Order order, BigDecimal amount, PaymentMethod paymentMethod);
+    Invoice createInvoice(Order order, BigDecimal amount, PaymentMethod paymentMethod);
+
+    Invoice getInvoiceByOrderId(Long orderId);
 
     Invoice getInvoiceById(Long invoiceId);
 

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ndqb.foodordering.dto.request.ShipperRequest;
 import com.ndqb.foodordering.dto.response.ShipperResponse;
+import com.ndqb.foodordering.enums.ShipperStatus;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.ShipperMapper;
 import com.ndqb.foodordering.pojo.Shipper;
@@ -102,7 +103,7 @@ public class ShipperServiceImpl implements ShipperService {
             );
         if (results == null) return List.of();
 
-        long validSince = System.currentTimeMillis() - 30_000;
+        long validSince = System.currentTimeMillis() - 300_000;
 
         return results.getContent().stream()
             .map(GeoResult::getContent)
@@ -118,10 +119,15 @@ public class ShipperServiceImpl implements ShipperService {
     }
 
     @Override
-    public void markOffline(Long shipperId) {
+    @Transactional
+    public ShipperResponse updateStatus(Long shipperId, String status) {
+        Shipper shipper = shipperRepository.findById(shipperId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Tài xế không tồn tại"));
+        shipper.setStatus(ShipperStatus.valueOf(status));
         String id = shipperId.toString();
         redisTemplate.opsForGeo().remove(LOCATION_KEY, id);
         redisTemplate.opsForZSet().remove(HEARBEAT_KEY, id);
+        return shipperMapper.toResponse(shipperRepository.save(shipper));
     }
 
     @Override

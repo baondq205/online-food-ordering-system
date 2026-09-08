@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 @Table(name = "invoice")
 public class Invoice {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 

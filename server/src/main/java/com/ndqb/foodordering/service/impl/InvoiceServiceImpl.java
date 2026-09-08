@@ -26,13 +26,20 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     @Transactional
-    public void createInvoice(Order order, BigDecimal amount, PaymentMethod paymentMethod) {
+    public Invoice createInvoice(Order order, BigDecimal amount, PaymentMethod paymentMethod) {
         Invoice invoice = new Invoice();
         invoice.setOrder(order);
         invoice.setAmount(amount);
         invoice.setPaymentMethod(paymentMethod);
 
-        invoiceRepository.save(invoice);
+        return invoiceRepository.save(invoice);
+    }
+
+    @Override
+    @Transactional
+    public Invoice getInvoiceByOrderId(Long orderId) {
+        return invoiceRepository.findByOrderId(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hóa đơn"));
     }
 
     @Override

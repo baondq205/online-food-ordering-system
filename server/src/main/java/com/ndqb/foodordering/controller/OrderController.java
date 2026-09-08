@@ -44,6 +44,11 @@ public class OrderController {
         return ApiResponse.success("Tải danh sách đơn hàng thành công", orderService.getOrders(params, pageable));
     }
 
+    @GetMapping("/{id}")
+    public ApiResponse<OrderResponse> getOrderById(@PathVariable Long id) {
+        return ApiResponse.success("Tải chi tiết đơn hàng thành công", orderService.getOrderById(id));
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('CREATE_ORDER')")

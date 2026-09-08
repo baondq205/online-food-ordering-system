@@ -181,7 +181,7 @@ export const SHIPPER_ENDPOINTS = {
   BASE: "/shippers",
   ME: "/shippers/me",
   UPDATE_LOCATION: "/shippers/location",
-  OFFLINE: "/shippers/offline",
+  STATUS: "/shippers/status",
 };
 
 export const MAPBOX_ENDPOINTS = {

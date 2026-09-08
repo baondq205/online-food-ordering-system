@@ -41,7 +41,4 @@ public class DeliveryPricing {
 
     @Column(name = "is_active", nullable = false)
     private Boolean isActive;
-
-    @OneToOne(mappedBy = "deliveryPricing")
-    private Order order;
 }

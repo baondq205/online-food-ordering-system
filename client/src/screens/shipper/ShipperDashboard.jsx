@@ -48,7 +48,6 @@ import {
 import "./ShipperDashboard.css";
 
 const TIMER_SECONDS = 30;
-const DEFAULT_DEMO_COORDS = { latitude: 10.721048, longitude: 106.698524 };
 
 export default function ShipperDashboard() {
   const navigate = useNavigate();
@@ -57,14 +56,16 @@ export default function ShipperDashboard() {
   const [activeTab, setActiveTab] = useState("dispatch");
   const [showUserDropdown, setShowUserDropdown] = useState(false);
 
-  const [isOnline, setIsOnline] = useState(() => {
-    return localStorage.getItem("shipper_is_online") === "true";
-  });
-  const [currentCoords, setCurrentCoords] = useState(DEFAULT_DEMO_COORDS);
-  const [pendingRequest, setPendingRequest] = useState(null); 
-  const [activeOrder, setActiveOrder] = useState(null); 
+  const [isOnline, setIsOnline] = useState(false);
+  const [currentCoords, setCurrentCoords] = useState(null);
+  const [pendingRequest, setPendingRequest] = useState(null);
+  const [activeOrder, setActiveOrder] = useState(null);
   const [chatOrder, setChatOrder] = useState(null);
-  const [ratingSummary, setRatingSummary] = useState({ averageRating: 5.0, totalRatings: 0, reviews: [] });
+  const [ratingSummary, setRatingSummary] = useState({
+    averageRating: 5.0,
+    totalRatings: 0,
+    reviews: [],
+  });
   const [timeLeft, setTimeLeft] = useState(TIMER_SECONDS);
   const [stats, setStats] = useState({ deliveries: 0, earned: 0, declined: 0 });
   const [activity, setActivity] = useState([]);
@@ -84,9 +85,12 @@ export default function ShipperDashboard() {
   const [profileMsg, setProfileMsg] = useState({ type: "", text: "" });
   const [showCccd, setShowCccd] = useState(false);
 
-  
   const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [passwordForm, setPasswordForm] = useState({ oldPassword: "", newPassword: "", confirmPassword: "" });
+  const [passwordForm, setPasswordForm] = useState({
+    oldPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
   const [passwordMsg, setPasswordMsg] = useState({ type: "", text: "" });
   const [changingPassword, setChangingPassword] = useState(false);
 
@@ -107,7 +111,6 @@ export default function ShipperDashboard() {
     }
   };
 
-  
   const loadActiveOrder = useCallback(async (sId) => {
     if (!sId) return;
     try {
@@ -121,7 +124,8 @@ export default function ShipperDashboard() {
         },
       });
       const pageData = res?.data || res;
-      const orders = pageData?.content || (Array.isArray(pageData) ? pageData : []);
+      const orders =
+        pageData?.content || (Array.isArray(pageData) ? pageData : []);
       if (orders && orders.length > 0) {
         const ord = orders[0];
         setActiveOrder({
@@ -145,11 +149,12 @@ export default function ShipperDashboard() {
     }
   }, []);
 
- 
   const loadRatings = useCallback(async (sId) => {
     if (!sId) return;
     try {
-      const res = await authApis.get(SHIPPER_RATING_ENDPOINTS.GET_SHIPPER_RATINGS(sId));
+      const res = await authApis.get(
+        SHIPPER_RATING_ENDPOINTS.GET_SHIPPER_RATINGS(sId),
+      );
       const data = res?.data || res;
       if (data) {
         setRatingSummary({
@@ -158,15 +163,11 @@ export default function ShipperDashboard() {
           reviews: Array.isArray(data.reviews) ? data.reviews : [],
         });
       }
-    } catch {
-      
-    }
+    } catch {}
   }, []);
-
 
   const loadProfile = useCallback(async () => {
     try {
-      
       const userRes = await authApis.get(USER_ENDPOINTS.PROFILE);
       const userData = userRes?.data || userRes;
       setProfile(userData);
@@ -180,38 +181,21 @@ export default function ShipperDashboard() {
         address: userData.address || "TP. Hồ Chí Minh",
       });
 
-      
       try {
         const shipperRes = await authApis.get(SHIPPER_ENDPOINTS.ME);
         const sData = shipperRes?.data || shipperRes;
         if (sData) {
           setShipperDetails(sData);
-          const wasOnline =
-            localStorage.getItem("shipper_is_online") === "true" || sData.status === "ONLINE";
-          if (wasOnline) {
-            setIsOnline(true);
-            localStorage.setItem("shipper_is_online", "true");
-            
-            authApis
-              .put(SHIPPER_ENDPOINTS.UPDATE_LOCATION, {
-                latitude: DEFAULT_DEMO_COORDS.latitude,
-                longitude: DEFAULT_DEMO_COORDS.longitude,
-              })
-              .catch(() => {});
-          }
+          const wasOnline = sData.status === "ONLINE";
+          setIsOnline(wasOnline);
         }
-      } catch {
-        
-      }
-    } catch {
-      
-    }
+      } catch {}
+    } catch {}
   }, [loadRatings, loadActiveOrder]);
 
   useEffect(() => {
     loadProfile();
   }, [loadProfile]);
-
 
   useEffect(() => {
     if (!pendingRequest) return;
@@ -229,10 +213,8 @@ export default function ShipperDashboard() {
     }, 1000);
 
     return () => clearInterval(interval);
-    
   }, [pendingRequest?.orderId]);
 
-  
   const playNotificationSound = () => {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -251,7 +233,6 @@ export default function ShipperDashboard() {
     }
   };
 
-  
   const topics = [];
   if (userId) topics.push(`/topic/shipper/${userId}`);
   if (activeOrder?.orderId) topics.push(`/topic/order/${activeOrder.orderId}`);
@@ -273,84 +254,93 @@ export default function ShipperDashboard() {
         if (userId) loadActiveOrder(userId);
       }
     },
-    [userId, loadActiveOrder]
+    [userId, loadActiveOrder],
   );
 
-  
   useWebSocket(topics, handleWsMessage, !!userId);
 
   useEffect(() => {
-    if (!isOnline || !userId) return;
+    if (!isOnline || !userId || !currentCoords) return;
     const interval = setInterval(async () => {
       try {
         await authApis.put(SHIPPER_ENDPOINTS.UPDATE_LOCATION, {
           latitude: currentCoords.latitude,
           longitude: currentCoords.longitude,
         });
-      } catch {
-        
-      }
+      } catch {}
     }, 15000);
     return () => clearInterval(interval);
   }, [isOnline, userId, currentCoords]);
 
-  const handleGoOnline = async (useDefault = false) => {
+  //bật trực tuyến và cập nhật vị trí
+  const handleGoOnline = async () => {
     setLoading(true);
 
     const submitLocation = async (lat, lng, sourceLabel) => {
       try {
+        await handleUpdateStatus("ONLINE");
         await authApis.put(SHIPPER_ENDPOINTS.UPDATE_LOCATION, {
           latitude: lat,
           longitude: lng,
         });
         setCurrentCoords({ latitude: lat, longitude: lng });
         setIsOnline(true);
-        localStorage.setItem("shipper_is_online", "true");
+
         addActivity(`Đã bật Online (${sourceLabel})`, "online");
       } catch (e) {
-        alert("Không thể cập nhật vị trí: " + (e?.customMessage || "Lỗi server"));
+        alert(
+          "Không thể cập nhật vị trí: " + (e?.customMessage || "Lỗi server"),
+        );
       } finally {
         setLoading(false);
       }
     };
 
-    if (useDefault || !navigator.geolocation) {
-      await submitLocation(DEFAULT_DEMO_COORDS.latitude, DEFAULT_DEMO_COORDS.longitude, "Vị trí gần quán Lê Văn Lương");
+    if (!navigator.geolocation) {
+      alert("Trình duyệt không hỗ trợ lấy vị trí GPS.");
+      setLoading(false);
       return;
     }
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        
-        await submitLocation(DEFAULT_DEMO_COORDS.latitude, DEFAULT_DEMO_COORDS.longitude, "786 Lê Văn Lương");
+        await submitLocation(
+          pos.coords.latitude,
+          pos.coords.longitude,
+          "Vị trí GPS hiện tại",
+        );
       },
-      async () => {
-        await submitLocation(DEFAULT_DEMO_COORDS.latitude, DEFAULT_DEMO_COORDS.longitude, "Tự động đặt 786 Lê Văn Lương");
+      () => {
+        alert(
+          "Không thể lấy vị trí GPS. Hãy cấp quyền truy cập vị trí và thử lại.",
+        );
+        setLoading(false);
       },
-      { timeout: 3000 }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
     );
   };
 
-  const handleGoOffline = async () => {
+  //cập nhật trạng thái hoạt động
+  const handleUpdateStatus = async (status) => {
     try {
-      await authApis.post(SHIPPER_ENDPOINTS.OFFLINE);
-    } catch (_) {
-      
-    }
+      await authApis.patch(SHIPPER_ENDPOINTS.STATUS, null, {
+        params: {
+          status: status,
+        },
+      });
+    } catch (_) {}
     setIsOnline(false);
-    localStorage.setItem("shipper_is_online", "false");
     setPendingRequest(null);
     addActivity("Đã chuyển sang chế độ Offline", "offline");
   };
 
-  
   const handleAccept = async (orderId) => {
     setPendingRequest(null);
     setLoading(true);
     try {
       await authApis.post(ORDER_ENDPOINTS.SHIPPER_ACCEPT(orderId));
       addActivity(`Đã nhận giao đơn #${orderId}`, "accept");
-      
+
       await loadActiveOrder(userId || profile?.id);
     } catch (e) {
       addActivity(`Lỗi khi nhận đơn #${orderId}`, "error");
@@ -363,11 +353,18 @@ export default function ShipperDashboard() {
     if (!activeOrder?.orderId) return;
     setLoading(true);
     try {
-      await authApis.put(`${ORDER_ENDPOINTS.UPDATE_STATUS(activeOrder.orderId)}?status=DELIVERING`);
-      setActiveOrder((prev) => (prev ? { ...prev, status: "DELIVERING" } : null));
+      await authApis.put(
+        `${ORDER_ENDPOINTS.UPDATE_STATUS(activeOrder.orderId)}?status=DELIVERING`,
+      );
+      setActiveOrder((prev) =>
+        prev ? { ...prev, status: "DELIVERING" } : null,
+      );
       addActivity(`Bắt đầu đi giao đơn #${activeOrder.orderId}`, "accept");
     } catch (e) {
-      alert("Không thể cập nhật trạng thái đơn: " + (e?.customMessage || "Lỗi server"));
+      alert(
+        "Không thể cập nhật trạng thái đơn: " +
+          (e?.customMessage || "Lỗi server"),
+      );
     } finally {
       setLoading(false);
     }
@@ -379,7 +376,9 @@ export default function ShipperDashboard() {
     const earnedFee = Number(activeOrder.fee) || 25000;
     setLoading(true);
     try {
-      await authApis.put(`${ORDER_ENDPOINTS.UPDATE_STATUS(completedId)}?status=COMPLETED`);
+      await authApis.put(
+        `${ORDER_ENDPOINTS.UPDATE_STATUS(completedId)}?status=COMPLETED`,
+      );
       setActiveOrder(null);
       setStats((s) => ({
         ...s,
@@ -389,7 +388,9 @@ export default function ShipperDashboard() {
       addActivity(`Đã hoàn tất giao đơn #${completedId} thành công`, "accept");
       if (userId) loadRatings(userId);
     } catch (e) {
-      alert("Không thể hoàn tất đơn hàng: " + (e?.customMessage || "Lỗi server"));
+      alert(
+        "Không thể hoàn tất đơn hàng: " + (e?.customMessage || "Lỗi server"),
+      );
     } finally {
       setLoading(false);
     }
@@ -404,14 +405,11 @@ export default function ShipperDashboard() {
         timeout
           ? `Đơn #${orderId} tự động từ chối (hết 30s)`
           : `Đã từ chối đơn #${orderId}`,
-        "decline"
+        "decline",
       );
-    } catch (_) {
-     
-    }
+    } catch (_) {}
   };
 
-  
   const handleSaveProfile = async () => {
     setProfileMsg({ type: "", text: "" });
     setSavingProfile(true);
@@ -432,30 +430,40 @@ export default function ShipperDashboard() {
           dispatch({ type: "LOGIN", payload: updatedUser });
         }
 
-        setProfileMsg({ type: "success", text: "Cập nhật thông tin cá nhân thành công!" });
+        setProfileMsg({
+          type: "success",
+          text: "Cập nhật thông tin cá nhân thành công!",
+        });
         setIsEditingProfile(false);
       }
     } catch (err) {
       setProfileMsg({
         type: "danger",
-        text: err?.response?.data?.message || "Cập nhật thất bại. Vui lòng thử lại!",
+        text:
+          err?.response?.data?.message ||
+          "Cập nhật thất bại. Vui lòng thử lại!",
       });
     } finally {
       setSavingProfile(false);
     }
   };
 
-  
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setPasswordMsg({ type: "", text: "" });
 
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setPasswordMsg({ type: "danger", text: "Mật khẩu mới xác nhận không trùng khớp!" });
+      setPasswordMsg({
+        type: "danger",
+        text: "Mật khẩu mới xác nhận không trùng khớp!",
+      });
       return;
     }
     if (passwordForm.newPassword.length < 6) {
-      setPasswordMsg({ type: "danger", text: "Mật khẩu mới phải có ít nhất 6 ký tự!" });
+      setPasswordMsg({
+        type: "danger",
+        text: "Mật khẩu mới phải có ít nhất 6 ký tự!",
+      });
       return;
     }
 
@@ -468,7 +476,11 @@ export default function ShipperDashboard() {
         },
       });
       setPasswordMsg({ type: "success", text: "Đổi mật khẩu thành công!" });
-      setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
+      setPasswordForm({
+        oldPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
       setTimeout(() => setShowPasswordModal(false), 1200);
     } catch (err) {
       setPasswordMsg({
@@ -481,7 +493,6 @@ export default function ShipperDashboard() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("shipper_is_online");
     Cookies.remove("accessToken", { path: "/" });
     Cookies.remove("refreshToken", { path: "/" });
     Cookies.remove("user", { path: "/" });
@@ -526,8 +537,10 @@ export default function ShipperDashboard() {
       .toUpperCase();
   };
 
-  const displayName = profile?.fullName || contextUser?.fullName || "Tài xế BUFU";
-  const displayUsername = profile?.username || contextUser?.username || "shipper";
+  const displayName =
+    profile?.fullName || contextUser?.fullName || "Tài xế BUFU";
+  const displayUsername =
+    profile?.username || contextUser?.username || "shipper";
   const displayPlate = shipperDetails?.vehicleNumber || "59-X1 999.99";
   const displayCccd = shipperDetails?.identityCardNumber || "079090000123";
 
@@ -551,7 +564,10 @@ export default function ShipperDashboard() {
               className={`tab-btn ${activeTab === "dispatch" ? "active" : ""}`}
               onClick={() => setActiveTab("dispatch")}
             >
-              <MotorcycleIcon size={16} weight={activeTab === "dispatch" ? "fill" : "regular"} />
+              <MotorcycleIcon
+                size={16}
+                weight={activeTab === "dispatch" ? "fill" : "regular"}
+              />
               <span>Nhận đơn</span>
             </button>
             <button
@@ -559,7 +575,10 @@ export default function ShipperDashboard() {
               className={`tab-btn ${activeTab === "reviews" ? "active" : ""}`}
               onClick={() => setActiveTab("reviews")}
             >
-              <StarIcon size={16} weight={activeTab === "reviews" ? "fill" : "regular"} />
+              <StarIcon
+                size={16}
+                weight={activeTab === "reviews" ? "fill" : "regular"}
+              />
               <span>Đánh giá ({ratingSummary.totalRatings})</span>
             </button>
             <button
@@ -570,23 +589,35 @@ export default function ShipperDashboard() {
                 setProfileMsg({ type: "", text: "" });
               }}
             >
-              <UserIcon size={16} weight={activeTab === "profile" ? "fill" : "regular"} />
+              <UserIcon
+                size={16}
+                weight={activeTab === "profile" ? "fill" : "regular"}
+              />
               <span>Hồ sơ</span>
             </button>
           </div>
 
-          
           <div className="header-actions">
             <button
               type="button"
               className={`status-toggle-pill ${isOnline ? "is-online" : "is-offline"}`}
-              onClick={isOnline ? handleGoOffline : () => handleGoOnline(true)}
+              onClick={
+                isOnline ? () => handleUpdateStatus("OFFLINE") : handleGoOnline
+              }
               disabled={loading}
-              title={isOnline ? "Bấm để tắt nhận đơn (Offline)" : "Bấm để bắt đầu nhận đơn (Online)"}
+              title={
+                isOnline
+                  ? "Bấm để tắt nhận đơn (Offline)"
+                  : "Bấm để bắt đầu nhận đơn (Online)"
+              }
             >
               <span className="status-dot" />
               <span className="status-toggle-text">
-                {loading ? "Đang xử lý..." : isOnline ? "Đang trực tuyến" : "Ngoại tuyến"}
+                {loading
+                  ? "Đang xử lý..."
+                  : isOnline
+                    ? "Đang trực tuyến"
+                    : "Ngoại tuyến"}
               </span>
             </button>
 
@@ -597,16 +628,27 @@ export default function ShipperDashboard() {
                 onClick={() => setShowUserDropdown((prev) => !prev)}
                 aria-label="Tùy chọn tài khoản"
               >
-                <div className="user-avatar-circle">{getInitials(displayName)}</div>
+                <div className="user-avatar-circle">
+                  {getInitials(displayName)}
+                </div>
                 <span className="user-pill-name">{displayName}</span>
-                <CaretDownIcon size={12} weight="bold" className="user-pill-caret" />
+                <CaretDownIcon
+                  size={12}
+                  weight="bold"
+                  className="user-pill-caret"
+                />
               </button>
 
               {showUserDropdown && (
-                <div className="dropdown-card" onClick={() => setShowUserDropdown(false)}>
+                <div
+                  className="dropdown-card"
+                  onClick={() => setShowUserDropdown(false)}
+                >
                   <div className="dropdown-user-header">
                     <div className="dropdown-user-name">{displayName}</div>
-                    <div className="dropdown-user-handle">@{displayUsername} · Xe {displayPlate}</div>
+                    <div className="dropdown-user-handle">
+                      @{displayUsername} · Xe {displayPlate}
+                    </div>
                   </div>
                   <div style={{ padding: "4px 0" }}>
                     <button
@@ -652,12 +694,9 @@ export default function ShipperDashboard() {
         </div>
       </header>
 
-      
       <main className="shipper-main">
-        
         {activeTab === "dispatch" && (
           <>
-            
             {activeOrder && (
               <div className="active-delivery-card">
                 <div className="active-delivery-header">
@@ -670,7 +709,11 @@ export default function ShipperDashboard() {
                         Đơn hàng #{activeOrder.orderId}
                       </div>
                       <div className="delivery-fee-badge">
-                        Cước phí: {Number(activeOrder.fee || 25000).toLocaleString("vi-VN")}₫
+                        Cước phí:{" "}
+                        {Number(activeOrder.fee || 25000).toLocaleString(
+                          "vi-VN",
+                        )}
+                        ₫
                       </div>
                     </div>
                   </div>
@@ -679,48 +722,61 @@ export default function ShipperDashboard() {
                   </span>
                 </div>
 
-                
                 <div className="delivery-route-box">
-                  
                   <div className="route-point pickup">
                     <div className="route-point-marker">
                       <MapPinIcon size={12} weight="fill" />
                     </div>
-                    <div className="route-info-type">1. Lấy món tại quán ăn</div>
-                    <div className="route-info-name">{activeOrder.restaurantName || "Quán ăn đối tác"}</div>
-                    <div className="route-info-addr">{activeOrder.restaurantAddress || "Địa chỉ quán ăn"}</div>
+                    <div className="route-info-type">
+                      1. Lấy món tại quán ăn
+                    </div>
+                    <div className="route-info-name">
+                      {activeOrder.restaurantName || "Quán ăn đối tác"}
+                    </div>
+                    <div className="route-info-addr">
+                      {activeOrder.restaurantAddress || "Địa chỉ quán ăn"}
+                    </div>
                   </div>
 
-                  
                   <div className="route-point dropoff">
                     <div className="route-point-marker">
                       <NavigationArrowIcon size={12} weight="fill" />
                     </div>
-                    <div className="route-info-type">2. Giao cho khách hàng</div>
+                    <div className="route-info-type">
+                      2. Giao cho khách hàng
+                    </div>
                     <div className="route-info-name">
                       {activeOrder.customerName || "Khách hàng"}
-                      {activeOrder.customerPhone ? ` · ${activeOrder.customerPhone}` : ""}
+                      {activeOrder.customerPhone
+                        ? ` · ${activeOrder.customerPhone}`
+                        : ""}
                     </div>
-                    <div className="route-info-addr">{activeOrder.customerAddress || "Địa chỉ giao tận nơi"}</div>
+                    <div className="route-info-addr">
+                      {activeOrder.customerAddress || "Địa chỉ giao tận nơi"}
+                    </div>
                   </div>
                 </div>
 
-                
-                {activeOrder.orderDetails && activeOrder.orderDetails.length > 0 && (
-                  <div className="delivery-dishes-box">
-                    <span className="delivery-dishes-label">Món ăn ({activeOrder.orderDetails.length}):</span>
-                    <span className="delivery-dishes-list">
-                      {activeOrder.orderDetails.map((item, idx) => (
-                        <span key={item.id || idx}>
-                          {item.dishName || item.dish?.name || "Món ăn"} ×{item.quantity}
-                          {idx < activeOrder.orderDetails.length - 1 ? ", " : ""}
-                        </span>
-                      ))}
-                    </span>
-                  </div>
-                )}
+                {activeOrder.orderDetails &&
+                  activeOrder.orderDetails.length > 0 && (
+                    <div className="delivery-dishes-box">
+                      <span className="delivery-dishes-label">
+                        Món ăn ({activeOrder.orderDetails.length}):
+                      </span>
+                      <span className="delivery-dishes-list">
+                        {activeOrder.orderDetails.map((item, idx) => (
+                          <span key={item.id || idx}>
+                            {item.dishName || item.dish?.name || "Món ăn"} ×
+                            {item.quantity}
+                            {idx < activeOrder.orderDetails.length - 1
+                              ? ", "
+                              : ""}
+                          </span>
+                        ))}
+                      </span>
+                    </div>
+                  )}
 
-                
                 {/* Action Buttons */}
                 <div className="delivery-actions-footer">
                   <div className="delivery-actions-secondary">
@@ -740,7 +796,8 @@ export default function ShipperDashboard() {
                         setChatOrder({
                           id: activeOrder.orderId,
                           orderId: activeOrder.orderId,
-                          customerName: activeOrder.customerName || "Khách hàng",
+                          customerName:
+                            activeOrder.customerName || "Khách hàng",
                           customerPhone: activeOrder.customerPhone,
                           status: activeOrder.status,
                         })
@@ -760,7 +817,23 @@ export default function ShipperDashboard() {
                         disabled={loading}
                       >
                         <MotorcycleIcon size={18} weight="fill" />
-                        <span>{loading ? "Đang cập nhật..." : "Bắt đầu đi giao"}</span>
+                        <span>
+                          {loading ? "Đang cập nhật..." : "Bắt đầu đi giao"}
+                        </span>
+                      </button>
+                    ) : activeOrder.paymentMethod === "COD" ? (
+                      <button
+                        type="button"
+                        className="btn-delivery-action btn-cod"
+                        onClick={handleCollectCodAndComplete}
+                        disabled={loading}
+                      >
+                        <MoneyIcon size={18} weight="bold" />
+                        <span>
+                          {loading
+                            ? "Đang xử lý..."
+                            : "Thu tiền và hoàn thành giao hàng"}
+                        </span>
                       </button>
                     ) : (
                       <button
@@ -770,7 +843,11 @@ export default function ShipperDashboard() {
                         disabled={loading}
                       >
                         <CheckCircleIcon size={18} weight="bold" />
-                        <span>{loading ? "Đang xác nhận..." : "Xác nhận đã giao xong"}</span>
+                        <span>
+                          {loading
+                            ? "Đang xác nhận..."
+                            : "Giao hàng thành công"}
+                        </span>
                       </button>
                     )}
                   </div>
@@ -778,21 +855,29 @@ export default function ShipperDashboard() {
               </div>
             )}
 
-            
-            {!activeOrder && (
-              isOnline ? (
+            {!activeOrder &&
+              (isOnline ? (
                 <div className="status-strip is-online">
                   <div className="status-strip-info">
                     <div className="status-strip-icon">
                       <WifiHighIcon size={22} weight="bold" />
                     </div>
                     <div>
-                      <div className="status-strip-title">Đang trực tuyến sẵn sàng nhận đơn</div>
-                      <div className="status-strip-sub">Hệ thống đang tự động quét các đơn đặt món mới nhất trong khu vực của bạn.</div>
+                      <div className="status-strip-title">
+                        Đang trực tuyến sẵn sàng nhận đơn
+                      </div>
+                      <div className="status-strip-sub">
+                        Hệ thống đang tự động quét các đơn đặt món mới nhất
+                        trong khu vực của bạn.
+                      </div>
                     </div>
                   </div>
                   <span className="hero-tag verified">
-                    <span className="status-dot" style={{ width: 6, height: 6, display: "inline-block" }} /> Radar GPS bật
+                    <span
+                      className="status-dot"
+                      style={{ width: 6, height: 6, display: "inline-block" }}
+                    />{" "}
+                    Radar GPS bật
                   </span>
                 </div>
               ) : (
@@ -802,65 +887,96 @@ export default function ShipperDashboard() {
                       <WifiSlashIcon size={22} weight="bold" />
                     </div>
                     <div>
-                      <div className="status-strip-title">Bạn đang ở chế độ Ngoại tuyến</div>
-                      <div className="status-strip-sub">Bật trực tuyến để nhận tín hiệu điều phối đơn hàng trong bán kính 2km.</div>
+                      <div className="status-strip-title">
+                        Bạn đang ở chế độ Ngoại tuyến
+                      </div>
+                      <div className="status-strip-sub">
+                        Bật trực tuyến để nhận tín hiệu điều phối đơn hàng trong
+                        bán kính 2km.
+                      </div>
                     </div>
                   </div>
                   <button
                     type="button"
                     className="btn-primary-action"
-                    onClick={() => handleGoOnline(true)}
+                    onClick={handleGoOnline}
                     disabled={loading}
                   >
                     <WifiHighIcon size={16} weight="bold" />
-                    <span>{loading ? "Đang kết nối..." : "Bắt đầu nhận đơn"}</span>
+                    <span>
+                      {loading ? "Đang kết nối..." : "Bắt đầu nhận đơn"}
+                    </span>
                   </button>
                 </div>
-              )
-            )}
+              ))}
 
-            
             <div className="stat-grid">
               <div className="stat-card">
                 <span className="stat-card-title">Đơn hoàn thành</span>
-                <div className="stat-val emerald mono-num">{stats.deliveries}</div>
+                <div className="stat-val emerald mono-num">
+                  {stats.deliveries}
+                </div>
                 <div className="stat-desc">Đơn giao thành công</div>
               </div>
 
               <div className="stat-card">
                 <span className="stat-card-title">Thu nhập ước tính</span>
-                <div className="stat-val blue mono-num">{stats.earned.toLocaleString("vi-VN")}₫</div>
+                <div className="stat-val blue mono-num">
+                  {stats.earned.toLocaleString("vi-VN")}₫
+                </div>
                 <div className="stat-desc">25.000₫ / đơn tiêu chuẩn</div>
               </div>
 
               <div className="stat-card">
                 <span className="stat-card-title">Đơn từ chối</span>
                 <div className="stat-val mono-num">{stats.declined}</div>
-                <div className="stat-desc">Tỷ lệ nhận: {stats.deliveries + stats.declined === 0 ? "100%" : `${Math.round((stats.deliveries / (stats.deliveries + stats.declined)) * 100)}%`}</div>
+                <div className="stat-desc">
+                  Tỷ lệ nhận:{" "}
+                  {stats.deliveries + stats.declined === 0
+                    ? "100%"
+                    : `${Math.round((stats.deliveries / (stats.deliveries + stats.declined)) * 100)}%`}
+                </div>
               </div>
 
               <div className="stat-card">
                 <span className="stat-card-title">Đánh giá tài xế</span>
-                <div className="stat-val amber mono-num">{ratingSummary.averageRating} <StarIcon weight="fill"/> </div>
-                <div className="stat-desc">{ratingSummary.totalRatings} lượt đánh giá</div>
+                <div className="stat-val amber mono-num">
+                  {ratingSummary.averageRating} <StarIcon weight="fill" />{" "}
+                </div>
+                <div className="stat-desc">
+                  {ratingSummary.totalRatings} lượt đánh giá
+                </div>
               </div>
             </div>
 
-            
             <div className="panel-card">
               <div className="panel-card-title">
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <ClockIcon size={18} />
                   <span>Nhật ký hoạt động gần đây</span>
                 </div>
-                <span style={{ fontSize: 12, color: "var(--sp-text-muted)", fontWeight: 500 }}>
+                <span
+                  style={{
+                    fontSize: 12,
+                    color: "var(--sp-text-muted)",
+                    fontWeight: 500,
+                  }}
+                >
                   Phiên làm việc hiện tại
                 </span>
               </div>
 
               {activity.length === 0 ? (
-                <div style={{ color: "var(--sp-text-muted)", fontSize: 13, textAlign: "center", padding: "20px 0" }}>
-                  Chưa có hoạt động nào được ghi nhận trong phiên làm việc này...
+                <div
+                  style={{
+                    color: "var(--sp-text-muted)",
+                    fontSize: 13,
+                    textAlign: "center",
+                    padding: "20px 0",
+                  }}
+                >
+                  Chưa có hoạt động nào được ghi nhận trong phiên làm việc
+                  này...
                 </div>
               ) : (
                 <div className="activity-list">
@@ -869,11 +985,15 @@ export default function ShipperDashboard() {
                       <div className="activity-left">
                         <span
                           className="activity-dot"
-                          style={{ background: dotColor[item.type] || "#94a3b8" }}
+                          style={{
+                            background: dotColor[item.type] || "#94a3b8",
+                          }}
                         />
                         <span className="activity-text">{item.text}</span>
                       </div>
-                      <span className="activity-time mono-num">{item.time}</span>
+                      <span className="activity-time mono-num">
+                        {item.time}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -882,23 +1002,28 @@ export default function ShipperDashboard() {
           </>
         )}
 
-        
         {activeTab === "reviews" && (
           <>
             <div className="reviews-hero-card">
               <div className="reviews-score-block">
-                <div className="reviews-big-num mono-num">{ratingSummary.averageRating}</div>
+                <div className="reviews-big-num mono-num">
+                  {ratingSummary.averageRating}
+                </div>
                 <div>
                   <div className="reviews-stars-visual">
                     {"★".repeat(Math.round(ratingSummary.averageRating))}
                     {"☆".repeat(5 - Math.round(ratingSummary.averageRating))}
                   </div>
                   <div className="reviews-total-text">
-                    Tổng cộng {ratingSummary.totalRatings} lượt đánh giá từ khách hàng
+                    Tổng cộng {ratingSummary.totalRatings} lượt đánh giá từ
+                    khách hàng
                   </div>
                 </div>
               </div>
-              <span className="hero-tag verified" style={{ padding: "6px 14px", fontSize: 13 }}>
+              <span
+                className="hero-tag verified"
+                style={{ padding: "6px 14px", fontSize: 13 }}
+              >
                 <SparkleIcon size={16} weight="fill" />
                 Tài xế đối tác đạt chuẩn
               </span>
@@ -910,7 +1035,14 @@ export default function ShipperDashboard() {
               </div>
 
               {ratingSummary.reviews.length === 0 ? (
-                <div style={{ color: "var(--sp-text-muted)", fontSize: 14, textAlign: "center", padding: "36px 0" }}>
+                <div
+                  style={{
+                    color: "var(--sp-text-muted)",
+                    fontSize: 14,
+                    textAlign: "center",
+                    padding: "36px 0",
+                  }}
+                >
                   Chưa có phản hồi nào được ghi nhận...
                 </div>
               ) : (
@@ -919,11 +1051,16 @@ export default function ShipperDashboard() {
                     <div key={rev.id} className="review-item-card">
                       <div className="review-header">
                         <div>
-                          <span className="review-customer-name">{rev.customerName || "Khách hàng"}</span>
-                          <span className="review-order-tag">· Đơn #{rev.orderId}</span>
+                          <span className="review-customer-name">
+                            {rev.customerName || "Khách hàng"}
+                          </span>
+                          <span className="review-order-tag">
+                            · Đơn #{rev.orderId}
+                          </span>
                         </div>
                         <span className="review-stars mono-num">
-                          {"★".repeat(rev.rating)}{"☆".repeat(5 - rev.rating)} ({rev.rating}⭐)
+                          {"★".repeat(rev.rating)}
+                          {"☆".repeat(5 - rev.rating)} ({rev.rating}⭐)
                         </span>
                       </div>
                       {rev.comment && (
@@ -938,13 +1075,13 @@ export default function ShipperDashboard() {
           </>
         )}
 
-        
         {activeTab === "profile" && (
           <>
-            
             <div className="profile-hero-card">
               <div className="profile-identity-group">
-                <div className="hero-avatar-box">{getInitials(displayName)}</div>
+                <div className="hero-avatar-box">
+                  {getInitials(displayName)}
+                </div>
                 <div>
                   <div className="hero-name">{displayName}</div>
                   <div className="hero-username">@{displayUsername}</div>
@@ -991,7 +1128,6 @@ export default function ShipperDashboard() {
               </div>
             </div>
 
-            
             {profileMsg.text && (
               <div className={`alert-box ${profileMsg.type}`}>
                 {profileMsg.type === "success" ? (
@@ -1003,9 +1139,7 @@ export default function ShipperDashboard() {
               </div>
             )}
 
-            
             <div className="profile-grid">
-              
               <div className="panel-card">
                 <div className="panel-card-title">
                   <span>Thông tin liên hệ</span>
@@ -1021,7 +1155,10 @@ export default function ShipperDashboard() {
                         className="field-input"
                         value={profileForm.fullName}
                         onChange={(e) =>
-                          setProfileForm({ ...profileForm, fullName: e.target.value })
+                          setProfileForm({
+                            ...profileForm,
+                            fullName: e.target.value,
+                          })
                         }
                         placeholder="Nhập họ và tên"
                       />
@@ -1039,12 +1176,17 @@ export default function ShipperDashboard() {
                         className="field-input mono-num"
                         value={profileForm.phone}
                         onChange={(e) =>
-                          setProfileForm({ ...profileForm, phone: e.target.value })
+                          setProfileForm({
+                            ...profileForm,
+                            phone: e.target.value,
+                          })
                         }
                         placeholder="0912345678"
                       />
                     ) : (
-                      <div className="field-value mono-num">{profile?.phone || "Chưa cập nhật"}</div>
+                      <div className="field-value mono-num">
+                        {profile?.phone || "Chưa cập nhật"}
+                      </div>
                     )}
                   </div>
 
@@ -1058,12 +1200,17 @@ export default function ShipperDashboard() {
                         type="email"
                         value={profileForm.email}
                         onChange={(e) =>
-                          setProfileForm({ ...profileForm, email: e.target.value })
+                          setProfileForm({
+                            ...profileForm,
+                            email: e.target.value,
+                          })
                         }
                         placeholder="shipper@example.com"
                       />
                     ) : (
-                      <div className="field-value">{profile?.email || "Chưa cập nhật"}</div>
+                      <div className="field-value">
+                        {profile?.email || "Chưa cập nhật"}
+                      </div>
                     )}
                   </div>
 
@@ -1071,7 +1218,9 @@ export default function ShipperDashboard() {
                     <span className="field-label">
                       <MapPinIcon size={14} /> Khu vực hoạt động
                     </span>
-                    <div className="field-value">{profileForm.address || "TP. Hồ Chí Minh"}</div>
+                    <div className="field-value">
+                      {profileForm.address || "TP. Hồ Chí Minh"}
+                    </div>
                   </div>
 
                   {isEditingProfile && (
@@ -1091,15 +1240,18 @@ export default function ShipperDashboard() {
                         disabled={savingProfile}
                       >
                         <FloppyDiskIcon size={16} weight="bold" />
-                        <span>{savingProfile ? "Đang lưu..." : "Lưu thông tin"}</span>
+                        <span>
+                          {savingProfile ? "Đang lưu..." : "Lưu thông tin"}
+                        </span>
                       </button>
                     </div>
                   )}
                 </div>
               </div>
 
-              
-              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: 16 }}
+              >
                 <div className="panel-card">
                   <div className="panel-card-title">
                     <span>Phương tiện & Giấy tờ</span>
@@ -1120,7 +1272,8 @@ export default function ShipperDashboard() {
 
                     <div className="info-field-row">
                       <span className="field-label">
-                        <IdentificationCardIcon size={14} /> Căn cước công dân (CCCD)
+                        <IdentificationCardIcon size={14} /> Căn cước công dân
+                        (CCCD)
                       </span>
                       <div className="cccd-box">
                         <span className="field-value mono-num">
@@ -1134,7 +1287,11 @@ export default function ShipperDashboard() {
                           onClick={() => setShowCccd((prev) => !prev)}
                           title={showCccd ? "Ẩn số CCCD" : "Xem đầy đủ"}
                         >
-                          {showCccd ? <EyeSlashIcon size={16} /> : <EyeIcon size={16} />}
+                          {showCccd ? (
+                            <EyeSlashIcon size={16} />
+                          ) : (
+                            <EyeIcon size={16} />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -1143,7 +1300,9 @@ export default function ShipperDashboard() {
                       <span className="field-label">
                         <CalendarBlankIcon size={14} /> Ngày tham gia
                       </span>
-                      <div className="field-value mono-num">{profile?.createdAt || "01/01/2026"}</div>
+                      <div className="field-value mono-num">
+                        {profile?.createdAt || "01/01/2026"}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1165,7 +1324,10 @@ export default function ShipperDashboard() {
                     <button
                       type="button"
                       className="btn-secondary-action"
-                      style={{ color: "var(--sp-rose)", borderColor: "#fecdd3" }}
+                      style={{
+                        color: "var(--sp-rose)",
+                        borderColor: "#fecdd3",
+                      }}
                       onClick={handleLogout}
                     >
                       <SignOutIcon size={16} />
@@ -1179,7 +1341,6 @@ export default function ShipperDashboard() {
         )}
       </main>
 
-      
       {pendingRequest && (
         <div className="request-overlay">
           <div className="request-card">
@@ -1189,32 +1350,52 @@ export default function ShipperDashboard() {
               </div>
               <div>
                 <div className="request-title">Đơn hàng mới!</div>
-                <div className="request-sub">Mã đơn #{pendingRequest.orderId} · Thu nhập: 25.000₫</div>
+                <div className="request-sub">
+                  Mã đơn #{pendingRequest.orderId} · Thu nhập: 25.000₫
+                </div>
               </div>
             </div>
 
-            <div style={{
-              background: "var(--sp-surface-subtle)",
-              borderRadius: "var(--sp-radius-sm)",
-              padding: "12px 14px",
-              fontSize: 13,
-              color: "var(--sp-text)",
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 10,
-              marginBottom: 16
-            }}>
-              <MapPinIcon size={18} color="var(--sp-blue)" style={{ flexShrink: 0, marginTop: 2 }} />
+            <div
+              style={{
+                background: "var(--sp-surface-subtle)",
+                borderRadius: "var(--sp-radius-sm)",
+                padding: "12px 14px",
+                fontSize: 13,
+                color: "var(--sp-text)",
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 10,
+                marginBottom: 16,
+              }}
+            >
+              <MapPinIcon
+                size={18}
+                color="var(--sp-blue)"
+                style={{ flexShrink: 0, marginTop: 2 }}
+              />
               <div>
-                <div style={{ fontWeight: 700, marginBottom: 2 }}>{pendingRequest.message}</div>
-                <div style={{ fontSize: 12, color: "var(--sp-text-muted)" }}>Khoảng cách: ~1.2 km · Dự kiến lấy món: 5 phút</div>
+                <div style={{ fontWeight: 700, marginBottom: 2 }}>
+                  {pendingRequest.message}
+                </div>
+                <div style={{ fontSize: 12, color: "var(--sp-text-muted)" }}>
+                  Khoảng cách: ~1.2 km · Dự kiến lấy món: 5 phút
+                </div>
               </div>
             </div>
 
             <div className="timer-bar-wrap">
               <div className="timer-info-row">
                 <span>Thời gian phản hồi</span>
-                <span className="mono-num" style={{ fontWeight: 800, fontSize: 15, color: timeLeft <= 10 ? "var(--sp-rose)" : "var(--sp-emerald)" }}>
+                <span
+                  className="mono-num"
+                  style={{
+                    fontWeight: 800,
+                    fontSize: 15,
+                    color:
+                      timeLeft <= 10 ? "var(--sp-rose)" : "var(--sp-emerald)",
+                  }}
+                >
                   {timeLeft}s
                 </span>
               </div>
@@ -1234,7 +1415,9 @@ export default function ShipperDashboard() {
                 disabled={loading}
               >
                 <CheckCircleIcon size={20} weight="fill" />
-                <span>{loading ? "Đang nhận đơn..." : "Chấp nhận đơn hàng"}</span>
+                <span>
+                  {loading ? "Đang nhận đơn..." : "Chấp nhận đơn hàng"}
+                </span>
               </button>
               <button
                 type="button"
@@ -1248,9 +1431,11 @@ export default function ShipperDashboard() {
         </div>
       )}
 
-      
       {showPasswordModal && (
-        <div className="modal-overlay" onClick={() => setShowPasswordModal(false)}>
+        <div
+          className="modal-overlay"
+          onClick={() => setShowPasswordModal(false)}
+        >
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div className="modal-title">
@@ -1282,7 +1467,10 @@ export default function ShipperDashboard() {
                     required
                     value={passwordForm.oldPassword}
                     onChange={(e) =>
-                      setPasswordForm({ ...passwordForm, oldPassword: e.target.value })
+                      setPasswordForm({
+                        ...passwordForm,
+                        oldPassword: e.target.value,
+                      })
                     }
                     placeholder="Nhập mật khẩu hiện tại"
                   />
@@ -1296,7 +1484,10 @@ export default function ShipperDashboard() {
                     required
                     value={passwordForm.newPassword}
                     onChange={(e) =>
-                      setPasswordForm({ ...passwordForm, newPassword: e.target.value })
+                      setPasswordForm({
+                        ...passwordForm,
+                        newPassword: e.target.value,
+                      })
                     }
                     placeholder="Tối thiểu 6 ký tự"
                   />
@@ -1310,7 +1501,10 @@ export default function ShipperDashboard() {
                     required
                     value={passwordForm.confirmPassword}
                     onChange={(e) =>
-                      setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
+                      setPasswordForm({
+                        ...passwordForm,
+                        confirmPassword: e.target.value,
+                      })
                     }
                     placeholder="Nhập lại mật khẩu mới"
                   />

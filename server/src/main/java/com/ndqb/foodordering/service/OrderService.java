@@ -15,4 +15,5 @@ public interface OrderService {
     OrderResponse createOrder(Long customerId, OrderRequest orderRequest);
     OrderResponse cancelOrder(Long customerId, Long orderId);
     OrderResponse updateStatus(Long orderId, OrderStatus status);
+    OrderResponse getOrderById(Long id);
 }
