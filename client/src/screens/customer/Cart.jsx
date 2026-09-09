@@ -1,5 +1,13 @@
 import { useMemo, useState } from "react";
-import { Container, Row, Col, Alert, Spinner, Button, Badge } from "react-bootstrap";
+import {
+  Container,
+  Row,
+  Col,
+  Alert,
+  Spinner,
+  Button,
+  Badge,
+} from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import {
   ShoppingBagIcon,
@@ -17,9 +25,11 @@ import {
   CART_ENDPOINTS,
   ORDER_ENDPOINTS,
   PAYMENT_ENDPOINTS,
+  WALLET_ENDPOINTS,
 } from "../../configs/Apis";
 import "../../components/customer/style/Cart.css";
 import { useCart } from "../../contexts/CartContext";
+import { useToast } from "../../contexts/ToastContext";
 
 function Cart() {
   const navigate = useNavigate();
@@ -35,6 +45,7 @@ function Cart() {
   const [error, setError] = useState(null);
   const [isOrdering, setIsOrdering] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(null);
+  const showToast = useToast();
 
   const selectedCart = useMemo(() => {
     if (selectedCartId) {
@@ -75,14 +86,18 @@ function Cart() {
       const invoiceId = orderData?.invoiceId;
       const clearOrderedCart = async () => {
         await authApis.delete(CART_ENDPOINTS.DELETE_CART(orderPayload.cartId));
-        setCarts((prev) => prev.filter((cart) => cart.id !== orderPayload.cartId));
+        setCarts((prev) =>
+          prev.filter((cart) => cart.id !== orderPayload.cartId),
+        );
         setSelectedCartId(null);
       };
 
       // Neu la VNPAY va he thong tra ve invoiceId, goi API tao URL thanh toan va chuyen huong
       if (chosenPaymentMethod === "VNPAY" && invoiceId) {
         try {
-          const vnpayRes = await authApis.post(PAYMENT_ENDPOINTS.VNPAY_INVOICE(invoiceId));
+          const vnpayRes = await authApis.post(
+            PAYMENT_ENDPOINTS.VNPAY_INVOICE(invoiceId),
+          );
           const vnpayData = vnpayRes?.data?.data || vnpayRes?.data || vnpayRes;
           if (vnpayData?.vnpayUrl) {
             await clearOrderedCart();
@@ -91,6 +106,24 @@ function Cart() {
           }
         } catch (vnpayErr) {
           console.error("Lỗi tạo thanh toán VNPAY:", vnpayErr);
+        }
+      }
+
+      if (chosenPaymentMethod === "WALLET") {
+        try {
+          const response = await authApis.post(
+            WALLET_ENDPOINTS.PAY_INVOICE(invoiceId),
+            {
+              params: {
+                amount: orderPayload.grandTotal,
+              },
+            },
+          );
+          if (response?.success === true) {
+            await authApis.put(`${ORDER_ENDPOINTS.UPDATE_STATUS(orderId)}?status=CONFIRMED`);
+          }
+        } catch (error) {
+          console.error("Lỗi thanh toán bằng ví:", error);
         }
       }
 
@@ -104,11 +137,9 @@ function Cart() {
       await loadCarts();
     } catch (err) {
       console.error("Đặt hàng thất bại:", err);
-      setError(
-        err?.customMessage ||
-          err?.response?.data?.message ||
-          "Đặt hàng thất bại. Vui lòng kiểm tra lại thông tin!",
-      );
+      showToast(err?.response?.data?.message || "Đặt hàng thất bại. Vui lòng kiểm tra lại thông tin!", 
+      "danger", 
+      "Thông báo");
     } finally {
       setIsOrdering(false);
     }
@@ -170,12 +201,20 @@ function Cart() {
             <h3 className="fw-bold text-dark mb-1">Đặt hàng thành công!</h3>
             <div className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-light border mb-4">
               <span className="small text-muted">Phương thức:</span>
-              <Badge bg={orderSuccess.paymentMethod === "COD" ? "success" : orderSuccess.paymentMethod === "VNPAY" ? "primary" : "info"}>
+              <Badge
+                bg={
+                  orderSuccess.paymentMethod === "COD"
+                    ? "success"
+                    : orderSuccess.paymentMethod === "VNPAY"
+                      ? "primary"
+                      : "info"
+                }
+              >
                 {orderSuccess.paymentMethod === "COD"
                   ? "Tiền mặt (COD)"
                   : orderSuccess.paymentMethod === "VNPAY"
-                  ? "Cổng VNPAY"
-                  : "Ví FoodOrdering"}
+                    ? "Cổng VNPAY"
+                    : "Ví FoodOrdering"}
               </Badge>
               <span className="text-muted small">|</span>
               <span className="small text-muted">Tổng tiền:</span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Offcanvas } from "react-bootstrap";
 import "../admin/admin.css";
@@ -8,6 +8,27 @@ import SidebarContent, {
 import DashboardHeader from "../../components/DashboardHeader";
 import { authApis, RESTAURANT_ENDPOINTS } from "../../configs/Apis";
 import { useToast } from "../../contexts/ToastContext";
+import { useMyUser } from "../../contexts/MyUserContext";
+import { useWebSocket } from "../../hooks/useWebSocket";
+
+import NotificationDropdown from "../../components/NotificationDropdown";
+
+const playNotificationSound = () => {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.2);
+  } catch (error) {
+    console.error("Lỗi âm thanh thông báo:", error);
+  }
+}
 
 export default function MerchantLayout() {
   const [collapsed, setCollapsed] = useState(
@@ -17,6 +38,71 @@ export default function MerchantLayout() {
   const location = useLocation();
   const [restaurant, setRestaurant] = useState({});
   const showToast = useToast();
+  const { user } = useMyUser();
+
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      const saved = localStorage.getItem(`bufu_merchant_notifs_${user?.id}`);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    if (user?.id) {
+      localStorage.setItem(
+        `bufu_merchant_notifs_${user.id}`,
+        JSON.stringify(notifications)
+      );
+    }
+  }, [notifications, user?.id]);
+
+  const merchantTopic = user?.id ? `/topic/merchant/${user.id}` : null;
+
+  useEffect(() => {
+    if (merchantTopic) {
+      console.log("[WebSocket] Merchant topic to subscribe:", merchantTopic, "User:", user);
+    }
+  }, [merchantTopic, user]);
+
+  const handleWsMessage = useCallback(
+    (topic, body) => {
+      console.log("[WebSocket] Nhận thông báo tại Merchant:", topic, body);
+      if (body.type === "NEW_ORDER") {
+        playNotificationSound();
+        showToast(body.message || "Bạn có một đơn hàng mới!", "success", "Đơn hàng mới");
+
+        const newNotif = {
+          id: Date.now(),
+          orderId: body.orderId,
+          type: body.type,
+          title: `Đơn hàng mới #${body.orderId}`,
+          message: body.message || "Bạn có một đơn hàng mới, chuẩn bị món ngay!",
+          createdAt: new Date().toISOString(),
+          isRead: false,
+        };
+        setNotifications((prev) => [newNotif, ...prev]);
+      }
+    },
+    [showToast]
+  );
+
+  const handleMarkAsRead = useCallback((id) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+    );
+  }, []);
+
+  const handleMarkAllAsRead = useCallback(() => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+  }, []);
+
+  const handleClearAll = useCallback(() => {
+    setNotifications([]);
+  }, []);
+
+  useWebSocket(merchantTopic ? [merchantTopic] : [], handleWsMessage, !!user?.id);
 
   const current =
     merchantNavLinks.find(([, to]) => to === location.pathname)?.[0] ||
@@ -58,6 +144,15 @@ export default function MerchantLayout() {
         onToggleMobile={() => setMobileOpen(true)}
         onToggleSidebar={toggleSidebar}
         collapsed={collapsed}
+        actionsSlot={
+          <NotificationDropdown
+            notifications={notifications}
+            onMarkAsRead={handleMarkAsRead}
+            onMarkAllAsRead={handleMarkAllAsRead}
+            onClearAll={handleClearAll}
+            viewAllUrl="/merchant/orders"
+          />
+        }
       />
 
       
@@ -89,7 +184,7 @@ export default function MerchantLayout() {
 
        
         <main className="admin-main">
-          <Outlet context={{ restaurant }}/>
+          <Outlet context={{ restaurant, notifications }}/>
         </main>
       </div>
     </div>

@@ -227,5 +227,6 @@ export const WALLET_ENDPOINTS = {
   GET_WALLET: "/wallets",
   GET_TRANSACTIONS: "/wallets/transactions",
   TOPUP_VNPAY: "/payments/vnpay/wallet-topups",
+  PAY_INVOICE: (invoiceId) => `/wallets/payment/${invoiceId}`,
 };
 
