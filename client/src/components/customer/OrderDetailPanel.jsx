@@ -342,7 +342,7 @@ function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRat
         </div>
       </div>
 
-      {order.status === "PENDING" && (
+      {(order.status === "PENDING" || order.status === "CONFIRMED" || order.status === "PREPARING") && (
         <Button
           variant="outline-danger"
           className="w-100 py-2 rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-1.5"

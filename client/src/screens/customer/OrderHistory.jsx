@@ -494,7 +494,7 @@ function OrderHistory() {
                             </Button>
                           )}
 
-                          {order.status === "PENDING" && (
+                          {(order.status === "PENDING" || order.status === "CONFIRMED" || order.status === "PREPARING") && (
                             <Button
                               variant="outline-danger"
                               size="sm"

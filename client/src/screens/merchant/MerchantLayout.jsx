@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
-import { Offcanvas } from "react-bootstrap";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { Dropdown, Offcanvas } from "react-bootstrap";
 import "../admin/admin.css";
 import SidebarContent, {
   merchantNavLinks,
@@ -12,6 +12,7 @@ import { useMyUser } from "../../contexts/MyUserContext";
 import { useWebSocket } from "../../hooks/useWebSocket";
 
 import NotificationDropdown from "../../components/NotificationDropdown";
+import { WalletIcon } from "@phosphor-icons/react";
 
 const playNotificationSound = () => {
   try {
@@ -152,6 +153,12 @@ export default function MerchantLayout() {
             onClearAll={handleClearAll}
             viewAllUrl="/merchant/orders"
           />
+        }
+        extraMenuItems={
+          <Dropdown.Item as={Link} to="/merchant/wallet" className="dropdown-action-item">
+            <WalletIcon size={18} weight="regular" />
+            <span>Ví của tôi</span>
+          </Dropdown.Item>
         }
       />
 

@@ -19,6 +19,8 @@ function Login() {
 
   const { dispatch } = useMyUser();
 
+  const redirectPath = location.state?.from || "/";
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -52,8 +54,7 @@ function Login() {
         console.error("userData bị rỗng, không thể lưu!");
       }
 
-      const destination = location.state?.from?.pathname ?? "/";
-      navigate(destination, { replace: true });
+      navigate(redirectPath, { replace: true });
     } catch (requestError) {
       const status = requestError.response?.status;
       const apiMessage = requestError.response?.data?.message;
