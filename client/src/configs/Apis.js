@@ -182,6 +182,7 @@ export const RESTAURANT_ENDPOINTS = {
 
 export const SHIPPER_ENDPOINTS = {
   BASE: "/shippers",
+  APPROVAL: (id) => `/shippers/${id}/approval`,
   ME: "/shippers/me",
   INCOME: "/shippers/me/income",
   UPDATE_LOCATION: "/shippers/location",

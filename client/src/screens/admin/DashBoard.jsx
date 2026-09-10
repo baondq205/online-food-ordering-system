@@ -12,9 +12,13 @@ import {
   CalendarBlank,
   CaretRight,
   ChartLineUp,
+  CheckCircleIcon,
+  ClockIcon,
   Receipt,
   Storefront,
   Motorcycle,
+  UsersThreeIcon,
+  WarningCircleIcon,
 } from "@phosphor-icons/react";
 import { PageHeader, StatusBadge } from "./AdminComponents";
 import { formatVND, orders } from "./mockData";
@@ -76,48 +80,76 @@ export default function DashBoard() {
           </ButtonGroup>
         }
       />
-      <section className="primary-metrics">
-        <div className="revenue-metric">
-          <span>Doanh thu thuần</span>
-          <strong>1,84 tỷ</strong>
-          <p>
-            <ArrowUpRight size={16} /> Tăng 12,6% so với 7 ngày trước
-          </p>
-        </div>
-        <div className="orders-metric">
-          <Receipt size={26} />
-          <div>
+      <section className="dashboard-kpi-grid" aria-label="Chỉ số tổng quan">
+        <article className="dashboard-kpi-card dashboard-kpi-card--accent">
+          <div className="dashboard-kpi-icon">
+            <Receipt size={21} weight="bold" />
+          </div>
+          <div className="dashboard-kpi-copy">
             <span>Tổng đơn hàng</span>
             <strong>8.462</strong>
+            <small><ArrowUpRight size={14} /> 12,6% so với kỳ trước</small>
           </div>
-          <small>1.209 đơn/ngày</small>
-        </div>
-        <div className="completion-metric">
-          <span>Tỷ lệ hoàn thành</span>
-          <strong>94,2%</strong>
-          <small>7.972 đơn giao thành công</small>
-        </div>
+          <span className="dashboard-kpi-period">{range}</span>
+        </article>
+        <article className="dashboard-kpi-card">
+          <div className="dashboard-kpi-icon">
+            <Storefront size={21} weight="bold" />
+          </div>
+          <div className="dashboard-kpi-copy">
+            <span>Cửa hàng hoạt động</span>
+            <strong>386</strong>
+            <small>42 cửa hàng đang mở</small>
+          </div>
+          <span className="dashboard-kpi-trend">91%</span>
+        </article>
+        <article className="dashboard-kpi-card">
+          <div className="dashboard-kpi-icon">
+            <Motorcycle size={21} weight="bold" />
+          </div>
+          <div className="dashboard-kpi-copy">
+            <span>Tài xế đang hoạt động</span>
+            <strong>214</strong>
+            <small>68 tài xế đang giao hàng</small>
+          </div>
+          <span className="dashboard-kpi-trend">+18</span>
+        </article>
+        <article className="dashboard-kpi-card">
+          <div className="dashboard-kpi-icon">
+            <UsersThreeIcon size={21} weight="bold" />
+          </div>
+          <div className="dashboard-kpi-copy">
+            <span>Khách hàng mới</span>
+            <strong>724</strong>
+            <small>Trong {range.toLowerCase()}</small>
+          </div>
+          <span className="dashboard-kpi-trend">+8,4%</span>
+        </article>
       </section>
-      <section className="compact-metrics">
+      <section className="dashboard-ops-strip" aria-label="Tình hình vận hành">
         <div>
+          <ClockIcon size={18} />
           <span>Đang xử lý</span>
           <strong>186</strong>
           <small>32 đơn quá 15 phút</small>
         </div>
         <div>
-          <span>Khách hàng mới</span>
-          <strong>724</strong>
-          <small>Trong {range.toLowerCase()}</small>
+          <CheckCircleIcon size={18} />
+          <span>Hoàn thành</span>
+          <strong>7.972</strong>
+          <small>Tỷ lệ 94,2%</small>
         </div>
         <div>
-          <Storefront size={19} />
-          <span>Nhà hàng hoạt động</span>
-          <strong>386</strong>
+          <WarningCircleIcon size={18} />
+          <span>Chờ xét duyệt</span>
+          <strong>24</strong>
+          <small>12 shipper, 12 cửa hàng</small>
         </div>
         <div>
-          <Motorcycle size={19} />
-          <span>Shipper đang giao</span>
-          <strong>214</strong>
+          <ChartLineUp size={18} />
+          <span>Doanh thu thuần</span>
+          <strong>1,84 tỷ</strong>
+          <small>Tăng 12,6% so với kỳ trước</small>
         </div>
       </section>
       <Row className="g-3 dashboard-grid">

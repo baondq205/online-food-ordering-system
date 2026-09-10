@@ -25,6 +25,30 @@ function Header() {
   const { totalItemCount } = useCart();
   const [showMobileNav, setShowMobileNav] = useState(false);
 
+  const isShipper = Boolean(
+    user &&
+      (user.role === "SHIPPER" ||
+        user.role === "ROLE_SHIPPER" ||
+        (Array.isArray(user.roles) &&
+          user.roles.some((r) => {
+            const name = typeof r === "string" ? r : r?.name || r?.roleName || "";
+            const upper = name.toUpperCase();
+            return upper === "SHIPPER" || upper === "ROLE_SHIPPER";
+          })))
+  );
+
+  const isMerchant = Boolean(
+    user &&
+      (user.role === "MERCHANT" ||
+        user.role === "ROLE_MERCHANT" ||
+        (Array.isArray(user.roles) &&
+          user.roles.some((r) => {
+            const name = typeof r === "string" ? r : r?.name || r?.roleName || "";
+            const upper = name.toUpperCase();
+            return upper === "MERCHANT" || upper === "ROLE_MERCHANT";
+          })))
+  );
+
   // Close mobile drawer on route/hash change
   useEffect(() => {
     setShowMobileNav(false);
@@ -172,25 +196,49 @@ function Header() {
 
             <div className="mobile-menu-section-label">Hợp tác cùng BUFU</div>
             <Nav className="flex-column mobile-offcanvas-nav mb-3">
-              <Nav.Link
-                as={Link}
-                to="/register-restaurant"
-                className="mobile-offcanvas-link"
-                onClick={() => setShowMobileNav(false)}
-              >
-                <StorefrontIcon size={20} weight="bold" className="text-success" />
-                <span>Đăng ký mở quán</span>
-              </Nav.Link>
+              {isMerchant ? (
+                <Nav.Link
+                  as={Link}
+                  to="/merchant"
+                  className="mobile-offcanvas-link"
+                  onClick={() => setShowMobileNav(false)}
+                >
+                  <StorefrontIcon size={20} weight="bold" className="text-success" />
+                  <span>Quán của tôi</span>
+                </Nav.Link>
+              ) : (
+                <Nav.Link
+                  as={Link}
+                  to="/register-restaurant"
+                  className="mobile-offcanvas-link"
+                  onClick={() => setShowMobileNav(false)}
+                >
+                  <StorefrontIcon size={20} weight="bold" className="text-success" />
+                  <span>Đăng ký mở quán</span>
+                </Nav.Link>
+              )}
 
-              <Nav.Link
-                as={Link}
-                to="/register"
-                className="mobile-offcanvas-link"
-                onClick={() => setShowMobileNav(false)}
-              >
-                <MotorcycleIcon size={20} weight="bold" className="text-warning" />
-                <span>Đăng ký làm tài xế</span>
-              </Nav.Link>
+              {isShipper ? (
+                <Nav.Link
+                  as={Link}
+                  to="/shipper"
+                  className="mobile-offcanvas-link"
+                  onClick={() => setShowMobileNav(false)}
+                >
+                  <MotorcycleIcon size={20} weight="bold" className="text-success" />
+                  <span>Trang shipper</span>
+                </Nav.Link>
+              ) : (
+                <Nav.Link
+                  as={Link}
+                  to="/register-shipper"
+                  className="mobile-offcanvas-link"
+                  onClick={() => setShowMobileNav(false)}
+                >
+                  <MotorcycleIcon size={20} weight="bold" className="text-warning" />
+                  <span>Đăng ký shipper</span>
+                </Nav.Link>
+              )}
             </Nav>
 
             {!user && (

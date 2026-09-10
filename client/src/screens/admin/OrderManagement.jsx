@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { DownloadSimple } from "@phosphor-icons/react";
 import { Button, Form } from "react-bootstrap";
 import {
@@ -8,10 +8,13 @@ import {
   StatusBadge,
 } from "./AdminComponents";
 import { OrderSummary } from "./DashBoard";
-import { formatVND, orders } from "./mockData";
+import { formatVND } from "./mockData";
 import FilterBar from "../../components/admin/FilterBar";
 import DataTable from "../../components/admin/DataTable";
 import DetailDrawer from "../../components/admin/DetailDrawer";
+import Pagination from "../../components/Pagination";
+import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
+import { useToast } from "../../contexts/ToastContext";
 
 const ORDER_STATUSES = [
   "Chờ xác nhận",
@@ -23,6 +26,37 @@ const ORDER_STATUSES = [
   "Đã hủy",
   "Hoàn tiền",
 ];
+
+const ORDER_STATUS_LABELS = {
+  PENDING: "Chờ xác nhận",
+  CONFIRMED: "Đã xác nhận",
+  PREPARING: "Đang chuẩn bị",
+  PICKED_UP: "Chờ giao hàng",
+  DELIVERING: "Đang giao",
+  COMPLETED: "Hoàn thành",
+  CANCELLED: "Đã hủy",
+};
+
+const ORDER_STATUS_VALUES = Object.fromEntries(
+  Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => [label, value]),
+);
+
+const PAYMENT_LABELS = {
+  COD: "Tiền mặt",
+  VNPAY: "VNPay",
+  WALLET: "Ví BUFU",
+};
+
+const normalizeOrder = (order) => ({
+  ...order,
+  customer: order.customerName || "Chưa cập nhật",
+  phone: order.customerPhone || "Chưa cập nhật",
+  restaurant: order.restaurantName || "Chưa cập nhật",
+  payment: PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod || "Chưa cập nhật",
+  status: ORDER_STATUS_LABELS[order.status] || order.status,
+  created: order.orderedAt || "Chưa cập nhật",
+  total: Number(order.orderFee || 0) + Number(order.deliveryFee || 0),
+});
 
 const ORDER_COLUMNS = [
   {
@@ -54,42 +88,70 @@ const ORDER_COLUMNS = [
 function OrderManagement() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [orders, setOrders] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const pageSize = 10;
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [viewState, setViewState] = useState("ready");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const showToast = useToast();
 
-  const filteredOrders = useMemo(() => {
-    const normalizedSearch = search.toLowerCase();
+  const loadOrders = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const response = await authApis.get(ORDER_ENDPOINTS.ORDER, {
+        params: {
+          page: currentPage - 1,
+          size: pageSize,
+          sortBy: "id",
+          sortDir: "desc",
+          ...(status ? { status: ORDER_STATUS_VALUES[status] } : {}),
+          ...(search.trim() ? { search: search.trim() } : {}),
+        },
+      });
+      const pageData = response?.data || {};
+      const items = pageData.content || (Array.isArray(pageData) ? pageData : []);
+      setOrders(items.map(normalizeOrder));
+      setTotalPages(pageData.totalPages || 0);
+    } catch (requestError) {
+      console.error("Error loading orders:", requestError);
+      setError(true);
+      showToast("Tải danh sách đơn hàng thất bại!", "danger", "Lỗi");
+    } finally {
+      setLoading(false);
+    }
+  }, [currentPage, pageSize, search, showToast, status]);
 
-    return orders.filter((order) => {
-      const matchesStatus = !status || order.status === status;
-      const searchableText =
-        `${order.id} ${order.customer} ${order.phone}`.toLowerCase();
-
-      return matchesStatus && searchableText.includes(normalizedSearch);
-    });
-  }, [search, status]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadOrders();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadOrders]);
 
   const handleReset = () => {
     setSearch("");
     setStatus("");
+    setCurrentPage(1);
   };
 
   const renderTableContent = () => {
-    if (viewState === "loading") {
+    if (loading) {
       return <LoadingState />;
     }
 
-    if (viewState === "error") {
-      return <ErrorState onRetry={() => setViewState("ready")} />;
+    if (error) {
+      return <ErrorState onRetry={loadOrders} />;
     }
-
-    const rows = viewState === "empty" ? [] : filteredOrders;
 
     return (
       <DataTable
         columns={ORDER_COLUMNS}
-        rows={rows}
+        rows={orders}
         onView={setSelectedOrder}
+        emptyText="Không tìm thấy đơn hàng phù hợp."
       />
     );
   };
@@ -107,10 +169,20 @@ function OrderManagement() {
         }
       />
 
-      <FilterBar search={search} setSearch={setSearch} onReset={handleReset}>
+      <FilterBar
+        search={search}
+        setSearch={(value) => {
+          setSearch(value);
+          setCurrentPage(1);
+        }}
+        onReset={handleReset}
+      >
         <Form.Select
           value={status}
-          onChange={(event) => setStatus(event.target.value)}
+          onChange={(event) => {
+            setStatus(event.target.value);
+            setCurrentPage(1);
+          }}
           aria-label="Trạng thái đơn hàng"
         >
           <option value="">Mọi trạng thái</option>
@@ -137,32 +209,14 @@ function OrderManagement() {
 
       <section className="table-panel" aria-label="Danh sách đơn hàng">
         {renderTableContent()}
+        {!loading && !error && (
+          <Pagination
+            page={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        )}
       </section>
-
-      <div
-        className="demo-state-switch"
-        aria-label="Kiểm tra trạng thái dữ liệu"
-      >
-        <span>Xem trạng thái:</span>
-        {["ready", "loading", "empty", "error"].map((state) => (
-          <Button
-            key={state}
-            size="sm"
-            variant={viewState === state ? "dark" : "light"}
-            type="button"
-            onClick={() => setViewState(state)}
-          >
-            {
-              {
-                ready: "Có dữ liệu",
-                loading: "Đang tải",
-                empty: "Trống",
-                error: "Lỗi",
-              }[state]
-            }
-          </Button>
-        ))}
-      </div>
 
       <DetailDrawer
         show={Boolean(selectedOrder)}

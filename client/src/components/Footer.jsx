@@ -12,10 +12,36 @@ import {
 } from "@phosphor-icons/react";
 import { Col, Container, Image, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import { useMyUser } from "../contexts/MyUserContext";
 import brandLogo from "../assets/bf-food-logo.svg";
 import "./Footer.css";
 
 function Footer() {
+  const { user } = useMyUser();
+
+  const isShipper = Boolean(
+    user &&
+      (user.role === "SHIPPER" ||
+        user.role === "ROLE_SHIPPER" ||
+        (Array.isArray(user.roles) &&
+          user.roles.some((r) => {
+            const name = typeof r === "string" ? r : r?.name || r?.roleName || "";
+            const upper = name.toUpperCase();
+            return upper === "SHIPPER" || upper === "ROLE_SHIPPER";
+          })))
+  );
+
+  const isMerchant = Boolean(
+    user &&
+      (user.role === "MERCHANT" ||
+        user.role === "ROLE_MERCHANT" ||
+        (Array.isArray(user.roles) &&
+          user.roles.some((r) => {
+            const name = typeof r === "string" ? r : r?.name || r?.roleName || "";
+            const upper = name.toUpperCase();
+            return upper === "MERCHANT" || upper === "ROLE_MERCHANT";
+          })))
+  );
   return (
     <footer className="site-footer">
       <Container className="footer-shell">
@@ -60,14 +86,29 @@ function Footer() {
           <Col lg={3} sm={6} xs={6}>
             <h5 className="footer-col-title">Hợp tác & Đồng hành</h5>
             <nav className="footer-links" aria-label="Hợp tác">
-              <Link to="/register-restaurant" className="d-flex align-items-center gap-1.5">
-                <Storefront size={16} weight="bold" className="text-warning" />
-                <span>Đăng ký mở quán</span>
-              </Link>
-              <Link to="/register" className="d-flex align-items-center gap-1.5">
-                <Motorcycle size={16} weight="bold" className="text-warning" />
-                <span>Trở thành tài xế</span>
-              </Link>
+              {isMerchant ? (
+                <Link to="/merchant" className="d-flex align-items-center gap-1.5">
+                  <Storefront size={16} weight="bold" className="text-success" />
+                  <span>Quán của tôi</span>
+                </Link>
+              ) : (
+                <Link to="/register-restaurant" className="d-flex align-items-center gap-1.5">
+                  <Storefront size={16} weight="bold" className="text-warning" />
+                  <span>Đăng ký mở quán</span>
+                </Link>
+              )}
+
+              {isShipper ? (
+                <Link to="/shipper" className="d-flex align-items-center gap-1.5">
+                  <Motorcycle size={16} weight="bold" className="text-success" />
+                  <span>Trang shipper</span>
+                </Link>
+              ) : (
+                <Link to="/register-shipper" className="d-flex align-items-center gap-1.5">
+                  <Motorcycle size={16} weight="bold" className="text-warning" />
+                  <span>Đăng ký shipper</span>
+                </Link>
+              )}
               <Link to="/profile">Tài khoản khách hàng</Link>
               <a href="#merchant">Dành cho chủ nhà hàng</a>
             </nav>
