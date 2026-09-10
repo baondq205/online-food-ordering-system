@@ -64,13 +64,14 @@ const getStepIndex = (status) => {
   }
 };
 
-function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRating }) {
+function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRating, isOffcanvas = false }) {
   const navigate = useNavigate();
   if (!order) return null;
 
   const statusBadge = getStatusBadge(order.status);
   const currentStep = getStepIndex(order.status);
   const isCancelled = order.status === "CANCELLED";
+  const isCompleted = order.status === "COMPLETED";
   const orderDetails = order.orderDetails || [];
   const orderFeeNum = Number(order.orderFee || 0);
   const deliveryFeeNum = Number(order.deliveryFee || 0);
@@ -78,8 +79,16 @@ function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRat
 
   return (
     <div
-      className="order-detail-panel bg-white rounded-4 border shadow-sm p-4 sticky-top"
-      style={{ top: "90px", maxHeight: "calc(100vh - 110px)", overflowY: "auto" }}
+      className={`order-detail-panel ${
+        isOffcanvas
+          ? "p-2 border-0 shadow-none"
+          : "bg-white rounded-4 border shadow-sm p-4 sticky-top"
+      }`}
+      style={
+        isOffcanvas
+          ? {}
+          : { top: "90px", maxHeight: "calc(100vh - 110px)", overflowY: "auto" }
+      }
     >
       {/* Panel Header */}
       <div className="d-flex justify-content-between align-items-start pb-3 mb-3 border-bottom">
@@ -156,10 +165,10 @@ function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRat
                     <StepIcon size={14} weight="bold" />
                   </div>
                   <span
-                    className={`text-nowrap mt-1 small ${
+                    className={`text-center mt-1 small ${
                       isCurrent ? "fw-bold text-success" : isPassed ? "text-dark" : "text-muted"
                     }`}
-                    style={{ fontSize: "0.68rem" }}
+                    style={{ fontSize: "0.68rem", maxWidth: "60px", lineHeight: "1.15" }}
                   >
                     {step.label}
                   </span>
@@ -175,7 +184,7 @@ function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRat
         </div>
       )}
 
-      {!isCancelled && (
+      {!isCancelled && !isCompleted && (
         <div className="mb-3 p-3 rounded-3 bg-success-subtle border border-success-subtle">
           <div className="d-flex align-items-center justify-content-between mb-1.5">
             <div className="d-flex align-items-center gap-1.5 fw-bold text-success small">
@@ -219,25 +228,27 @@ function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRat
             </div>
 
             <div className="d-flex gap-2 mt-1">
-              <Button
-                variant="success"
-                size="sm"
-                className="flex-grow-1 rounded-pill py-1.5 fw-semibold d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
-                onClick={() => onOpenChat && onOpenChat(order)}
-              >
-                <ChatCircleDotsIcon size={16} weight="fill" />
-                <span>Nhắn tin tài xế</span>
-              </Button>
+              {!isCompleted && (
+                <Button
+                  variant="success"
+                  size="sm"
+                  className="flex-grow-1 rounded-pill py-1.5 fw-semibold d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
+                  onClick={() => onOpenChat && onOpenChat(order)}
+                >
+                  <ChatCircleDotsIcon size={16} weight="fill" />
+                  <span>Nhắn tin tài xế</span>
+                </Button>
+              )}
 
-              {order.status === "COMPLETED" && (
+              {isCompleted && (
                 <Button
                   variant="warning"
                   size="sm"
-                  className="flex-grow-1 rounded-pill py-1.5 fw-semibold text-white d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
+                  className="w-100 rounded-pill py-1.5 fw-semibold text-white d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
                   onClick={() => onOpenRating && onOpenRating(order)}
                 >
                   <StarIcon size={16} weight="fill" />
-                  <span>Đánh giá</span>
+                  <span>Đánh giá tài xế</span>
                 </Button>
               )}
             </div>

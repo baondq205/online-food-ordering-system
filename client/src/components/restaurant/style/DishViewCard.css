@@ -284,3 +284,162 @@
   color: #dc2626 !important;
   border-color: #fecaca !important;
 }
+
+/* Mobile Responsive Optimization (<= 767.98px) */
+/* Mobile Responsive Optimization (<= 767.98px) */
+@media (max-width: 767.98px) {
+  .dish-mgmt-card.card {
+    flex-direction: row !important;
+    padding: 10px !important;
+    gap: 12px !important;
+    align-items: stretch !important;
+    border-radius: 14px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .dish-mgmt-media-wrap {
+    width: 86px !important;
+    height: 86px !important;
+    min-width: 86px !important;
+    min-height: 86px !important;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--admin-line, #f1f5f9);
+    flex-shrink: 0;
+  }
+
+  .dish-mgmt-media.card-header {
+    width: 100% !important;
+    height: 100% !important;
+    border: none !important;
+  }
+
+  .dish-mgmt-content-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: calc(100% - 98px);
+    justify-content: space-between;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .dish-mgmt-body.card-body {
+    padding: 0 !important;
+    background: transparent !important;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .dish-mgmt-mobile-category {
+    margin-bottom: 3px;
+  }
+
+  .dish-mgmt-category-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dish-mgmt-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    line-height: 1.3;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .dish-mgmt-desc {
+    font-size: 12px;
+    line-height: 1.4;
+    -webkit-line-clamp: 1;
+    min-height: auto;
+    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .dish-mgmt-mobile-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .dish-mgmt-mobile-price-row .dish-mgmt-price {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--color-primary, #16A34A);
+    white-space: nowrap;
+  }
+
+  .dish-mgmt-status-badge.mobile-badge {
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 20px;
+    min-height: 24px;
+    cursor: pointer;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .dish-mgmt-footer.card-footer {
+    padding: 6px 0 0 0 !important;
+    background: transparent !important;
+    border-top: 1px dashed var(--admin-line, #f1f5f9) !important;
+    margin-top: 4px;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .dish-mgmt-actions {
+    gap: 5px;
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .dish-mgmt-btn.btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 8px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+}
+

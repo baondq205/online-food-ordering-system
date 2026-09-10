@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Eye, EyeSlash } from '@phosphor-icons/react'
 import { Alert, Button, Form, Image } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router-dom'
-import brandLogo from '../../assets/bf-foods-logo.jpg'
+import brandLogo from '../../assets/bf-food-logo.svg'
 import { api, USER_ENDPOINTS } from '../../configs/Apis'
 import MySpinner from '../../components/MySpinner'
 import {

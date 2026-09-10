@@ -16,6 +16,7 @@ export const CartProvider = ({ children }) => {
     }
     try {
       setIsLoading(true);
+      console.log("username", user.username);
       const response = await authApis.get(CART_ENDPOINTS.CARTS);
       if (response?.data) {
         setCarts(Array.isArray(response.data) ? response.data : []);

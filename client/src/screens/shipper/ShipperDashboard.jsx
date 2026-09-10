@@ -182,6 +182,20 @@ export default function ShipperDashboard() {
     } catch {}
   }, []);
 
+  const loadIncome = useCallback(async () => {
+    try {
+      const res = await authApis.get(SHIPPER_ENDPOINTS.INCOME);
+      const data = res?.data || res;
+      setStats((current) => ({
+        ...current,
+        deliveries: Number(data?.completedDeliveries || 0),
+        earned: Number(data?.totalIncome || 0),
+      }));
+    } catch (err) {
+      console.error("Lỗi khi tải thu nhập shipper:", err);
+    }
+  }, []);
+
   const loadProfile = useCallback(async () => {
     try {
       const userRes = await authApis.get(USER_ENDPOINTS.PROFILE);
@@ -190,6 +204,7 @@ export default function ShipperDashboard() {
       setUserId(userData.id);
       loadRatings(userData.id);
       loadActiveOrder(userData.id);
+      loadIncome();
       setProfileForm({
         fullName: userData.fullName || "",
         email: userData.email || "",
@@ -207,7 +222,7 @@ export default function ShipperDashboard() {
         }
       } catch {}
     } catch {}
-  }, [loadRatings, loadActiveOrder]);
+  }, [loadRatings, loadActiveOrder, loadIncome]);
 
   useEffect(() => {
     loadProfile();
@@ -755,7 +770,7 @@ export default function ShipperDashboard() {
         {activeTab === "dispatch" && (
           <>
             {/* Quick Activity Toggle Banner - Bật / Tắt hoạt động rõ ràng trên Mobile & Desktop */}
-            <div
+            {/* <div
               className={`quick-status-banner ${isOnline ? "is-online" : "is-offline"}`}
             >
               <div className="status-banner-left">
@@ -809,7 +824,7 @@ export default function ShipperDashboard() {
                   </>
                 )}
               </button>
-            </div>
+            </div> */}
 
             {activeOrder && (
               <div className="active-delivery-card">
@@ -1074,11 +1089,11 @@ export default function ShipperDashboard() {
               </div>
 
               <div className="stat-card">
-                <span className="stat-card-title">Thu nhập ước tính</span>
+                <span className="stat-card-title">Tổng thu nhập</span>
                 <div className="stat-val blue mono-num">
                   {stats.earned.toLocaleString("vi-VN")}₫
                 </div>
-                <div className="stat-desc">25.000₫ / đơn tiêu chuẩn</div>
+                
               </div>
 
               <div className="stat-card">

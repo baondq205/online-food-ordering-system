@@ -3,7 +3,7 @@ import { Eye, EyeSlash } from "@phosphor-icons/react";
 import { Alert, Button, Form, Image, Spinner } from "react-bootstrap";
 import Cookies from "js-cookie";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import brandLogo from "../../assets/bf-foods-logo.jpg";
+import brandLogo from "../../assets/bf-food-logo.svg";
 import { api, authApis, USER_ENDPOINTS } from "../../configs/Apis";
 import "./style/Login.css";
 import MySpinner from "../../components/MySpinner";

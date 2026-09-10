@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Container,
   Row,
@@ -15,6 +15,7 @@ import {
   CheckCircleIcon,
   MotorcycleIcon,
   ReceiptIcon,
+  StorefrontIcon,
 } from "@phosphor-icons/react";
 import CartDetail from "../../components/customer/CartDetail";
 import CartSummaryCard from "../../components/customer/CartSummaryCard";
@@ -45,7 +46,19 @@ function Cart() {
   const [error, setError] = useState(null);
   const [isOrdering, setIsOrdering] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(null);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 992 : false
+  );
+  const [mobileStep, setMobileStep] = useState("list"); // "list" | "summary"
   const showToast = useToast();
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 992);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const selectedCart = useMemo(() => {
     if (selectedCartId) {
@@ -54,6 +67,14 @@ function Cart() {
     }
     return carts.length > 0 ? carts[0] : null;
   }, [carts, selectedCartId]);
+
+  const handleSelectCart = (cartId) => {
+    setSelectedCartId(cartId);
+    if (isMobile) {
+      setMobileStep("summary");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   const handleUpdateQuantity = async (restaurantId, dishId, newQuantity) => {
     await addToCart(restaurantId, dishId, newQuantity);
@@ -133,6 +154,7 @@ function Cart() {
         grandTotal: orderPayload.grandTotal,
         paymentMethod: chosenPaymentMethod,
       });
+      setMobileStep("list");
       await clearOrderedCart();
       await loadCarts();
     } catch (err) {
@@ -148,22 +170,28 @@ function Cart() {
   return (
     <div className="cart-page-wrapper d-flex flex-column min-vh-100">
       <Header />
-      <Container className="py-4 py-lg-5 flex-grow-1">
+      <Container className="py-3 py-lg-5 flex-grow-1">
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-2 border-bottom">
           <div>
-            <h1 className="cart-header-title mb-1">Giỏ hàng của bạn</h1>
+            <h1 className="cart-header-title mb-1">
+              {isMobile && mobileStep === "summary"
+                ? "Thanh toán đơn hàng"
+                : "Giỏ hàng của bạn"}
+            </h1>
           </div>
 
-          <div className="d-flex gap-2">
-            <Button
-              variant="light"
-              className="border rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5"
-              onClick={() => navigate("/")}
-            >
-              <ArrowLeftIcon size={16} weight="bold" />
-              <span>Tiếp tục chọn món</span>
-            </Button>
-          </div>
+          {(!isMobile || mobileStep !== "summary") && (
+            <div className="d-flex gap-2">
+              <Button
+                variant="light"
+                className="border rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-xs"
+                onClick={() => navigate("/")}
+              >
+                <ArrowLeftIcon size={16} weight="bold" />
+                <span>Tiếp tục chọn món</span>
+              </Button>
+            </div>
+          )}
         </div>
 
         {error && (
@@ -266,39 +294,96 @@ function Cart() {
         )}
 
         {!loading && carts.length > 0 && (
-          <Row className="g-4 align-items-start">
-            <Col lg={8} xl={8}>
-              <div className="d-flex align-items-center justify-content-between mb-3">
-                <span className="fw-bold text-dark">
-                  Chọn giỏ hàng để thanh toán:
-                </span>
-                <span className="text-muted small">
-                  {carts.length} giỏ hàng
-                </span>
-              </div>
+          <>
+            {/* Mobile Summary View: Shown ONLY when user selects a cart on mobile */}
+            {isMobile && mobileStep === "summary" && selectedCart ? (
+              <div className="cart-mobile-summary-view">
+                <div className="cart-mobile-summary-header mb-3">
+                  <button
+                    type="button"
+                    className="cart-btn-back shadow-xs"
+                    onClick={() => setMobileStep("list")}
+                  >
+                    <ArrowLeftIcon size={16} weight="bold" />
+                    <span>Quay lại giỏ hàng</span>
+                  </button>
 
-              <div className="cart-list-container">
-                {carts.map((cart) => (
-                  <CartDetail
-                    key={cart.id}
-                    cart={cart}
-                    isSelected={selectedCart?.id === cart.id}
-                    onSelectCart={(id) => setSelectedCartId(id)}
-                    onUpdateQuantity={handleUpdateQuantity}
-                    onRemoveItem={handleRemoveItem}
+                  <div className="cart-summary-store-tag">
+                    <StorefrontIcon size={16} weight="fill" className="text-success flex-shrink-0" />
+                    <span className="text-truncate" style={{ maxWidth: "170px" }}>
+                      {selectedCart?.restaurantName || "Quán ăn"}
+                    </span>
+                  </div>
+                </div>
+
+                <CartSummaryCard
+                  selectedCart={selectedCart}
+                  onOrder={handleOrder}
+                  isOrdering={isOrdering}
+                />
+              </div>
+            ) : isMobile ? (
+              /* Mobile Cart List View */
+              <div className="cart-mobile-list-view">
+                <div className="d-flex align-items-center justify-content-between mb-3">
+                  <span className="fw-bold text-dark">
+                    Chọn giỏ hàng để thanh toán:
+                  </span>
+                  <span className="text-muted small">
+                    {carts.length} giỏ hàng
+                  </span>
+                </div>
+
+                <div className="cart-list-container">
+                  {carts.map((cart) => (
+                    <CartDetail
+                      key={cart.id}
+                      cart={cart}
+                      isSelected={selectedCart?.id === cart.id}
+                      onSelectCart={handleSelectCart}
+                      onUpdateQuantity={handleUpdateQuantity}
+                      onRemoveItem={handleRemoveItem}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              /* Desktop 2-Column Side-by-Side View */
+              <Row className="g-4 align-items-start">
+                <Col lg={8} xl={8}>
+                  <div className="d-flex align-items-center justify-content-between mb-3">
+                    <span className="fw-bold text-dark">
+                      Chọn giỏ hàng để thanh toán:
+                    </span>
+                    <span className="text-muted small">
+                      {carts.length} giỏ hàng
+                    </span>
+                  </div>
+
+                  <div className="cart-list-container">
+                    {carts.map((cart) => (
+                      <CartDetail
+                        key={cart.id}
+                        cart={cart}
+                        isSelected={selectedCart?.id === cart.id}
+                        onSelectCart={handleSelectCart}
+                        onUpdateQuantity={handleUpdateQuantity}
+                        onRemoveItem={handleRemoveItem}
+                      />
+                    ))}
+                  </div>
+                </Col>
+
+                <Col lg={4} xl={4}>
+                  <CartSummaryCard
+                    selectedCart={selectedCart}
+                    onOrder={handleOrder}
+                    isOrdering={isOrdering}
                   />
-                ))}
-              </div>
-            </Col>
-
-            <Col lg={4} xl={4}>
-              <CartSummaryCard
-                selectedCart={selectedCart}
-                onOrder={handleOrder}
-                isOrdering={isOrdering}
-              />
-            </Col>
-          </Row>
+                </Col>
+              </Row>
+            )}
+          </>
         )}
       </Container>
 

@@ -1610,6 +1610,9 @@
 
   .shipper-header {
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    /* A filtered ancestor creates a containing block for fixed descendants. */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .shipper-header-inner {
@@ -1654,6 +1657,7 @@
   /* ── Native-Style Fixed Mobile Bottom Navigation Bar ── */
   .nav-tabs-pill {
     position: fixed;
+    top: auto;
     bottom: 0;
     left: 0;
     right: 0;

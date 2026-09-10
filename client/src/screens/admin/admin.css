@@ -28,6 +28,9 @@
   line-height: 1.6;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 /* Full Width Sticky Header (Green Theme) */
@@ -208,14 +211,14 @@
   align-items: center;
   gap: 10px;
   min-height: 40px;
-  padding: 4px 14px 4px 6px !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
-  border-radius: 12px !important;
-  background: rgba(255, 255, 255, 0.15) !important;
-  color: #ffffff !important;
-  font-size: 13.5px;
+  padding: 4px 10px 4px 4px !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  border-radius: 9999px !important;
+  background: #ffffff !important;
+  color: var(--admin-ink) !important;
+  font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: none;
   transition: all 180ms ease;
   text-align: left;
 }
@@ -223,10 +226,10 @@
 .admin-account.user-menu-toggle:hover,
 .admin-account.user-menu-toggle:focus,
 .show > .admin-account.user-menu-toggle {
-  border-color: rgba(255, 255, 255, 0.5) !important;
-  background: rgba(255, 255, 255, 0.26) !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  border-color: #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: var(--admin-ink) !important;
+  box-shadow: none;
 }
 
 .admin-account.user-menu-toggle::after {
@@ -234,15 +237,15 @@
 }
 
 .admin-account .user-avatar-badge {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #ffffff;
-  color: var(--color-primary, #16A34A);
-  font-size: 14px;
-  font-weight: 800;
+  background: var(--admin-ink);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
   flex-shrink: 0;
@@ -261,39 +264,39 @@
   white-space: nowrap;
   font-size: 13px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--admin-ink);
 }
 
 .admin-account-info small {
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--admin-muted);
   font-size: 11px;
   font-weight: 500;
 }
 
 .admin-account .caret-icon {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--admin-muted);
   transition: transform 180ms ease, color 180ms ease;
 }
 
 .show .admin-account .caret-icon,
 .admin-account.user-menu-toggle:hover .caret-icon {
   transform: rotate(180deg);
-  color: #ffffff;
+  color: var(--admin-ink);
 }
 
 .admin-user-dropdown-menu.dropdown-menu {
   min-width: 220px;
   margin-top: 8px !important;
-  padding: 6px;
+  padding: 6px 0;
   border: 1px solid var(--admin-line);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 12px 32px rgba(40, 38, 41, 0.12);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 10px 25px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
 }
 
 .admin-user-dropdown-menu .user-dropdown-header {
-  padding: 10px 14px 8px;
+  padding: 8px 14px 10px;
+  border-bottom: 1px solid var(--admin-line);
 }
 
 .admin-user-dropdown-menu .user-dropdown-header strong {
@@ -323,16 +326,16 @@
   align-items: center;
   gap: 10px;
   padding: 9px 12px;
-  border-radius: 12px;
+  border-radius: 0;
   color: var(--admin-text);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   transition: background 140ms ease, color 140ms ease;
 }
 
 .admin-user-dropdown-menu .dropdown-action-item.dropdown-item:hover,
 .admin-user-dropdown-menu .dropdown-action-item.dropdown-item:focus {
-  background: var(--color-primary-light, #DCFCE7);
+  background: #f1f5f9;
   color: var(--admin-accent);
 }
 
@@ -1452,13 +1455,28 @@
 }
 
 @media (max-width: 991.98px) {
+  .admin-app,
+  .admin-layout,
+  .admin-main,
+  .admin-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
   .admin-main {
     margin-left: 0 !important;
-    padding: 18px 16px;
+    padding: 16px 12px;
   }
   .admin-topbar {
     height: 60px;
-    padding: 0 16px;
+    padding: 0 14px;
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
   }
   .quick-search {
     width: 38px;
@@ -1492,18 +1510,79 @@
 }
 
 @media (max-width: 767.98px) {
+  .admin-app,
+  .admin-layout,
+  .admin-main,
+  .admin-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
   .admin-main {
-    padding: 14px;
+    padding: 12px 8px !important;
+    min-width: 0 !important;
   }
+
   .admin-topbar {
-    height: 60px;
+    height: 54px !important;
+    padding: 0 10px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
   }
-  .breadcrumb-title span,
-  .admin-account > span:last-of-type {
-    display: none;
+
+  .topbar-left {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+    gap: 6px !important;
   }
+
+  .breadcrumb-title {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .breadcrumb-title span {
+    display: none !important;
+  }
+
+  .breadcrumb-title strong {
+    font-size: 13.5px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: block !important;
+    max-width: 150px !important;
+  }
+
+  .admin-account-info,
+  .caret-icon {
+    display: none !important;
+  }
+
+  .admin-account.user-menu-toggle {
+    padding: 0 !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    min-width: 32px !important;
+    gap: 0 !important;
+    border-radius: 50% !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    overflow: hidden !important;
+  }
+
   .topbar-actions {
-    gap: 3px;
+    gap: 4px !important;
+    flex-shrink: 0 !important;
   }
   .admin-page-heading {
     display: block;
@@ -1739,4 +1818,3 @@
   gap: 4px;
   line-height: 1.3;
 }
-

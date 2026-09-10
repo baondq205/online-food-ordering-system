@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="100%" height="100%">
+  <!-- Nền tròn xanh lá -->
+  <circle cx="500" cy="428" r="268" fill="#189B48" />
+
+  <!-- Biểu tượng bát súp và hơi nóng -->
+  <g fill="#F2B723">
+    <!-- Hơi nóng (3 dải sóng) -->
+    <path d="M472 264 c-6 -18 3 -36 5 -54 c-6 18 -15 36 -5 54 z" />
+    <path d="M500 264 c-7 -22 4 -44 6 -66 c-7 22 -18 44 -6 66 z" />
+    <path d="M528 264 c-6 -18 3 -36 5 -54 c-6 18 -15 36 -5 54 z" />
+    <!-- Bát thức ăn -->
+    <path d="M407 278 h186 c-5 46 -43 78 -93 78 s-88 -32 -93 -78 z" />
+  </g>
+
+  <!-- Chữ BF màu trắng trong hình tròn -->
+  <path fill="#FFFFFF" fill-rule="evenodd" d="
+    M303 342 h115 c42 0 71 18 71 54 c0 21 -10 37 -28 46 c24 8 36 27 36 52 c0 41 -32 61 -78 61 h-116 z 
+    M358 384 v38 h52 c16 0 25 -7 25 -19 c0 -12 -9 -19 -25 -19 z 
+    M358 462 v51 h56 c18 0 28 -8 28 -25 c0 -17 -10 -26 -28 -26 z
+    M508 575 v-233 h188 v45 h-133 v50 h123 v44 h-123 v94 z
+  " />
+
+  <!-- Dòng chữ BF FOODS phía dưới -->
+  <text 
+    x="500" 
+    y="830" 
+    text-anchor="middle" 
+    fill="#0E6E38" 
+    font-family="Montserrat, Arial Black, 'Segoe UI Black', sans-serif" 
+    font-weight="900" 
+    font-size="94" 
+    letter-spacing="5">BF FOODS</text>
+</svg>

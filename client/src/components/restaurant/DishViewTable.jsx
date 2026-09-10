@@ -94,7 +94,7 @@ function DishViewTable({
                 </td>
                 <td>
                   <Badge bg="light" text="dark" className="border fw-medium">
-                    {dish.category.name || ""}
+                    {dish.category?.name || dish.categoryName || "Chưa phân loại"}
                   </Badge>
                 </td>
                 <td>

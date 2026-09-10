@@ -6,9 +6,9 @@ import {
   Spinner,
   Button,
   Modal,
-  Table,
   Pagination,
   Alert,
+  Offcanvas,
 } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import {
@@ -32,6 +32,7 @@ import OrderChatModal from "../../components/chat/OrderChatModal";
 import ShipperRatingModal from "../../components/customer/ShipperRatingModal";
 import { useMyUser } from "../../contexts/MyUserContext";
 import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
+import "./OrderHistory.css";
 
 const STATUS_FILTER_OPTIONS = [
   { id: "PENDING", name: "Chờ xác nhận" },
@@ -105,6 +106,17 @@ function OrderHistory() {
   });
   const [isCancelling, setIsCancelling] = useState(false);
   const [actionMessage, setActionMessage] = useState(null);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 992 : false
+  );
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 992);
+    };
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   const loadOrders = async () => {
     try {
@@ -177,33 +189,22 @@ function OrderHistory() {
   };
 
   const handleToggleSelectOrder = (order) => {
-    if (selectedOrder?.id === order.id) {
+    if (selectedOrder?.id === order.id && !isMobile) {
       setSelectedOrder(null);
     } else {
       setSelectedOrder(order);
-      if (window.innerWidth < 992) {
-        setTimeout(() => {
-          const el = document.getElementById("order-detail-panel-target");
-          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 100);
-      }
     }
   };
-
-  const activeOngoingOrder = orders.find((o) =>
-    ["PENDING", "CONFIRMED", "PREPARING", "PICKED_UP", "DELIVERING"].includes(o.status)
-  );
 
   return (
     <div className="order-history-page d-flex flex-column min-vh-100 bg-light">
       <Header />
 
-      <Container className="py-4 py-lg-5 flex-grow-1">
-
+      <Container className="py-3 py-lg-5 flex-grow-1">
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-2 border-bottom">
           <div>
-            <h1 className="fw-bold fs-3 text-dark mb-1 d-flex align-items-center gap-2">
-              <ReceiptIcon size={28} weight="bold" className="text-success" />
+            <h1 className="fw-bold fs-3 text-dark mb-1 d-flex align-items-center gap-2 order-history-header-title">
+              <ReceiptIcon size={28} weight="bold" className="text-success flex-shrink-0" />
               <span>Đơn hàng của tôi</span>
             </h1>
             <div className="text-muted small">
@@ -213,7 +214,7 @@ function OrderHistory() {
 
           <Button
             variant="light"
-            className="border rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5"
+            className="border rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 order-history-header-btn shadow-xs"
             onClick={() => navigate("/")}
           >
             <ArrowLeftIcon size={16} weight="bold" />
@@ -221,7 +222,6 @@ function OrderHistory() {
           </Button>
         </div>
 
-        
         {actionMessage && (
           <Alert
             variant={actionMessage.type}
@@ -233,11 +233,11 @@ function OrderHistory() {
           </Alert>
         )}
 
-        <div className="bg-white rounded-4 border p-3 shadow-sm mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div className="d-flex align-items-center gap-2.5 flex-grow-1" style={{ maxWidth: "340px" }}>
+        <div className="order-filter-card mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div className="d-flex align-items-center gap-2.5 flex-grow-1 order-filter-select-wrap">
             <div className="d-flex align-items-center gap-1.5 text-muted small fw-semibold text-nowrap">
-              <FunnelSimpleIcon size={18} weight="bold" className="text-success" />
-              <span className="d-none d-sm-inline pe-3">Lọc trạng thái:</span>
+              <FunnelSimpleIcon size={18} weight="bold" className="text-success flex-shrink-0" />
+              <span className="d-none d-sm-inline pe-1">Lọc trạng thái:</span>
             </div>
             <div className="flex-grow-1">
               <SelectFilter
@@ -249,7 +249,7 @@ function OrderHistory() {
             </div>
           </div>
 
-          <div className="text-muted small fw-semibold">
+          <div className="text-muted small fw-semibold order-filter-count">
             Tổng cộng: <strong className="text-dark">{orders.length}</strong> đơn hàng
           </div>
         </div>
@@ -293,7 +293,7 @@ function OrderHistory() {
 
         {!isLoading && orders.length > 0 && (
           <Row className="g-4 align-items-start">
-            <Col lg={selectedOrder ? 7 : 12} xl={selectedOrder ? 7 : 12} className="transition-all">
+            <Col lg={selectedOrder && !isMobile ? 7 : 12} xl={selectedOrder && !isMobile ? 7 : 12} className="transition-all">
               <div className="d-flex flex-column gap-3">
                 {orders.map((order) => {
                   const statusBadge = getStatusBadge(order.status);
@@ -306,16 +306,11 @@ function OrderHistory() {
                   return (
                     <div
                       key={order.id}
-                      className={`order-card bg-white rounded-4 border shadow-sm overflow-hidden transition-all ${
-                        isSelected ? "border-success ring-2 shadow" : ""
+                      className={`order-history-card ${
+                        isSelected && !isMobile ? "selected" : ""
                       }`}
-                      style={{
-                        borderWidth: isSelected ? "2px" : "1px",
-                        borderColor: isSelected ? "#16a34a" : undefined,
-                        transition: "all 0.2s ease",
-                      }}
                     >
-                      <div className="p-3 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                      <div className="order-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div className="d-flex align-items-center gap-2">
                           <strong className="text-dark fs-6">
                             Đơn hàng #{order.id}
@@ -327,7 +322,7 @@ function OrderHistory() {
                           </span>
                         </div>
 
-                        <div className="d-flex align-items-center gap-2">
+                        <div className="order-card-header-right">
                           <span
                             className={`badge px-2.5 py-1.5 rounded-pill fw-semibold ${statusBadge.className}`}
                             style={{ fontSize: "0.78rem" }}
@@ -337,75 +332,50 @@ function OrderHistory() {
                         </div>
                       </div>
 
-                      
-                      <div className="p-3">
-                        <Table responsive hover className="align-middle mb-0">
-                          <tbody>
-                            {orderDetails.slice(0, selectedOrder ? 2 : 5).map((detail) => {
-                              const dish = detail.dish || {};
-                              const itemPrice = Number(dish.price || 0);
-                              const itemTotal = Number(
-                                detail.price || itemPrice * (detail.quantity || 1),
-                              );
+                      <div className="order-dishes-list">
+                        {orderDetails.slice(0, selectedOrder && !isMobile ? 2 : 4).map((detail) => {
+                          const dish = detail.dish || {};
+                          const itemPrice = Number(dish.price || 0);
+                          const itemTotal = Number(
+                            detail.price || itemPrice * (detail.quantity || 1),
+                          );
 
-                              return (
-                                <tr
-                                  key={detail.id}
-                                  className="border-bottom border-light"
-                                >
-                                  <td style={{ width: "56px", paddingLeft: 0 }}>
-                                    <img
-                                      src={
-                                        dish.imageUrl ||
-                                        "https://placehold.co/60x60?text=Food"
-                                      }
-                                      alt={dish.name || "Món ăn"}
-                                      className="rounded-3 border object-fit-cover"
-                                      style={{ width: "48px", height: "48px" }}
-                                    />
-                                  </td>
-                                  <td>
-                                    <div className="fw-semibold text-dark">
-                                      {dish.name || "Món ăn"}
-                                    </div>
-                                    {!selectedOrder && dish.description && (
-                                      <div
-                                        className="text-muted small text-truncate"
-                                        style={{
-                                          maxWidth: "350px",
-                                          fontSize: "0.78rem",
-                                        }}
-                                      >
-                                        {dish.description}
-                                      </div>
-                                    )}
-                                  </td>
-                                  <td
-                                    className="text-center text-muted small"
-                                    style={{ width: "80px" }}
-                                  >
-                                    x{detail.quantity || 1}
-                                  </td>
-                                  <td
-                                    className="text-end fw-semibold text-dark"
-                                    style={{ width: "110px", paddingRight: 0 }}
-                                  >
-                                    {itemTotal.toLocaleString("vi-VN")} đ
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </Table>
+                          return (
+                            <div key={detail.id} className="order-dish-item">
+                              <img
+                                src={
+                                  dish.imageUrl ||
+                                  "https://placehold.co/60x60?text=Food"
+                                }
+                                alt={dish.name || "Món ăn"}
+                                className="order-dish-thumb"
+                              />
+                              <div className="order-dish-info">
+                                <div className="order-dish-name">
+                                  {dish.name || "Món ăn"}
+                                </div>
+                                {!selectedOrder && dish.description && (
+                                  <div className="order-dish-desc">
+                                    {dish.description}
+                                  </div>
+                                )}
+                                <div className="order-dish-meta">
+                                  x{detail.quantity || 1} · {itemPrice.toLocaleString("vi-VN")} đ
+                                </div>
+                              </div>
+                              <div className="order-dish-total">
+                                {itemTotal.toLocaleString("vi-VN")} đ
+                              </div>
+                            </div>
+                          );
+                        })}
 
-                        
-                        {selectedOrder && orderDetails.length > 2 && (
+                        {((selectedOrder && !isMobile && orderDetails.length > 2) || (!selectedOrder && orderDetails.length > 4)) && (
                           <div className="text-muted small text-center pt-2">
-                            +{orderDetails.length - 2} món khác (xem chi tiết bên phải)
+                            +{orderDetails.length - (selectedOrder && !isMobile ? 2 : 4)} món khác (xem chi tiết)
                           </div>
                         )}
 
-                        
                         {!selectedOrder && order.note && (
                           <div className="mt-2.5 p-2 bg-light rounded-3 small text-muted">
                             <strong className="text-dark">Ghi chú:</strong>{" "}
@@ -414,52 +384,53 @@ function OrderHistory() {
                         )}
                       </div>
 
-                      
-                      <div className="p-3 bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-3">
-                        <div className="d-flex flex-wrap align-items-center gap-3 small text-muted">
-                          {order.shipperName && (
-                            <div className="d-inline-flex align-items-center gap-1 text-dark">
-                              <MotorcycleIcon
-                                size={16}
-                                className="text-primary"
-                                weight="fill"
-                              />
-                              <span>
-                                Tài xế: <strong>{order.shipperName}</strong>
-                              </span>
+                      <div className="order-card-footer">
+                        <div className="order-footer-summary">
+                          <div className="order-footer-meta">
+                            {order.shipperName && (
+                              <div className="d-inline-flex align-items-center gap-1 text-dark">
+                                <MotorcycleIcon
+                                  size={16}
+                                  className="text-primary"
+                                  weight="fill"
+                                />
+                                <span>
+                                  Tài xế: <strong>{order.shipperName}</strong>
+                                </span>
+                              </div>
+                            )}
+                            <div>
+                              Phí giao:{" "}
+                              <strong>
+                                {deliveryFeeNum.toLocaleString("vi-VN")} đ
+                              </strong>
                             </div>
-                          )}
-                          <div>
-                            Phí giao:{" "}
-                            <strong>
-                              {deliveryFeeNum.toLocaleString("vi-VN")} đ
-                            </strong>
+                          </div>
+
+                          <div className="order-footer-price-wrap">
+                            <span className="text-muted small me-1">Tổng cộng:</span>
+                            <span className="order-footer-price">
+                              {totalAmount.toLocaleString("vi-VN")} đ
+                            </span>
                           </div>
                         </div>
 
-                        <div className="d-flex flex-wrap align-items-center gap-2">
-                          <div className="text-end me-2">
-                            <span className="text-muted small me-1">Tổng:</span>
-                            <strong className="fs-6 text-danger">
-                              {totalAmount.toLocaleString("vi-VN")} đ
-                            </strong>
-                          </div>
-
+                        <div className="order-footer-actions">
                           <Button
-                            variant={isSelected ? "success" : "outline-success"}
+                            variant={isSelected && !isMobile ? "success" : "outline-success"}
                             size="sm"
-                            className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1"
+                            className="order-action-btn"
                             onClick={() => handleToggleSelectOrder(order)}
                           >
                             <EyeIcon size={16} weight="bold" />
-                            <span>{isSelected ? "Đang xem" : "Xem chi tiết"}</span>
+                            <span>{isSelected && !isMobile ? "Đang xem" : "Xem chi tiết"}</span>
                           </Button>
 
-                          {order.status !== "CANCELLED" && (
+                          {order.status !== "COMPLETED" && order.status !== "CANCELLED" && (
                             <Button
                               variant={["DELIVERING", "PICKED_UP", "PREPARING", "CONFIRMED"].includes(order.status) ? "success" : "outline-success"}
                               size="sm"
-                              className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs"
+                              className="order-action-btn shadow-xs"
                               onClick={() => navigate(`/orders/${order.id}/track`)}
                               title="Theo dõi vị trí tài xế trên bản đồ"
                             >
@@ -468,11 +439,11 @@ function OrderHistory() {
                             </Button>
                           )}
 
-                          {order.shipperName && order.status !== "CANCELLED" && (
+                          {order.shipperName && order.status !== "COMPLETED" && order.status !== "CANCELLED" && (
                             <Button
                               variant="outline-primary"
                               size="sm"
-                              className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1"
+                              className="order-action-btn"
                               onClick={() => setChatOrder(order)}
                               title="Nhắn tin với tài xế"
                             >
@@ -485,7 +456,7 @@ function OrderHistory() {
                             <Button
                               variant="outline-warning"
                               size="sm"
-                              className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1 text-dark"
+                              className="order-action-btn text-dark"
                               onClick={() => setRatingOrder(order)}
                               title="Đánh giá tài xế"
                             >
@@ -498,13 +469,13 @@ function OrderHistory() {
                             <Button
                               variant="outline-danger"
                               size="sm"
-                              className="rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1"
+                              className="order-action-btn"
                               onClick={() =>
                                 setCancelModal({ show: true, orderId: order.id })
                               }
                             >
                               <XCircleIcon size={16} />
-                              <span>Hủy</span>
+                              <span>Hủy đơn</span>
                             </Button>
                           )}
                         </div>
@@ -543,8 +514,9 @@ function OrderHistory() {
               </div>
             </Col>
 
-            {selectedOrder && (
-              <Col lg={5} xl={5} id="order-detail-panel-target">
+            {/* Desktop Side Panel */}
+            {selectedOrder && !isMobile && (
+              <Col lg={5} xl={5} className="d-none d-lg-block">
                 <OrderDetailPanel
                   order={selectedOrder}
                   onClose={() => setSelectedOrder(null)}
@@ -557,6 +529,38 @@ function OrderHistory() {
               </Col>
             )}
           </Row>
+        )}
+
+        {/* Mobile Detail Bottom Sheet Offcanvas */}
+        {isMobile && (
+          <Offcanvas
+            show={Boolean(selectedOrder)}
+            onHide={() => setSelectedOrder(null)}
+            placement="bottom"
+            className="order-detail-offcanvas"
+          >
+            <div className="offcanvas-drag-indicator" />
+            <Offcanvas.Header closeButton className="pb-2">
+              <Offcanvas.Title className="fs-6 fw-bold text-dark d-flex align-items-center gap-2">
+                <ReceiptIcon size={20} weight="bold" className="text-success" />
+                <span>Chi tiết đơn #{selectedOrder?.id}</span>
+              </Offcanvas.Title>
+            </Offcanvas.Header>
+            <Offcanvas.Body className="p-2">
+              {selectedOrder && (
+                <OrderDetailPanel
+                  order={selectedOrder}
+                  onClose={() => setSelectedOrder(null)}
+                  onCancelOrder={(id) =>
+                    setCancelModal({ show: true, orderId: id })
+                  }
+                  onOpenChat={(order) => setChatOrder(order)}
+                  onOpenRating={(order) => setRatingOrder(order)}
+                  isOffcanvas={true}
+                />
+              )}
+            </Offcanvas.Body>
+          </Offcanvas>
         )}
       </Container>
 

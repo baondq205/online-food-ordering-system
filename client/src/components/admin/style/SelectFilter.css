@@ -2,6 +2,14 @@
   display: block;
   width: 100%;
   min-width: 150px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767.98px) {
+  .select-filter-wrap {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
 }
 
 .select-filter-control,
