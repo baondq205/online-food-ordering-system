@@ -9,6 +9,7 @@ import "./style/Login.css";
 import MySpinner from "../../components/MySpinner";
 import { useMyUser } from "../../contexts/MyUserContext";
 import CustomButton from "../../components/CustomButton";
+import { getRedirectPathByRole } from "../../utils/roleUtils";
 
 function Login() {
   const navigate = useNavigate();
@@ -54,7 +55,9 @@ function Login() {
         console.error("userData bị rỗng, không thể lưu!");
       }
 
-      navigate(redirectPath, { replace: true });
+      const path = getRedirectPathByRole(userData.roles);
+      navigate(path, { replace: true });
+
     } catch (requestError) {
       const status = requestError.response?.status;
       const apiMessage = requestError.response?.data?.message;
