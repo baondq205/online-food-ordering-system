@@ -622,7 +622,7 @@ export default function ShipperDashboard() {
               <MotorcycleIcon size={20} weight="fill" />
             </div>
             <div>
-              <div className="brand-title">BF Shippers</div>
+              <div className="brand-title">BF Shippers v1.0</div>
               <div className="brand-sub">Bảng điều khiển tài xế</div>
             </div>
           </div>
