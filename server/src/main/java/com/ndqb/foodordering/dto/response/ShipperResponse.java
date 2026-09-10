@@ -15,5 +15,6 @@ public class ShipperResponse {
     private String plateNumber;
     private String cccd;
     private ShipperStatus status;
+    private Boolean isActive;
     private UserResponse user;
 }

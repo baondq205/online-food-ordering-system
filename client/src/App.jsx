@@ -17,6 +17,7 @@ import ResourceManagement from "./screens/admin/ResourceManagement";
 import PermissionManagement from "./screens/admin/PermissionManagement";
 import VoucherManagement from "./screens/admin/VoucherManagement";
 import RegisterRestaurant from "./screens/merchant/RegisterRestaurant";
+import RegisterShipper from "./screens/shipper/RegisterShipper";
 import MerchantLayout from "./screens/merchant/MerchantLayout";
 import MerchantDashBoard from "./screens/merchant/MerchantDashBoard";
 import MenuManagement from "./screens/merchant/MenuManagement";
@@ -76,6 +77,7 @@ function App() {
         </Route>
 
         <Route path="/register-restaurant" element={<RegisterRestaurant />} />
+        <Route path="/register-shipper" element={<RegisterShipper />} />
 
         <Route element={<ProtectedRoute allowedRoles={["MERCHANT"]} />}>
           <Route path="/merchant" element={<MerchantLayout />}>

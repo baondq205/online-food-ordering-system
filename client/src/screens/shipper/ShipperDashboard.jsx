@@ -11,13 +11,13 @@ import {
 import { useWebSocket } from "../../hooks/useWebSocket";
 import { useMyUser } from "../../contexts/MyUserContext";
 import OrderChatModal from "../../components/chat/OrderChatModal";
+import { UserAvatar } from "../../components/UserMenu";
 import {
   MotorcycleIcon,
   BellIcon,
   MapPinIcon,
   ClockIcon,
   CheckCircleIcon,
-  XCircleIcon,
   WifiHighIcon,
   WifiSlashIcon,
   CurrencyDollarIcon,
@@ -700,9 +700,12 @@ export default function ShipperDashboard() {
                 onClick={() => setShowUserDropdown((prev) => !prev)}
                 aria-label="Tùy chọn tài khoản"
               >
-                <div className="user-avatar-circle">
-                  {getInitials(displayName)}
-                </div>
+                <UserAvatar
+                  key={contextUser?.avatar || displayName}
+                  user={contextUser}
+                  fallback={getInitials(displayName)}
+                  className="user-avatar-circle"
+                />
                 <span className="user-pill-name">{displayName}</span>
                 <CaretDownIcon
                   size={12}
@@ -769,62 +772,6 @@ export default function ShipperDashboard() {
       <main className="shipper-main">
         {activeTab === "dispatch" && (
           <>
-            {/* Quick Activity Toggle Banner - Bật / Tắt hoạt động rõ ràng trên Mobile & Desktop */}
-            {/* <div
-              className={`quick-status-banner ${isOnline ? "is-online" : "is-offline"}`}
-            >
-              <div className="status-banner-left">
-                <div className="status-radar-box">
-                  {isOnline ? (
-                    <div className="radar-waves">
-                      <span className="wave-ring" />
-                      <WifiHighIcon size={20} weight="bold" />
-                    </div>
-                  ) : (
-                    <div className="radar-offline">
-                      <WifiSlashIcon size={20} weight="bold" />
-                    </div>
-                  )}
-                </div>
-                <div className="status-banner-texts">
-                  <div className="status-banner-title">
-                    {isOnline
-                      ? "Đang trực tuyến nhận đơn"
-                      : "Đang ở chế độ Ngoại tuyến"}
-                  </div>
-                  <div className="status-banner-desc">
-                    {isOnline
-                      ? "Radar GPS bật · Đang quét đơn trong bán kính 2km"
-                      : "Bật trực tuyến để hệ thống bắt đầu quét và điều phối đơn giao"}
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                className={`btn-status-switch ${isOnline ? "btn-switch-offline" : "btn-switch-online"}`}
-                onClick={
-                  isOnline
-                    ? () => handleUpdateStatus("OFFLINE")
-                    : handleGoOnline
-                }
-                disabled={loading}
-                title={isOnline ? "Nghỉ nhận đơn" : "Bắt đầu nhận đơn"}
-              >
-                {loading ? (
-                  <span>Đang xử lý...</span>
-                ) : isOnline ? (
-                  <>
-                    <WifiSlashIcon size={16} weight="bold" />
-                    <span>Nghỉ nhận đơn</span>
-                  </>
-                ) : (
-                  <>
-                    <WifiHighIcon size={16} weight="bold" />
-                    <span>Bật trực tuyến</span>
-                  </>
-                )}
-              </button>
-            </div> */}
 
             {activeOrder && (
               <div className="active-delivery-card">

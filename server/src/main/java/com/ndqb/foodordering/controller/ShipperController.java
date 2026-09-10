@@ -2,10 +2,12 @@ package com.ndqb.foodordering.controller;
 
 import java.security.Principal;
 
+import com.ndqb.foodordering.aspect.annotation.CheckPermission;
 import com.ndqb.foodordering.dto.request.ShipperRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.ShipperResponse;
 import com.ndqb.foodordering.dto.response.ShipperIncomeResponse;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,6 +21,8 @@ import com.ndqb.foodordering.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/shippers")
@@ -37,8 +41,14 @@ public class ShipperController {
                 shipperService.registerShipper(principal.getName(),shipperRequest,avatar));
     }
 
+    @GetMapping
+    @CheckPermission({ "GET_SHIPPERS" })
+    public ApiResponse<List<ShipperResponse>> list() {
+        return ApiResponse.success("Lấy danh sách shipper thành công", shipperService.getShippers());
+    }
+
     @PatchMapping("/{id}/approval")
-    @PreAuthorize("hasAuthority('APPROVE_SHIPPER')")
+    @CheckPermission({"APPROVE_SHIPPER"})
     public ApiResponse<ShipperResponse> updateApproval(@PathVariable Long id) {
         return ApiResponse.success(shipperService.updateApproval(id));
     }

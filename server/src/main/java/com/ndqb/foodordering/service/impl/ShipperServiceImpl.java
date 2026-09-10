@@ -71,6 +71,14 @@ public class ShipperServiceImpl implements ShipperService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<ShipperResponse> getShippers() {
+        return shipperRepository.findAll().stream()
+                .map(shipperMapper::toResponse)
+                .toList();
+    }
+
+    @Override
     @Transactional
     public ShipperResponse updateApproval(Long id) {
         Shipper shipper = shipperRepository.findById(id)
