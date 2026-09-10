@@ -1,15 +1,19 @@
 package com.ndqb.foodordering.service.impl;
 
 import java.util.List;
+import java.math.BigDecimal;
 
 import com.ndqb.foodordering.dto.request.ShipperRequest;
 import com.ndqb.foodordering.dto.response.ShipperResponse;
+import com.ndqb.foodordering.dto.response.ShipperIncomeResponse;
+import com.ndqb.foodordering.enums.OrderStatus;
 import com.ndqb.foodordering.enums.ShipperStatus;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.ShipperMapper;
 import com.ndqb.foodordering.pojo.Shipper;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.repository.ShipperRepository;
+import com.ndqb.foodordering.repository.OrderRepository;
 import com.ndqb.foodordering.service.CloudinaryService;
 import com.ndqb.foodordering.service.RoleService;
 import com.ndqb.foodordering.service.UserService;
@@ -40,6 +44,7 @@ public class ShipperServiceImpl implements ShipperService {
     private final RoleService roleService;
     private final CloudinaryService cloudinaryService;
     private final ShipperRepository shipperRepository;
+    private final OrderRepository orderRepository;
     private final ShipperMapper shipperMapper;
 
     @Override
@@ -141,5 +146,17 @@ public class ShipperServiceImpl implements ShipperService {
         ShipperResponse response = new ShipperResponse();
         response.setUser(userService.getUserByUsername(username));
         return response;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ShipperIncomeResponse getIncome(String username) {
+        User user = userService.getUserEntityByUsername(username);
+        long completedDeliveries =
+                orderRepository.countByShipper_IdAndStatus(user.getId(), OrderStatus.COMPLETED);
+        BigDecimal totalIncome = orderRepository.sumDeliveryFeeByShipperIdAndStatus(
+                user.getId(), OrderStatus.COMPLETED);
+
+        return new ShipperIncomeResponse(completedDeliveries, totalIncome);
     }
 }

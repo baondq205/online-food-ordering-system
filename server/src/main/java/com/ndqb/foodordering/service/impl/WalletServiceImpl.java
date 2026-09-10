@@ -1,12 +1,17 @@
 package com.ndqb.foodordering.service.impl;
 
 import com.ndqb.foodordering.dto.response.WalletResponse;
+import com.ndqb.foodordering.dto.response.WalletTransactionResponse;
+import com.ndqb.foodordering.enums.TransactionType;
 import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.WalletMapper;
+import com.ndqb.foodordering.pojo.Invoice;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.pojo.Wallet;
 import com.ndqb.foodordering.repository.WalletRepository;
+import com.ndqb.foodordering.service.InvoiceService;
 import com.ndqb.foodordering.service.WalletService;
+import com.ndqb.foodordering.service.WalletTransactionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +26,8 @@ public class WalletServiceImpl implements WalletService {
     private final WalletRepository walletRepository;
     private final WalletMapper walletMapper;
     private final UserRepository userRepository;
+    private final WalletTransactionService walletTransactionService;
+    private final InvoiceService invoiceService;
 
     @Override
     @Transactional
@@ -64,4 +71,26 @@ public class WalletServiceImpl implements WalletService {
         return walletRepository.findWalletByUser_Id(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ví không tồn tại"));
     }
+
+    @Override
+    @Transactional
+    public WalletResponse payInvoice(String username, Long invoiceId) {
+        Wallet wallet = getWalletByName(username);
+        Invoice invoice = invoiceService.getInvoiceById(invoiceId);
+        WalletTransactionResponse response = walletTransactionService.
+                createWalletTransaction(wallet.getId(),invoice.getAmount(), TransactionType.TRANSFER_OUT);
+
+        invoiceService.payInvoice(invoice.getId());
+        return walletMapper.toResponse(wallet);
+    }
+
+    @Override
+    @Transactional
+    public WalletResponse updateBalance(Long userId, BigDecimal amount, TransactionType transactionType) {
+        Wallet wallet = getWalletByUserId(userId);
+        walletTransactionService.createWalletTransaction(wallet.getId(), amount, transactionType);
+        return walletMapper.toResponse(wallet);
+    }
+
+
 }

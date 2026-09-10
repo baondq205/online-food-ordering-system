@@ -49,10 +49,14 @@ export default function SidebarContent({
         {navLinks.map((item, index) => {
           const label = Array.isArray(item) ? item[0] : item.label;
           const to = Array.isArray(item) ? item[1] : item.to;
-          const Icon = Array.isArray(item) ? item[2] : (item.icon || item.Icon);
+          const Icon = Array.isArray(item) ? item[2] : item.icon || item.Icon;
           const end = Array.isArray(item)
-            ? (item[3] !== undefined ? item[3] : (to === "/admin" || to === "/merchant" || to === "/"))
-            : (item.end !== undefined ? item.end : (to === "/admin" || to === "/merchant" || to === "/"));
+            ? item[3] !== undefined
+              ? item[3]
+              : to === "/admin" || to === "/merchant" || to === "/"
+            : item.end !== undefined
+              ? item.end
+              : to === "/admin" || to === "/merchant" || to === "/";
           const badge = !Array.isArray(item) ? item.badge : null;
 
           return (
@@ -65,7 +69,14 @@ export default function SidebarContent({
               title={collapsed ? label : undefined}
               className="sidebar-item"
             >
-              {Icon && <Icon size={20} weight="regular" aria-hidden="true" className="sidebar-item-icon" />}
+              {Icon && (
+                <Icon
+                  size={20}
+                  weight="regular"
+                  aria-hidden="true"
+                  className="sidebar-item-icon"
+                />
+              )}
               {!collapsed && (
                 <>
                   <span className="nav-label">{label}</span>

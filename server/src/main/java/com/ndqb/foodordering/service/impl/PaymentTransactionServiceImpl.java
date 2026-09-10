@@ -1,11 +1,10 @@
 package com.ndqb.foodordering.service.impl;
 
+import com.ndqb.foodordering.dto.response.PaymentReturnResponse;
 import com.ndqb.foodordering.dto.response.VnPayUrlResponse;
-import com.ndqb.foodordering.enums.PaymentPurpose;
-import com.ndqb.foodordering.enums.PaymentStatus;
-import com.ndqb.foodordering.enums.PaymentTransactionStatus;
-import com.ndqb.foodordering.enums.TransactionType;
+import com.ndqb.foodordering.enums.*;
 import com.ndqb.foodordering.pojo.Invoice;
+import com.ndqb.foodordering.pojo.Order;
 import com.ndqb.foodordering.pojo.PaymentTransaction;
 import com.ndqb.foodordering.pojo.Wallet;
 import com.ndqb.foodordering.repository.PaymentTransactionRepository;
@@ -29,6 +28,7 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
     private final VNPayService vnPayService;
     private final WalletService walletService;
     private final WalletTransactionService walletTransactionService;
+    private final OrderService orderService;
 
     @Override
     @Transactional
@@ -116,7 +116,10 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
         }
 
         if (payment.getPurpose() == PaymentPurpose.INVOICE && payment.getInvoice() != null) {
-            invoiceService.payInvoice(payment.getInvoice().getId());
+            Invoice invoice = invoiceService.getInvoiceById(payment.getInvoice().getId());
+            invoiceService.payInvoice(invoice.getId());
+            Order order = invoice.getOrder();
+            orderService.updateStatus(order.getId(), OrderStatus.CONFIRMED);
         }
 
         if (payment.getPurpose() == PaymentPurpose.WALLET_TOP_UP && payment.getWallet() != null) {
@@ -136,7 +139,7 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
 
     @Override
     @Transactional
-    public com.ndqb.foodordering.dto.response.PaymentReturnResponse processPaymentReturn(Map<String, String> params) {
+    public PaymentReturnResponse processPaymentReturn(Map<String, String> params) {
         if (!vnPayService.verifyVnpaySignature(params)) {
             return com.ndqb.foodordering.dto.response.PaymentReturnResponse.builder()
                     .isSuccess(false)
@@ -175,7 +178,10 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
         if (payment.getStatus() != PaymentTransactionStatus.SUCCESS) {
             if (isSuccess) {
                 if (payment.getPurpose() == PaymentPurpose.INVOICE && payment.getInvoice() != null) {
-                    invoiceService.payInvoice(payment.getInvoice().getId());
+                    Invoice invoice = invoiceService.getInvoiceById(payment.getInvoice().getId());
+                    invoiceService.payInvoice(invoice.getId());
+                    Order order = invoice.getOrder();
+                    orderService.updateStatus(order.getId(), OrderStatus.CONFIRMED);
                 }
 
                 if (payment.getPurpose() == PaymentPurpose.WALLET_TOP_UP && payment.getWallet() != null) {

@@ -1,47 +1,47 @@
 -- 1. TẠO CÁC ENUM TYPE CHUẨN POSTGRESQL (SNAKE_CASE)
 CREATE TYPE payment_method AS ENUM ('COD','VNPAY','WALLET');
-CREATE CAST (varchar AS payment_method) WITH INOUT AS IMPLICIT;
-CREATE CAST (payment_method AS varchar) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (varchar AS payment_method) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (payment_method AS varchar) WITH INOUT AS IMPLICIT;
 
 CREATE TYPE payment_status AS ENUM ('PAID','UNPAID');
-CREATE CAST (varchar AS payment_status) WITH INOUT AS IMPLICIT;
-CREATE CAST (payment_status AS varchar) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (varchar AS payment_status) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (payment_status AS varchar) WITH INOUT AS IMPLICIT;
 
-CREATE TYPE order_status AS ENUM ('CANCELLED','COMPLETED','CONFIRMED','DELIVERING','PENDING','PICKED_UP','PREPARING');
-CREATE CAST (varchar AS order_status) WITH INOUT AS IMPLICIT;
-CREATE CAST (order_status AS varchar) WITH INOUT AS IMPLICIT;
+CREATE TYPE order_status AS ENUM ('CANCELLED','COMPLETED','CONFIRMED','DELIVERING','PENDING','PREPARING');
+-- CREATE CAST (varchar AS order_status) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (order_status AS varchar) WITH INOUT AS IMPLICIT;
 
 CREATE TYPE payment_purpose AS ENUM ('INVOICE','WALLET_TOP_UP');
-CREATE CAST (varchar AS payment_purpose) WITH INOUT AS IMPLICIT;
-CREATE CAST (payment_purpose AS varchar) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (varchar AS payment_purpose) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (payment_purpose AS varchar) WITH INOUT AS IMPLICIT;
 
 CREATE TYPE payment_transaction_status AS ENUM ('CANCELLED','EXPIRED','FAILED','PENDING','SUCCESS');
-CREATE CAST (varchar AS payment_transaction_status) WITH INOUT AS IMPLICIT;
-CREATE CAST (payment_transaction_status AS varchar) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (varchar AS payment_transaction_status) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (payment_transaction_status AS varchar) WITH INOUT AS IMPLICIT;
 
 CREATE TYPE approval_status AS ENUM ('APPROVED','PENDING','REJECTED','SUSPENDED');
-CREATE CAST (varchar AS approval_status) WITH INOUT AS IMPLICIT;
-CREATE CAST (approval_status AS varchar) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (varchar AS approval_status) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (approval_status AS varchar) WITH INOUT AS IMPLICIT;
 
 CREATE TYPE shipper_status AS ENUM ('BUSY','OFFLINE','ONLINE');
-CREATE CAST (varchar AS shipper_status) WITH INOUT AS IMPLICIT;
-CREATE CAST (shipper_status AS varchar) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (varchar AS shipper_status) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (shipper_status AS varchar) WITH INOUT AS IMPLICIT;
 
 CREATE TYPE discount_type AS ENUM ('FIXED','PERCENTAGE');
-CREATE CAST (varchar AS discount_type) WITH INOUT AS IMPLICIT;
-CREATE CAST (discount_type AS varchar) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (varchar AS discount_type) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (discount_type AS varchar) WITH INOUT AS IMPLICIT;
 
 CREATE TYPE voucher_status AS ENUM ('ACTIVE','INACTIVE');
-CREATE CAST (varchar AS voucher_status) WITH INOUT AS IMPLICIT;
-CREATE CAST (voucher_status AS varchar) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (varchar AS voucher_status) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (voucher_status AS varchar) WITH INOUT AS IMPLICIT;
 
 CREATE TYPE transaction_status AS ENUM ('CANCELLED','FAILED','PENDING','SUCCESS');
-CREATE CAST (varchar AS transaction_status) WITH INOUT AS IMPLICIT;
-CREATE CAST (transaction_status AS varchar) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (varchar AS transaction_status) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (transaction_status AS varchar) WITH INOUT AS IMPLICIT;
 
 CREATE TYPE transaction_type AS ENUM ('DEPOSIT','TRANSFER_IN','TRANSFER_OUT');
-CREATE CAST (varchar AS transaction_type) WITH INOUT AS IMPLICIT;
-CREATE CAST (transaction_type AS varchar) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (varchar AS transaction_type) WITH INOUT AS IMPLICIT;
+-- CREATE CAST (transaction_type AS varchar) WITH INOUT AS IMPLICIT;
 
 -- 2. TẠO CÁC BẢNG (TABLES)
 
@@ -141,8 +141,7 @@ CREATE TABLE customer_orders (
                                  delivery_distance NUMERIC(38,2) NOT NULL,
                                  delivery_fee NUMERIC(38,2) NOT NULL,
                                  customer_id BIGINT NOT NULL,
-                                 pricing_id BIGINT NOT NULL UNIQUE,
-                                 shipper_id BIGINT NOT NULL,
+                                 shipper_id BIGINT,
                                  delivered_at TIMESTAMP(6),
                                  ordered_at TIMESTAMP(6) DEFAULT CURRENT_TIMESTAMP NOT NULL,
                                  note VARCHAR(255),
@@ -315,7 +314,6 @@ ALTER TABLE menu_category ADD CONSTRAINT FK_menucategory_restaurant FOREIGN KEY 
 ALTER TABLE dish ADD CONSTRAINT FK_dish_menucategory FOREIGN KEY (category_id) REFERENCES menu_category(id) ON DELETE CASCADE;
 
 ALTER TABLE customer_orders ADD CONSTRAINT FK_orders_customer FOREIGN KEY (customer_id) REFERENCES customer(id);
-ALTER TABLE customer_orders ADD CONSTRAINT FK_orders_pricing FOREIGN KEY (pricing_id) REFERENCES delivery_pricing(id);
 ALTER TABLE customer_orders ADD CONSTRAINT FK_orders_shipper FOREIGN KEY (shipper_id) REFERENCES shipper(id);
 
 ALTER TABLE chat_message ADD CONSTRAINT FK_chat_user FOREIGN KEY (sender_id) REFERENCES "user"(id);

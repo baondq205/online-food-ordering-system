@@ -25,6 +25,7 @@ function CartSummaryCard({
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [distanceLoading, setDistanceLoading] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("COD");
+  const [showDishesList, setShowDishesList] = useState(false);
 
   const cartItems = selectedCart?.cartItems || [];
 
@@ -148,6 +149,49 @@ function CartSummaryCard({
           </span>
         </div>
       </div>
+
+      {/* Quick dishes breakdown accordion */}
+      {cartItems.length > 0 && (
+        <div className="summary-dishes-collapse mb-3 border rounded-3 overflow-hidden bg-white">
+          <button
+            type="button"
+            className="w-100 d-flex justify-content-between align-items-center py-2 px-3 bg-light text-dark fw-semibold border-0"
+            style={{ fontSize: "0.82rem" }}
+            onClick={() => setShowDishesList(!showDishesList)}
+          >
+            <span className="d-flex align-items-center gap-1.5">
+              <ReceiptIcon size={15} weight="bold" className="text-success" />
+              <span>Món trong đơn ({cartItems.length})</span>
+            </span>
+            <span className="text-muted" style={{ fontSize: "0.75rem" }}>
+              {showDishesList ? "Thu gọn ▲" : "Xem chi tiết ▼"}
+            </span>
+          </button>
+          {showDishesList && (
+            <div className="p-2.5 border-top bg-white">
+              {cartItems.map((item, idx) => {
+                const dish = item.dish || item;
+                const price = Number(dish.price || item.price || 0);
+                const qty = item.quantity || 1;
+                return (
+                  <div
+                    key={idx}
+                    className="d-flex justify-content-between align-items-center py-1.5 border-bottom border-light small"
+                  >
+                    <div className="text-truncate me-2 min-w-0">
+                      <span className="fw-semibold text-dark">{dish.name}</span>
+                      <span className="text-muted ms-1">x{qty}</span>
+                    </div>
+                    <span className="fw-bold text-dark font-monospace flex-shrink-0">
+                      {(price * qty).toLocaleString("vi-VN")} đ
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="summary-delivery-box bg-light rounded-3 p-3 mb-3 border">
         <div className="d-flex align-items-start gap-2 mb-2 pb-2 border-bottom border-light-subtle">

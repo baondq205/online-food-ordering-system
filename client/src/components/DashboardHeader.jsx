@@ -97,7 +97,7 @@ export default function DashboardHeader({
         <div className="breadcrumb-title">
           {breadcrumbs && breadcrumbs.length > 0 ? (
             breadcrumbs.map((crumb, idx) => (
-              <span key={idx}>
+              <span key={idx} className={idx < breadcrumbs.length - 1 ? "d-none d-sm-inline" : ""}>
                 {crumb.to ? (
                   <Link to={crumb.to} className="text-decoration-none text-muted">
                     {crumb.label}
@@ -108,9 +108,9 @@ export default function DashboardHeader({
               </span>
             ))
           ) : (
-            <span>{sectionTitle}</span>
+            <span className="d-none d-sm-inline">{sectionTitle}</span>
           )}
-          <strong>{pageTitle}</strong>
+          <strong className="text-truncate">{pageTitle}</strong>
         </div>
       </div>
 
@@ -136,7 +136,7 @@ export default function DashboardHeader({
       ) : null}
 
       
-      <div className="topbar-actions">
+      <div className="topbar-actions flex-shrink-0">
         {actionsSlot}
 
         
@@ -161,11 +161,11 @@ export default function DashboardHeader({
             <div className="user-avatar-badge">
               {getInitial(displayName)}
             </div>
-            <div className="admin-account-info">
+            <div className="admin-account-info d-none d-md-flex">
               <strong>{displayName}</strong>
               <small>{displayRole}</small>
             </div>
-            <CaretDownIcon size={14} weight="bold" className="caret-icon" />
+            <CaretDownIcon size={14} weight="bold" className="caret-icon d-none d-md-inline" />
           </Dropdown.Toggle>
 
           <Dropdown.Menu className="admin-user-dropdown-menu">

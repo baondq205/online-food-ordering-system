@@ -67,8 +67,7 @@ public class OrderController {
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<OrderResponse> updateStatus(@PathVariable Long id,
-            @RequestParam OrderStatus status) {
+    public ApiResponse<OrderResponse> updateStatus(@PathVariable Long id, @RequestParam OrderStatus status) {
         OrderResponse response = orderService.updateStatus(id, status);
         return ApiResponse.success("Cập nhật trạng thái đơn hàng thành công", response);
     }

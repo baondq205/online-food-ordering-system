@@ -283,22 +283,22 @@
   min-height: 42px;
   padding: 4px 14px 4px 6px;
   border: 1px solid var(--color-border, #e5e7eb);
-  border-radius: 12px;
-  background: #ffffff;
+  border-radius: 9999px;
+  background: transparent;
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: none;
   transition: all 180ms ease;
 }
 
 .user-menu-toggle.btn:hover,
 .user-menu-toggle.btn:focus,
 .show > .user-menu-toggle.btn {
-  border-color: #86efac;
-  background: var(--color-primary-light, #dcfce7);
+  border-color: var(--color-border-hover, #cbd5e1);
+  background: #f8fafc;
   color: var(--header-accent);
-  box-shadow: 0 4px 14px rgba(var(--color-primary-rgb, 22, 163, 74), 0.12);
+  box-shadow: none;
 }
 
 .user-menu-toggle.btn::after {
@@ -311,8 +311,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--color-primary-light, #dcfce7);
-  color: var(--header-accent);
+  background: var(--ink);
+  color: #ffffff;
   font-size: 14px;
   font-weight: 800;
   text-transform: uppercase;
@@ -341,16 +341,16 @@
 .user-dropdown-menu.dropdown-menu {
   min-width: 220px;
   margin-top: 8px !important;
-  padding: 6px;
+  padding: 6px 0;
   border: 1px solid var(--color-border, #E5E7EB);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 12px 32px rgba(40, 38, 41, 0.12);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 10px 25px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
 }
 
 .user-dropdown-header {
-  padding: 10px 14px 8px;
+  padding: 8px 14px 10px;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
 }
 
 .user-dropdown-header strong {
@@ -380,16 +380,16 @@
   align-items: center;
   gap: 10px;
   padding: 9px 12px;
-  border-radius: 12px;
-  color: #4a4542;
-  font-size: 13.5px;
-  font-weight: 600;
+  border-radius: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
   transition: background 140ms ease, color 140ms ease;
 }
 
 .dropdown-action-item.dropdown-item:hover,
 .dropdown-action-item.dropdown-item:focus {
-  background: var(--color-primary-light, #DCFCE7);
+  background: #f1f5f9;
   color: var(--brand);
 }
 
@@ -617,4 +617,3 @@
     min-width: 200px;
   }
 }
-

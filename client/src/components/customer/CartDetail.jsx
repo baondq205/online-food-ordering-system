@@ -4,6 +4,8 @@ import {
   TrashIcon,
   MinusIcon,
   StorefrontIcon,
+  ArrowRightIcon,
+  CheckIcon,
 } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 
@@ -25,56 +27,61 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
       onClick={() => onSelectCart && onSelectCart(cart.id)}
     >
       <div className="cart-card-header">
-        <div className="cart-select-radio">
-          <div className="cart-radio-circle">
-            {isSelected && <div className="cart-radio-dot" />}
+        <div className="d-flex align-items-center gap-2.5 min-w-0 flex-grow-1">
+          <div className={`cart-radio-circle ${isSelected ? "selected" : ""}`}>
+            {isSelected && <CheckIcon size={12} weight="bold" className="text-white" />}
           </div>
 
-          <div>
-            <div className="cart-restaurant-name">
-              <StorefrontIcon
-                size={20}
-                weight="fill"
-                className={isSelected ? "text-success" : "text-secondary"}
-              />
+          <div className="cart-store-icon-wrap flex-shrink-0">
+            <StorefrontIcon
+              size={18}
+              weight="fill"
+              className={isSelected ? "text-success" : "text-secondary"}
+            />
+          </div>
+
+          <div className="min-w-0 flex-grow-1">
+            <div className="cart-restaurant-name text-truncate">
               <span
-                as="Link"
-                onClick={() => navigate(`/restaurants/${cart?.restaurantId}`)}
+                role="button"
+                className="cart-restaurant-link text-dark"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/restaurants/${cart?.restaurantId}`);
+                }}
               >
-                {cart?.restaurantName || " "}
+                {cart?.restaurantName || "Quán ăn"}
               </span>
             </div>
             {cart?.restaurant?.address && (
-              <div className="cart-restaurant-meta">
+              <div className="cart-restaurant-meta text-truncate">
                 {cart.restaurant.address}
               </div>
             )}
           </div>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2 flex-shrink-0">
           {isSelected && (
             <Badge
               bg="success-subtle"
-              className="text-success border border-success-subtle px-2 py-1"
+              className="text-success border border-success-subtle px-2.5 py-1 rounded-pill d-none d-sm-inline-flex align-items-center gap-1 fw-semibold"
+              style={{ fontSize: "0.75rem" }}
             >
-              Đang chọn
+              <CheckIcon size={12} weight="bold" />
+              <span>Đang chọn</span>
             </Badge>
           )}
-          <Badge
-            bg="light"
-            text="dark"
-            className="border px-2.5 py-1.5 fw-semibold"
-          >
+          <span className="cart-badge-count">
             {cartItems.length} món
-          </Badge>
+          </span>
         </div>
       </div>
 
       {/* Mobile Cart Items Card List */}
       <div className="cart-mobile-items-list d-md-none p-3">
         {cartItems.length === 0 ? (
-          <div className="text-center py-3 text-muted small">
+          <div className="text-center py-4 text-muted small">
             Chưa có món nào trong giỏ hàng này
           </div>
         ) : (
@@ -87,63 +94,70 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
             const subTotal = itemPrice * quantity;
 
             return (
-              <div key={dishId || index} className="cart-mobile-item pb-3 mb-3 border-bottom">
-                <div className="d-flex gap-2.5 align-items-start">
-                  <Image
-                    src={dish.imageUrl || "https://placehold.co/100x100?text=Food"}
-                    alt={dish.name}
-                    className="cart-mobile-dish-thumb rounded-3"
-                    style={{ width: 64, height: 64, objectFit: "cover", flexShrink: 0 }}
-                  />
-                  <div className="flex-grow-1 min-w-0">
-                    <div className="d-flex justify-content-between align-items-start gap-1">
-                      <div className="cart-dish-title fw-bold text-dark text-truncate" style={{ fontSize: 14 }}>
-                        {dish.name}
+              <div key={dishId || index} className="cart-mobile-item">
+                <div className="d-flex gap-3 align-items-start">
+                  <div className="cart-item-img-wrapper flex-shrink-0">
+                    <Image
+                      src={dish.imageUrl || "https://placehold.co/120x120?text=Food"}
+                      alt={dish.name}
+                      className="cart-item-img"
+                    />
+                  </div>
+
+                  <div className="flex-grow-1 min-w-0 d-flex flex-column justify-content-between" style={{ minHeight: "72px" }}>
+                    <div>
+                      <div className="d-flex justify-content-between align-items-start gap-2">
+                        <div className="cart-dish-name">
+                          {dish.name}
+                        </div>
+                        <button
+                          type="button"
+                          className="cart-btn-trash"
+                          title="Xóa món này"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (onRemoveItem) onRemoveItem(cart?.id, id);
+                          }}
+                        >
+                          <TrashIcon size={15} weight="bold" />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        className="cart-remove-btn border-0 bg-transparent text-danger p-1"
-                        title="Xóa món"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (onRemoveItem) onRemoveItem(cart?.id, id);
-                        }}
-                      >
-                        <TrashIcon size={16} weight="bold" />
-                      </button>
+
+                      <div className="cart-dish-unit-price">
+                        {itemPrice.toLocaleString("vi-VN")} đ / phần
+                      </div>
                     </div>
-                    <div className="text-muted small mt-0.5">
-                      {itemPrice.toLocaleString("vi-VN")} đ
-                    </div>
-                    <div className="d-flex justify-content-between align-items-center mt-2">
+
+                    <div className="d-flex justify-content-between align-items-center mt-2.5">
                       <div
-                        className="qty-stepper"
+                        className="cart-modern-stepper"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           type="button"
-                          className="qty-btn"
+                          className="cart-stepper-btn"
                           disabled={quantity <= 1}
                           onClick={() =>
                             onUpdateQuantity &&
                             onUpdateQuantity(cart?.restaurantId, dishId, quantity - 1)
                           }
                         >
-                          <MinusIcon size={13} weight="bold" />
+                          <MinusIcon size={12} weight="bold" />
                         </button>
-                        <span className="qty-value">{quantity}</span>
+                        <span className="cart-stepper-val">{quantity}</span>
                         <button
                           type="button"
-                          className="qty-btn"
+                          className="cart-stepper-btn"
                           onClick={() =>
                             onUpdateQuantity &&
                             onUpdateQuantity(cart?.restaurantId, dishId, quantity + 1)
                           }
                         >
-                          <PlusIcon size={13} weight="bold" />
+                          <PlusIcon size={12} weight="bold" />
                         </button>
                       </div>
-                      <div className="fw-bold text-success font-monospace" style={{ fontSize: 14 }}>
+
+                      <div className="cart-dish-subtotal">
                         {subTotal.toLocaleString("vi-VN")} đ
                       </div>
                     </div>
@@ -212,12 +226,12 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
 
                     <td className="text-center">
                       <div
-                        className="qty-stepper"
+                        className="cart-modern-stepper"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           type="button"
-                          className="qty-btn"
+                          className="cart-stepper-btn"
                           disabled={quantity <= 1}
                           onClick={() =>
                             onUpdateQuantity &&
@@ -226,10 +240,10 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
                         >
                           <MinusIcon size={14} weight="bold" />
                         </button>
-                        <span className="qty-value">{quantity}</span>
+                        <span className="cart-stepper-val">{quantity}</span>
                         <button
                           type="button"
-                          className="qty-btn"
+                          className="cart-stepper-btn"
                           onClick={() =>
                             onUpdateQuantity &&
                             onUpdateQuantity(cart?.restaurantId, dishId, quantity + 1)
@@ -251,7 +265,7 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
                     <td className="text-center">
                       <button
                         type="button"
-                        className="cart-remove-btn"
+                        className="cart-btn-trash"
                         title="Xóa món này"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -270,12 +284,26 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
       </div>
 
       <div className="cart-card-bottom">
-        <span className="text-muted small">
-          Tạm tính ({cartItems.length} món):
-        </span>
-        <span className="fw-bold text-success fs-6">
-          {Number(totalPrice).toLocaleString("vi-VN")} đ
-        </span>
+        <div className="cart-bottom-left">
+          <span className="cart-bottom-label">
+            Tạm tính ({cartItems.length} món):
+          </span>
+          <span className="cart-bottom-total">
+            {Number(totalPrice).toLocaleString("vi-VN")} đ
+          </span>
+        </div>
+
+        <button
+          type="button"
+          className={`cart-btn-checkout ${isSelected ? "selected" : ""}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (onSelectCart) onSelectCart(cart.id);
+          }}
+        >
+          <span>{isSelected ? "Thanh toán đơn này" : "Chọn đặt quán này"}</span>
+          <ArrowRightIcon size={15} weight="bold" />
+        </button>
       </div>
     </div>
   );

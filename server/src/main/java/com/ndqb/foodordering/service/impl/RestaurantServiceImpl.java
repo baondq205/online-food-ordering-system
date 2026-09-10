@@ -113,12 +113,10 @@ public class RestaurantServiceImpl implements RestaurantService {
             if (request.getAddress() != null && !request.getAddress().isBlank()) {
                 restaurant.setAddress(request.getAddress().trim());
             }
-            if (request.getLatitude() != null) {
-                restaurant.setLatitude(request.getLatitude());
-            }
-            if (request.getLongitude() != null) {
-                restaurant.setLongitude(request.getLongitude());
-            }
+            restaurant.setLatitude(request.getLatitude());
+
+            restaurant.setLongitude(request.getLongitude());
+
             if (request.getIsOpen() != null) {
                 restaurant.setIsOpen(request.getIsOpen());
             }

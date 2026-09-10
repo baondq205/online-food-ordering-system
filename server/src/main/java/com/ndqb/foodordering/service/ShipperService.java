@@ -2,6 +2,7 @@ package com.ndqb.foodordering.service;
 
 import com.ndqb.foodordering.dto.request.ShipperRequest;
 import com.ndqb.foodordering.dto.response.ShipperResponse;
+import com.ndqb.foodordering.dto.response.ShipperIncomeResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -12,5 +13,6 @@ public interface ShipperService {
     void updateLocation(Long shipperId, double latitude, double longitude);
     List<Long> findNearByAvailableShippers(double restaurantLatitude, double restaurantLongitude, double radiusKm);
     ShipperResponse updateStatus(Long shipperId, String status);
+    ShipperIncomeResponse getIncome(String username);
     ShipperResponse getCurrentShipper(String username);
 }

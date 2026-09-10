@@ -17,4 +17,7 @@ public class OrderRequest {
     private BigDecimal deliveryDistance;
     private Long voucherId;
     private String paymentMethod;
+    private String deliveryAddress;
+    private BigDecimal deliveryLatitude;
+    private BigDecimal deliveryLongitude;
 }

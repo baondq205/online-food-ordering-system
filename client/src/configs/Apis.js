@@ -138,6 +138,9 @@ export const PERMISSION_ENDPOINTS = {
 
 export const DISH_ENDPOINTS = {
   DISHES: "/dishes/public",
+  CREATE: "/dishes",
+  UPDATE: (id) => `/dishes/${id}`,
+  DELETE: (id) => `/dishes/${id}`,
   DISH: (id) => `/dishes/${id}/public`,
   REVIEWS: (id) => `/dishes/${id}/reviews`,
   FAVORITES: (id) => `/dishes/${id}/favorites`,
@@ -180,6 +183,7 @@ export const RESTAURANT_ENDPOINTS = {
 export const SHIPPER_ENDPOINTS = {
   BASE: "/shippers",
   ME: "/shippers/me",
+  INCOME: "/shippers/me/income",
   UPDATE_LOCATION: "/shippers/location",
   STATUS: "/shippers/status",
 };
@@ -227,5 +231,5 @@ export const WALLET_ENDPOINTS = {
   GET_WALLET: "/wallets",
   GET_TRANSACTIONS: "/wallets/transactions",
   TOPUP_VNPAY: "/payments/vnpay/wallet-topups",
+  PAY_INVOICE: (invoiceId) => `/wallets/payment/${invoiceId}`,
 };
-

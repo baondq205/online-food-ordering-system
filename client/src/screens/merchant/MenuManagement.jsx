@@ -31,7 +31,10 @@ import {
   TagIcon,
   ListDashesIcon,
   SquaresFourIcon,
+  PlusIcon,
+  PlusCircleIcon,
 } from "@phosphor-icons/react";
+import CustomButton from "../../components/CustomButton";
 import { PageHeader, AddButton, EmptyState } from "../admin/AdminComponents";
 import { useToast } from "../../contexts/ToastContext";
 import { useConfirm } from "../../contexts/ConfirmContext";
@@ -366,7 +369,7 @@ export default function MenuManagement() {
     if (!isConfirmed) return;
 
     try {
-      await authApis.delete(DISH_ENDPOINTS.DISH(dish.id));
+      await authApis.delete(DISH_ENDPOINTS.DELETE(dish.id));
       setDishes((prev) => prev.filter((d) => d.id !== dish.id));
       showToast("Đã xóa món ăn thành công", "success", "Thông báo");
     } catch (error) {
@@ -375,15 +378,75 @@ export default function MenuManagement() {
     }
   };
 
+  const handleToggleAvailability = async (dishOrId) => {
+    const dishId = typeof dishOrId === "object" ? dishOrId.id : dishOrId;
+    const targetDish = dishes.find((d) => d.id === dishId);
+    if (!targetDish) return;
+
+    const nextStatus = !targetDish.isAvailable;
+
+    // Cập nhật giao diện tức thì (Optimistic UI)
+    setDishes((prev) =>
+      prev.map((d) =>
+        d.id === dishId ? { ...d, isAvailable: nextStatus } : d,
+      ),
+    );
+
+    try {
+      const formData = new FormData();
+      formData.append("name", targetDish.name);
+      formData.append("price", targetDish.price);
+      formData.append("categoryId", targetDish.categoryId || targetDish.category?.id || "");
+      formData.append("description", targetDish.description || "");
+      formData.append("isAvailable", nextStatus);
+
+      await authApis.put(DISH_ENDPOINTS.UPDATE(dishId), formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      showToast(
+        `"${targetDish.name}" đã chuyển sang: ${nextStatus ? "Đang bán" : "Tạm hết"}`,
+        "success",
+        "Trạng thái món",
+      );
+    } catch (error) {
+      // Hoàn tác nếu lỗi
+      setDishes((prev) =>
+        prev.map((d) =>
+          d.id === dishId ? { ...d, isAvailable: !nextStatus } : d,
+        ),
+      );
+      showToast(
+        `Đổi trạng thái thất bại: ${error?.response?.data?.error || error.message}`,
+        "danger",
+        "Lỗi thao tác",
+      );
+    }
+  };
+
   return (
     <div className="menu-management admin-container">
-      <PageHeader title="Quản lý thực đơn" />
+      <PageHeader
+        title="Quản lý thực đơn"
+        actions={
+          <CustomButton
+            variant="primary"
+            size="md"
+            icon={PlusCircleIcon}
+            onClick={handleOpenCreateDish}
+            className="menu-header-add-btn"
+          >
+            Thêm món mới
+          </CustomButton>
+        }
+      />
 
       <div className="menu-layout">
         <CategoryPanel
           categories={categories}
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
+          dishesCount={dishes.length}
           onSave={handleSaveCategory}
           onUpdate={handleUpdateCategory}
           onDelete={handleDeleteCategory}
@@ -391,20 +454,18 @@ export default function MenuManagement() {
 
         <div className="dishes-panel">
           <div className="dishes-toolbar">
-            <div className="d-flex gap-3">
-              <div>
-                <SearchInput
-                  value={searchName}
-                  onChange={setSearchName}
-                  placeholder={"Tìm tên món ăn..."}
-                />
-              </div>
+            <div className="dishes-filter-group">
+              <SearchInput
+                value={searchName}
+                onChange={setSearchName}
+                placeholder={"Tìm tên món ăn..."}
+              />
 
               <SelectFilter
                 value={availabilityFilter}
                 options={AVAILABILITY_OPTIONS}
                 onChange={setAvailabilityFilter}
-                placeholder={"Tất cả"}
+                placeholder={"Tất cả trạng thái"}
               />
             </div>
 
@@ -457,26 +518,28 @@ export default function MenuManagement() {
               description="Thử thay đổi từ khóa tìm kiếm, bộ lọc trạng thái hoặc thêm món ăn mới vào danh mục này."
             />
           ) : viewMode === "grid" ? (
-            <Row className="g-3">
-              {dishes.map((dish) => (
-                <Col key={dish.id} xs={12} sm={6} lg={4} xl={4}>
-                  <DishViewCard
-                    dish={dish}
-                    onClickView={() => setDetailModal({ show: true, dish })}
-                    onClickEdit={() => handleOpenEditDish(dish)}
-                    onClickDelete={() => handleDeleteDish(dish)}
-                    onToggleStatus={() => handleToggleAvailability(dish.id)}
-                  />
-                </Col>
-              ))}
-              <div>
+            <>
+              <Row className="g-3">
+                {dishes.map((dish) => (
+                  <Col key={dish.id} xs={12} sm={6} lg={4} xl={4}>
+                    <DishViewCard
+                      dish={dish}
+                      onClickView={() => setDetailModal({ show: true, dish })}
+                      onClickEdit={() => handleOpenEditDish(dish)}
+                      onClickDelete={() => handleDeleteDish(dish)}
+                      onToggleStatus={() => handleToggleAvailability(dish.id)}
+                    />
+                  </Col>
+                ))}
+              </Row>
+              <div className="menu-pagination-wrap">
                 <Pagination
                   page={currentPage}
                   totalPages={totalPages}
                   onPageChange={(newPage) => setCurrentPage(newPage)}
                 />
               </div>
-            </Row>
+            </>
           ) : (
             <div className="data-table-wrap table-panel">
               <DishViewTable
@@ -486,6 +549,13 @@ export default function MenuManagement() {
                 onClickDelete={(dish) => handleDeleteDish(dish)}
                 onToggleStatus={(dishId) => handleToggleAvailability(dishId)}
               />
+              <div className="menu-pagination-wrap">
+                <Pagination
+                  page={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={(newPage) => setCurrentPage(newPage)}
+                />
+              </div>
             </div>
           )}
         </div>
@@ -690,6 +760,18 @@ export default function MenuManagement() {
         onEdit={(dish) => handleOpenEditDish(dish)}
         editLabel="Chỉnh sửa món này"
       />
+
+      {/* Mobile Floating Action Button (FAB) */}
+      <button
+        type="button"
+        className="merchant-mobile-fab d-flex d-md-none"
+        onClick={handleOpenCreateDish}
+        title="Thêm món ăn mới"
+        aria-label="Thêm món ăn mới"
+      >
+        <PlusIcon size={22} weight="bold" />
+        <span>Thêm món</span>
+      </button>
     </div>
   );
 }

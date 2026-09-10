@@ -16,5 +16,7 @@ public interface InvoiceService {
 
     InvoiceResponse changePaymentMethod(Long invoiceId, String paymentMethod);
 
-    InvoiceResponse payInvoice(Long invoiceId);
+    void payInvoice(Long invoiceId);
+
+    void deleteInvoice(Long invoiceId);
 }

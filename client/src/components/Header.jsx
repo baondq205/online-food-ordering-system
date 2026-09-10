@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button, Container, Image, Nav, Navbar, Offcanvas } from "react-bootstrap";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import brandLogo from "../assets/bf-foods-logo.jpg";
+import brandLogo from "../assets/bf-food-logo.svg";
 import "./Header.css";
 import {
   BasketIcon,

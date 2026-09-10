@@ -3,12 +3,13 @@ import { Eye, EyeSlash } from "@phosphor-icons/react";
 import { Alert, Button, Form, Image, Spinner } from "react-bootstrap";
 import Cookies from "js-cookie";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import brandLogo from "../../assets/bf-foods-logo.jpg";
+import brandLogo from "../../assets/bf-food-logo.svg";
 import { api, authApis, USER_ENDPOINTS } from "../../configs/Apis";
 import "./style/Login.css";
 import MySpinner from "../../components/MySpinner";
 import { useMyUser } from "../../contexts/MyUserContext";
 import CustomButton from "../../components/CustomButton";
+import { getRedirectPathByRole } from "../../utils/roleUtils";
 
 function Login() {
   const navigate = useNavigate();
@@ -18,6 +19,8 @@ function Login() {
   const [error, setError] = useState("");
 
   const { dispatch } = useMyUser();
+
+  const redirectPath = location.state?.from || "/";
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -52,8 +55,9 @@ function Login() {
         console.error("userData bị rỗng, không thể lưu!");
       }
 
-      const destination = location.state?.from?.pathname ?? "/";
-      navigate(destination, { replace: true });
+      const path = getRedirectPathByRole(userData.roles);
+      navigate(path, { replace: true });
+
     } catch (requestError) {
       const status = requestError.response?.status;
       const apiMessage = requestError.response?.data?.message;

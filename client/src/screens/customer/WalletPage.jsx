@@ -71,7 +71,7 @@ const TRANSACTION_TYPE_META = {
   },
 };
 
-export default function WalletPage() {
+export default function WalletPage({ embedded = false }) {
   const [searchParams] = useSearchParams();
   const showToast = useToast();
   const { user } = useMyUser();
@@ -181,20 +181,22 @@ export default function WalletPage() {
   }, [transactions]);
 
   return (
-    <div className="d-flex flex-column min-vh-100">
-      <Header />
+    <div className={embedded ? "admin-container" : "d-flex flex-column min-vh-100"}>
+      {!embedded && <Header />}
 
-      <main className="wallet-page-wrapper flex-grow-1">
+      <main className={`wallet-page-wrapper ${embedded ? "" : "flex-grow-1"}`}>
         <Container className="wallet-container">
           {/* Breadcrumb navigation */}
-          <div className="d-flex align-items-center gap-2 mb-3 text-muted small">
-            <Link to="/" className="text-decoration-none text-muted d-flex align-items-center gap-1">
-              <HouseIcon size={16} />
-              <span>Trang chủ</span>
-            </Link>
-            <span>/</span>
-            <span className="text-dark fw-semibold">Ví BUFU</span>
-          </div>
+          {!embedded && (
+            <div className="d-flex align-items-center gap-2 mb-3 text-muted small">
+              <Link to="/" className="text-decoration-none text-muted d-flex align-items-center gap-1">
+                <HouseIcon size={16} />
+                <span>Trang chủ</span>
+              </Link>
+              <span>/</span>
+              <span className="text-dark fw-semibold">Ví BUFU</span>
+            </div>
+          )}
 
           {/* Hero Balance Card */}
           <div className="wallet-hero-card">
@@ -401,7 +403,7 @@ export default function WalletPage() {
         onTopUpSuccess={handleRefresh}
       />
 
-      <Footer />
+      {!embedded && <Footer />}
     </div>
   );
 }

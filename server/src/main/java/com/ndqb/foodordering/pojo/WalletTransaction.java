@@ -24,7 +24,7 @@ public class WalletTransaction {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "type", columnDefinition = "transaction_type not null")
+    @Column(name = "type", nullable = false, columnDefinition = "transaction_type")
     private TransactionType type;
 
     @ColumnDefault("CURRENT_TIMESTAMP")
@@ -33,7 +33,7 @@ public class WalletTransaction {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "status", columnDefinition = "transaction_status not null")
+    @Column(name = "status", nullable = false, columnDefinition = "transaction_status")
     private TransactionStatus status;
 
     @Column(name = "amount", nullable = false, precision = 15)
