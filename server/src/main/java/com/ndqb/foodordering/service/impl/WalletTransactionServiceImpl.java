@@ -4,6 +4,7 @@ import com.ndqb.foodordering.dto.response.WalletTransactionResponse;
 import com.ndqb.foodordering.enums.TransactionStatus;
 import com.ndqb.foodordering.enums.TransactionType;
 import com.ndqb.foodordering.exception.InsufficientBalanceException;
+import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.WalletTransactionMapper;
 import com.ndqb.foodordering.pojo.Wallet;
 import com.ndqb.foodordering.pojo.WalletTransaction;
@@ -20,7 +21,7 @@ import java.math.BigDecimal;
 @Service
 @RequiredArgsConstructor
 public class WalletTransactionServiceImpl implements WalletTransactionService {
-    private final WalletService walletService;
+
     private final WalletRepository walletRepository;
     private final WalletTransactionRepository walletTransactionRepository;
     private final WalletTransactionMapper walletTransactionMapper;
@@ -28,7 +29,9 @@ public class WalletTransactionServiceImpl implements WalletTransactionService {
     @Override
     @Transactional
     public WalletTransactionResponse createWalletTransaction(Long walletId, BigDecimal amount, TransactionType type) {
-        Wallet wallet = walletService.getWalletById(walletId);
+        Wallet wallet =  walletRepository.findById(walletId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ví không tồn tại"));
+
         BigDecimal currentBalance = wallet.getBalance() != null ? wallet.getBalance() : BigDecimal.ZERO;
         BigDecimal newBalance = this.updateBalance(type, wallet, amount);
         walletRepository.save(wallet);

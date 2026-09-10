@@ -62,13 +62,18 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     @Transactional
-    public InvoiceResponse payInvoice(Long invoiceId) {
+    public void payInvoice(Long invoiceId) {
         Invoice invoice = this.getInvoiceById(invoiceId);
         if (invoice.getPaymentStatus().equals(PaymentStatus.PAID)){
             throw new IllegalArgumentException("Hóa được đã thanh toán rồi");
         }
         invoice.setPaymentStatus(PaymentStatus.PAID);
         invoice.setPaidAt(LocalDateTime.now());
-        return invoiceMapper.toResponse(invoice);
+    }
+
+    @Override
+    @Transactional
+    public void deleteInvoice(Long invoiceId) {
+        invoiceRepository.deleteById(invoiceId);
     }
 }

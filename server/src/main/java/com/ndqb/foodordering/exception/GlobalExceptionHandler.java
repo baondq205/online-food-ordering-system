@@ -178,4 +178,12 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
                         "Lỗi tham số không hợp lệ", ex.getMessage()));
     }
+
+    @ExceptionHandler(DeliveryDistanceNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDeliveryDistanceNotSupportedException(DeliveryDistanceNotSupportedException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(),
+                        "Khoảng cách giao hàng không hợp lệ", ex.getMessage()));
+    }
 }

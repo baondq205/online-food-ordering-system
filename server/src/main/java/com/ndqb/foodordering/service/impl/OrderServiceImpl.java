@@ -2,12 +2,16 @@ package com.ndqb.foodordering.service.impl;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
+import com.ndqb.foodordering.dto.response.RouteResult;
 import com.ndqb.foodordering.enums.PaymentMethod;
 import com.ndqb.foodordering.enums.PaymentStatus;
 import com.ndqb.foodordering.enums.TransactionType;
+import com.ndqb.foodordering.exception.*;
 import com.ndqb.foodordering.pojo.*;
 import com.ndqb.foodordering.repository.specification.OrderSpecification;
 import com.ndqb.foodordering.service.*;
@@ -20,11 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ndqb.foodordering.dto.request.OrderRequest;
 import com.ndqb.foodordering.dto.response.OrderResponse;
 import com.ndqb.foodordering.enums.OrderStatus;
-import com.ndqb.foodordering.exception.ForbiddenExcepition;
-import com.ndqb.foodordering.exception.OrderCancellationException;
-import com.ndqb.foodordering.exception.OrderNotCompleteException;
-import com.ndqb.foodordering.exception.OrderNotFoundException;
-import com.ndqb.foodordering.exception.ResourceNotFoundException;
 import com.ndqb.foodordering.mapper.OrderMapper;
 import com.ndqb.foodordering.repository.DeliveryPricingRepository;
 import com.ndqb.foodordering.repository.InvoiceRepository;
@@ -53,6 +52,9 @@ public class OrderServiceImpl implements OrderService {
     private final SimpMessagingTemplate messagingTemplate;
     private final WalletService walletService;
     private final WalletTransactionService walletTransactionService;
+    private final MapboxService mapboxService;
+    private final RestaurantService restaurantService;
+    private final SimpMessagingTemplate simpMessagingTemplate;
 
     @Override
     @Transactional(readOnly = true)
@@ -83,7 +85,6 @@ public class OrderServiceImpl implements OrderService {
         }
 
 
-
         Order order = new Order();
         order.setCustomer(customer);
 
@@ -97,26 +98,21 @@ public class OrderServiceImpl implements OrderService {
         order.setDeliveryFee(calculateDeliveryFee(request.getDeliveryDistance()));
         order.setOrderedAt(LocalDateTime.now());
 
-
-        PaymentMethod paymentMethod = PaymentMethod.COD;
-        if (request.getPaymentMethod() != null && !request.getPaymentMethod().isBlank()) {
-            try {
-                paymentMethod = PaymentMethod.valueOf(request.getPaymentMethod().toUpperCase());
-            } catch (IllegalArgumentException e) {
-                paymentMethod = PaymentMethod.COD;
-            }
-        }
+        PaymentMethod paymentMethod = PaymentMethod.valueOf(request.getPaymentMethod().toUpperCase());
 
         if (paymentMethod.equals(PaymentMethod.COD)) {
             order.setStatus(OrderStatus.CONFIRMED);
+
         } else {
             order.setStatus(OrderStatus.PENDING);
         }
 
+        this.validateDeliveryDistance(request, cart);
+
         order = orderRepository.saveAndFlush(order);
 
         if (paymentMethod.equals(PaymentMethod.COD)) {
-            triggerShipperAssignment(order);
+            assignShipperAndNotifyForMerchat(order);
         }
 
         BigDecimal orderFee = this.calculateOrderFee(orderDetails);
@@ -136,23 +132,6 @@ public class OrderServiceImpl implements OrderService {
         orderResponse.setPaymentMethod(paymentMethod);
 
         return orderResponse;
-    }
-
-    private BigDecimal calculateOrderFee(List<OrderDetail> orderDetails) {
-        return orderDetails.stream()
-                .map(item -> item.getDish().getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    private BigDecimal calculateDeliveryFee(BigDecimal distance) {
-        DeliveryPricing deliveryPricing = deliveryPricingRepository.findByIsActive(true)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giá giao hàng"));
-        if (distance == null || distance.compareTo(deliveryPricing.getBaseDistance()) <= 0) {
-            return deliveryPricing.getBaseFee();
-        }
-        return deliveryPricing.getBaseFee()
-                .add(distance.subtract(deliveryPricing.getBaseDistance())
-                        .multiply(deliveryPricing.getPricePerKm()));
     }
 
     @Override
@@ -181,14 +160,54 @@ public class OrderServiceImpl implements OrderService {
         return orderMapper.toResponse(orderRepository.save(order));
     }
 
+    private void assignShipperAndNotifyForMerchat(Order order) {
+        this.triggerShipperAssignment(order);
+        Long merchantId = getMerchantId(order);
+        this.notifyNewOrderForMerchant(merchantId, order.getId());
+    }
+
+    private Long getMerchantId(Order order) {
+        return order.getOrderDetails().getFirst().getDish().getCategory().getRestaurant().getOwner().getId();
+    }
+
+    private void validateDeliveryDistance(OrderRequest request, Cart cart) {
+        Restaurant restaurant = restaurantService.getRestaurantById(cart.getRestaurant().getId());
+
+        RouteResult routeResult = mapboxService.
+                directions(request.getDeliveryLongitude().doubleValue(), request.getDeliveryLatitude().doubleValue(),
+                        restaurant.getLongitude().doubleValue(), restaurant.getLatitude().doubleValue());
+
+        if (routeResult.distanceKm() > 5) {
+            throw new DeliveryDistanceNotSupportedException("Khoảng cách giao hàng vượt quá 5km");
+        }
+    }
+
+    private BigDecimal calculateOrderFee(List<OrderDetail> orderDetails) {
+        return orderDetails.stream()
+                .map(item -> item.getDish().getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private BigDecimal calculateDeliveryFee(BigDecimal distance) {
+        DeliveryPricing deliveryPricing = deliveryPricingRepository.findByIsActive(true)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giá giao hàng"));
+        if (distance == null || distance.compareTo(deliveryPricing.getBaseDistance()) <= 0) {
+            return deliveryPricing.getBaseFee();
+        }
+        return deliveryPricing.getBaseFee()
+                .add(distance.subtract(deliveryPricing.getBaseDistance())
+                        .multiply(deliveryPricing.getPricePerKm()));
+    }
+
     private void refundOrderFee(Long customerId, Invoice invoice) {
         Wallet wallet = walletService.getWalletByUserId(customerId);
         walletTransactionService.createWalletTransaction(wallet.getId(), invoice.getAmount(),
                 TransactionType.TRANSFER_IN);
+        invoiceService.deleteInvoice(invoice.getId());
     }
 
     private Boolean validateOrder(Long customerId, Order order) {
-        return order.getCustomer().getId() == customerId;
+        return Objects.equals(order.getCustomer().getId(), customerId);
     }
 
     private Boolean checkStatusOrder(Order order) {
@@ -204,12 +223,15 @@ public class OrderServiceImpl implements OrderService {
         order.setStatus(status);
 
         if ((status == OrderStatus.CONFIRMED || status == OrderStatus.PREPARING) && order.getShipper() == null) {
-            triggerShipperAssignment(order);
+            this.assignShipperAndNotifyForMerchat(order);
         }
 
         if (status == OrderStatus.COMPLETED) {
             order.setDeliveredAt(LocalDateTime.now());
+            updateIncomeMerchant(order);
+            updateIncomeShipper(order);
         }
+
         Order savedOrder = orderRepository.save(order);
         OrderResponse response = getOrderResponse(orderId, savedOrder);
         try {
@@ -224,6 +246,19 @@ public class OrderServiceImpl implements OrderService {
         return response;
     }
 
+    private void updateIncomeShipper(Order order) {
+        Long shipperId = order.getShipper().getId();
+        BigDecimal income = order.getDeliveryFee();
+        walletService.updateBalance(shipperId, income, TransactionType.TRANSFER_IN);
+    }
+
+    private void updateIncomeMerchant(Order order) {
+        Long merchatId = this.getMerchantId(order);
+        walletService.updateBalance(merchatId,
+                invoiceService.getInvoiceByOrderId(order.getId()).getAmount(),
+                TransactionType.TRANSFER_IN);
+    }
+
     private OrderResponse getOrderResponse(Long orderId, Order savedOrder) {
         OrderResponse response = orderMapper.toResponse(savedOrder);
         if (savedOrder.getOrderDetails() != null) {
@@ -233,6 +268,7 @@ public class OrderServiceImpl implements OrderService {
             response.setInvoiceId(invoice.getId());
             response.setPaymentMethod(invoice.getPaymentMethod());
         });
+
         return response;
     }
 
@@ -248,11 +284,13 @@ public class OrderServiceImpl implements OrderService {
         if (order.getShipper() != null) {
             return;
         }
+
         if (order.getOrderDetails() != null && !order.getOrderDetails().isEmpty()) {
-            OrderDetail firstDetail = order.getOrderDetails().get(0);
+            OrderDetail firstDetail = order.getOrderDetails().getFirst();
+
             if (firstDetail.getDish() != null && firstDetail.getDish().getCategory() != null) {
                 Restaurant restaurant = firstDetail.getDish().getCategory().getRestaurant();
-                if (restaurant != null && restaurant.getLatitude() != null && restaurant.getLongitude() != null) {
+                if (restaurant != null) {
                     double lat = restaurant.getLatitude().doubleValue();
                     double lng = restaurant.getLongitude().doubleValue();
 
@@ -260,14 +298,25 @@ public class OrderServiceImpl implements OrderService {
                     if (nearbyShipperIds.isEmpty()) {
                         nearbyShipperIds = shipperService.findNearByAvailableShippers(lat, lng, 5.0);
                     }
-                    if (nearbyShipperIds.isEmpty()) {
-                        nearbyShipperIds = shipperService.findNearByAvailableShippers(lat, lng, 15.0);
-                    }
+
                     orderAssignmentService.initiateShipperAssignment(order.getId(), nearbyShipperIds);
                     return;
                 }
             }
         }
+
         orderAssignmentService.initiateShipperAssignment(order.getId(), List.of());
     }
+
+    private void notifyNewOrderForMerchant(Long merchantId, Long orderId) {
+         Map<String, Object> payload = new HashMap<>();
+         payload.put("merchantId", merchantId);
+         payload.put("orderId", orderId);
+         payload.put("type", "NEW_ORDER");
+         payload.put("message", "Bạn có một đơn hàng mới, chuẩn bị món ngay!");
+
+         System.out.println(">>> [WebSocket Server] Đã gửi thông báo đơn hàng mới #" + orderId + " tới /topic/merchant/" + merchantId);
+         messagingTemplate.convertAndSend("/topic/merchant/" + merchantId, (Object) payload);
+    }
+
 }

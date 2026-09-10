@@ -5,6 +5,7 @@ import java.security.Principal;
 import com.ndqb.foodordering.dto.request.ShipperRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.ShipperResponse;
+import com.ndqb.foodordering.dto.response.ShipperIncomeResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -60,5 +61,11 @@ public class ShipperController {
     public ApiResponse<ShipperResponse> getMyProfile(Principal principal) {
         return ApiResponse.success("Lấy thông tin shipper thành công",
                 shipperService.getCurrentShipper(principal.getName()));
+    }
+
+    @GetMapping("/me/income")
+    public ApiResponse<ShipperIncomeResponse> getMyIncome(Principal principal) {
+        return ApiResponse.success("Lấy thu nhập shipper thành công",
+                shipperService.getIncome(principal.getName()));
     }
 }
