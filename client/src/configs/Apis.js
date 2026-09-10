@@ -115,7 +115,7 @@ export const endpoint = {
 export const USER_ENDPOINTS = {
   BASE: "users",
   LOGIN: "/auth/login",
-  CREATE: "/auth/register",
+  REGISTER: "/auth/register",
   PROFILE: "users/profile",
   UPDATE: (id) => `/users/${id}`,
   SET_ROLE: (id) => `/users/${id}/set-role`,
