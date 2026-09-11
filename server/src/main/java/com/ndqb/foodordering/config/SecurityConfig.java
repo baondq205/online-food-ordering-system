@@ -45,7 +45,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**",
-                                "/api/mapbox/**", "/ws/**", "/api/payments/vnpay/ipn",
+                                "/api/mapbox/**", "/ws", "/ws/**", "/api/payments/vnpay/ipn",
                                 "/api/payments/vnpay/payment-return", "/**/public")
                         .permitAll()
                         .anyRequest().authenticated())
@@ -60,9 +60,10 @@ public class SecurityConfig {
 
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(List.of("http://localhost:5173",
-                                            "http://127.0.0.1:5173",
-                                            "https://bffoods.vercel.app"));
+        config.setAllowedOriginPatterns(List.of("http://localhost:5173",
+                                                "http://127.0.0.1:5173",
+                                                "https://bffoods.vercel.app",
+                                                "https://*.vercel.app"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         config.setExposedHeaders(List.of("Authorization"));
