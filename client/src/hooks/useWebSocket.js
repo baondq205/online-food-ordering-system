@@ -2,7 +2,25 @@ import { useEffect, useRef, useCallback } from "react";
 import { Client } from "@stomp/stompjs";
 import Cookies from "js-cookie";
 
-const WS_URL = "ws://localhost:8080/ws";
+const getWebSocketUrl = () => {
+  if (import.meta.env.VITE_WS_URL) {
+    return import.meta.env.VITE_WS_URL;
+  }
+  const apiUrl = import.meta.env.VITE_API_URL;
+  if (apiUrl) {
+    try {
+      const url = new URL(apiUrl);
+      const protocol = url.protocol === "https:" ? "wss:" : "ws:";
+      return `${protocol}//${url.host}/ws`;
+    } catch (e) {
+      console.error("Invalid VITE_API_URL for WebSocket derivation:", e);
+    }
+  }
+  return "ws://localhost:8080/ws";
+};
+
+const WS_URL = getWebSocketUrl();
+
 
 /**
  * Custom hook kết nối WebSocket STOMP.
