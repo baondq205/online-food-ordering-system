@@ -622,12 +622,12 @@ export default function ShipperDashboard() {
               <MotorcycleIcon size={20} weight="fill" />
             </div>
             <div>
-              <div className="brand-title">BF Shippers v1.0</div>
+              <div className="brand-title">BF Shippers</div>
               <div className="brand-sub">Bảng điều khiển tài xế</div>
             </div>
           </div>
 
-          <div className="nav-tabs-pill">
+          <div className="nav-tabs-pill shipper-desktop-nav-tabs">
             <button
               type="button"
               className={`tab-btn ${activeTab === "dispatch" ? "active" : ""}`}
@@ -1657,6 +1657,49 @@ export default function ShipperDashboard() {
           userRole="SHIPPER"
         />
       )}
+
+      {/* Mobile Bottom Navigation Bar - Cố định dưới đáy màn hình cho điện thoại */}
+      <nav className="shipper-mobile-bottom-nav" aria-label="Điều hướng Shipper Mobile">
+        <button
+          type="button"
+          className={`mobile-tab-btn ${activeTab === "dispatch" ? "active" : ""}`}
+          onClick={() => setActiveTab("dispatch")}
+        >
+          <div className="tab-icon-wrap">
+            <MotorcycleIcon
+              size={22}
+              weight={activeTab === "dispatch" ? "fill" : "regular"}
+            />
+            {activeOrder && <span className="tab-badge-dot" />}
+          </div>
+          <span>Nhận đơn</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-tab-btn ${activeTab === "reviews" ? "active" : ""}`}
+          onClick={() => setActiveTab("reviews")}
+        >
+          <StarIcon
+            size={22}
+            weight={activeTab === "reviews" ? "fill" : "regular"}
+          />
+          <span>Đánh giá ({ratingSummary.totalRatings})</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-tab-btn ${activeTab === "profile" ? "active" : ""}`}
+          onClick={() => {
+            setActiveTab("profile");
+            setProfileMsg({ type: "", text: "" });
+          }}
+        >
+          <UserIcon
+            size={22}
+            weight={activeTab === "profile" ? "fill" : "regular"}
+          />
+          <span>Hồ sơ</span>
+        </button>
+      </nav>
     </div>
   );
 }

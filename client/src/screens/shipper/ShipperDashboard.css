@@ -108,6 +108,14 @@
   gap: 2px;
 }
 
+.shipper-desktop-nav-tabs {
+  display: flex;
+}
+
+.shipper-mobile-bottom-nav {
+  display: none;
+}
+
 .tab-btn {
   display: inline-flex;
   align-items: center;
@@ -1662,30 +1670,37 @@
     flex-shrink: 0;
   }
 
-  /* ── Native-Style Fixed Mobile Bottom Navigation Bar ── */
-  .nav-tabs-pill {
-    position: fixed;
-    top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    z-index: 999;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid var(--sp-border);
-    border-radius: 0;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-    margin: 0;
-    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
-    display: flex;
-    justify-content: space-around;
-    gap: 4px;
-    box-sizing: border-box;
+  /* ── Ẩn thanh tab ở header trên mobile ── */
+  .shipper-desktop-nav-tabs {
+    display: none !important;
   }
 
-  .tab-btn {
+  /* ── Thanh điều hướng cố định dưới đáy màn hình điện thoại ── */
+  .shipper-mobile-bottom-nav {
+    display: flex !important;
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 100% !important;
+    z-index: 9999 !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--sp-border) !important;
+    border-radius: 0 !important;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: 0 !important;
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08) !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    gap: 4px !important;
+    box-sizing: border-box !important;
+  }
+
+  .shipper-mobile-bottom-nav .mobile-tab-btn {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -1699,20 +1714,22 @@
     color: var(--sp-text-secondary);
     min-height: 48px;
     background: transparent;
+    border: none;
+    cursor: pointer;
     transition: all 0.15s ease;
   }
 
-  .tab-btn svg {
+  .shipper-mobile-bottom-nav .mobile-tab-btn svg {
     font-size: 20px !important;
   }
 
-  .tab-btn.active {
+  .shipper-mobile-bottom-nav .mobile-tab-btn.active {
     background: var(--sp-emerald-light);
     color: var(--sp-emerald);
     box-shadow: none;
   }
 
-  .tab-badge-dot {
+  .shipper-mobile-bottom-nav .tab-badge-dot {
     top: -1px;
     right: -4px;
   }

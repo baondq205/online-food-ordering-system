@@ -1,8 +1,8 @@
 const ROLE_PRIORITY_MAP = [
     { role: "ADMIN", path: "/admin" },
     { role: "MERCHANT", path: "/merchant" },
-    { role: "CUSTOMER", path: "/" },
     { role: "SHIPPER", path: "/shipper" },
+    { role: "CUSTOMER", path: "/" },
 ];
 
 export const getRedirectPathByRole = (roles = []) => {
