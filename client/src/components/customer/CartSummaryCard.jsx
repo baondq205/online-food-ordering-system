@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Badge, Spinner, Form } from "react-bootstrap";
+import { Alert, Badge, Spinner, Form } from "react-bootstrap";
 import {
   ReceiptIcon,
   StorefrontIcon,
@@ -13,6 +13,8 @@ import CustomButton from "../CustomButton";
 import AddressSearchInput from "../AddressSearchInput";
 import PaymentMethodSelector from "./PaymentMethodSelector";
 
+const MAX_DELIVERY_DISTANCE_KM = 5;
+
 function CartSummaryCard({
   selectedCart,
   onOrder,
@@ -23,6 +25,7 @@ function CartSummaryCard({
   const [deliveryCoords, setDeliveryCoords] = useState(null);
   const [deliveryDistance, setDeliveryDistance] = useState(0);
   const [deliveryFee, setDeliveryFee] = useState(0);
+  const [distanceError, setDistanceError] = useState("");
   const [distanceLoading, setDistanceLoading] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [showDishesList, setShowDishesList] = useState(false);
@@ -44,6 +47,7 @@ function CartSummaryCard({
       if (!deliveryCoords) {
         setDeliveryDistance(0);
         setDeliveryFee(0);
+        setDistanceError("");
         return;
       }
 
@@ -70,6 +74,15 @@ function CartSummaryCard({
         const roundedDist = Math.round(distKm * 10) / 10;
         setDeliveryDistance(roundedDist);
 
+        if (distKm > MAX_DELIVERY_DISTANCE_KM) {
+          setDeliveryFee(0);
+          setDistanceError(
+            `Địa chỉ giao hàng vượt quá ${MAX_DELIVERY_DISTANCE_KM} km.`,
+          );
+          return;
+        }
+
+        setDistanceError("");
         const fee = Math.max(10000, Math.round((distKm * 5000) / 1000) * 1000);
         setDeliveryFee(fee);
       } catch (err) {
@@ -97,7 +110,7 @@ function CartSummaryCard({
   };
 
   const handleCheckout = () => {
-    if (!selectedCart) return;
+    if (!selectedCart || distanceLoading || distanceError) return;
     if (onOrder) {
       onOrder({
         cartId: selectedCart.id,
@@ -241,6 +254,11 @@ function CartSummaryCard({
             )}
           </div>
         </div>
+        {distanceError && (
+          <Alert variant="danger" className="mt-2 mb-0 py-2 small" role="alert">
+            {distanceError}
+          </Alert>
+        )}
       </div>
 
       <div className="mb-3">
@@ -302,7 +320,13 @@ function CartSummaryCard({
       <CustomButton
         onClick={handleCheckout}
         loading={isOrdering}
-        disabled={cartItems.length === 0 || isOrdering || !deliveryCoords}
+        disabled={
+          cartItems.length === 0 ||
+          isOrdering ||
+          distanceLoading ||
+          Boolean(distanceError) ||
+          !deliveryCoords
+        }
         style={{ width: "100%", padding: "12px 20px" }}
       >
         <div className="d-flex align-items-center justify-content-center gap-2">
