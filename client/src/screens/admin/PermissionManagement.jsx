@@ -22,7 +22,7 @@ import { useToast } from "../../contexts/ToastContext";
 import { useConfirm } from "../../contexts/ConfirmContext";
 import { PageHeader } from "./AdminComponents";
 import CustomButton from "../../components/CustomButton";
-import "./PermissionManagement.css";
+import "./style/PermissionManagement.css";
 
 
 const SYSTEM_ROLES = ["ADMIN", "CUSTOMER", "MERCHANT", "SHIPPER"];

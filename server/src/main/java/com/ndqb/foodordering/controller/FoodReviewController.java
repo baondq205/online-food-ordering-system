@@ -22,7 +22,7 @@ public class FoodReviewController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @CheckPermission({ "CREATE_REVIEW" })
     public ApiResponse<FoodReviewResponse> create(@ModelAttribute FoodReviewRequest foodReviewRequest,
-                                                  @RequestParam(value = "image") MultipartFile image ) {
+                                                  @RequestParam(value = "image", required = false) MultipartFile image ) {
         return ApiResponse.created("Đánh giá thành công",
                 foodReviewService.addOrUpdateReview(foodReviewRequest, image));
     }
@@ -31,7 +31,7 @@ public class FoodReviewController {
     @CheckPermission({ "UPDATE_REVIEW" })
     public ApiResponse<FoodReviewResponse> updateReview(@PathVariable Long id,
                                                         @ModelAttribute FoodReviewRequest foodReviewRequest,
-                                                        @RequestParam(value = "image") MultipartFile image ) {
+                                                        @RequestParam(value = "image", required = false) MultipartFile image ) {
         foodReviewRequest.setId(id);
         return ApiResponse.success("Cập nhật đánh giá thành công",
                 foodReviewService.addOrUpdateReview(foodReviewRequest, image));

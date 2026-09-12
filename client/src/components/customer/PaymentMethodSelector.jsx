@@ -12,7 +12,7 @@ import {
 import { Link } from "react-router-dom";
 import { useMyUser } from "../../contexts/MyUserContext";
 import { authApis, WALLET_ENDPOINTS } from "../../configs/Apis";
-import "./PaymentMethodSelector.css";
+import "./style/PaymentMethodSelector.css";
 
 const formatVND = (amount) => {
   if (amount === undefined || amount === null) return "0 đ";
@@ -71,7 +71,7 @@ function PaymentMethodSelector({
           setWallet(data);
         }
       } catch {
-        // Vi fetch fail khong chan luong dat hang
+        
       } finally {
         if (active) setLoadingWallet(false);
       }

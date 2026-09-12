@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { Dropdown, Offcanvas } from "react-bootstrap";
-import "../admin/admin.css";
+import "../admin/style/admin.css";
 import SidebarContent, {
   merchantNavLinks,
 } from "../../components/SidebarContent";

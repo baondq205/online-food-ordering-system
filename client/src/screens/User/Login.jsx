@@ -6,7 +6,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import brandLogo from "../../assets/bf-food-logo.svg";
 import { api, authApis, USER_ENDPOINTS } from "../../configs/Apis";
 import "./style/Login.css";
-import MySpinner from "../../components/MySpinner";
 import { useMyUser } from "../../contexts/MyUserContext";
 import CustomButton from "../../components/CustomButton";
 import { getRedirectPathByRole } from "../../utils/roleUtils";
@@ -58,19 +57,9 @@ function Login() {
       const path = getRedirectPathByRole(userData.roles);
       navigate(path, { replace: true });
 
-    } catch (requestError) {
-      const status = requestError.response?.status;
-      const apiMessage = requestError.response?.data?.message;
-
-      if (!requestError.response) {
-        setError("Không thể kết nối đến máy chủ. Vui lòng thử lại sau.");
-      } else if (status === 401 || status === 403) {
-        setError(
-          "Tên đăng nhập hoặc mật khẩu chưa chính xác. Vui lòng thử lại.",
-        );
-      } else {
-        setError(apiMessage || "Đăng nhập không thành công. Vui lòng thử lại.");
-      }
+    } catch (error) {
+      const message = error.response?.data?.error;
+      setError(message); 
     } finally {
       setIsSubmitting(false);
     }
@@ -83,9 +72,9 @@ function Login() {
           <Link
             to="/"
             className="d-inline-block mb-3"
-            aria-label="Về trang chủ BUFU FOOD"
+            aria-label="Về trang chủ BF FOOD"
           >
-            <Image src={brandLogo} alt="BUFU FOOD" className="brand-logo" />
+            <Image src={brandLogo} alt="BF FOOD" className="brand-logo" />
           </Link>
           <h1 className="login-title mb-1" id="login-title">
             ĐĂNG NHẬP

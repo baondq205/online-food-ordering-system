@@ -47,7 +47,7 @@ import {
   CoinsIcon,
   CreditCardIcon,
 } from "@phosphor-icons/react";
-import "./ShipperDashboard.css";
+import "./style/ShipperDashboard.css";
 
 const TIMER_SECONDS = 30;
 
@@ -312,7 +312,6 @@ export default function ShipperDashboard() {
     return () => clearInterval(interval);
   }, [isOnline, userId, currentCoords]);
 
-  //bật trực tuyến và cập nhật vị trí
   const handleGoOnline = async () => {
     setLoading(true);
 
@@ -361,7 +360,6 @@ export default function ShipperDashboard() {
     );
   };
 
-  //cập nhật trạng thái hoạt động
   const handleUpdateStatus = async (status) => {
     try {
       await authApis.patch(SHIPPER_ENDPOINTS.STATUS, null, {
@@ -791,7 +789,7 @@ export default function ShipperDashboard() {
                     </div>
                     <div>
                       <div className="delivery-order-id">
-                        Đơn hàng #{activeOrder.orderId}
+                        Đơn hàng
                       </div>
                       <div className="delivery-fee-badge">
                         Cước phí:{" "}
@@ -862,7 +860,6 @@ export default function ShipperDashboard() {
                     </div>
                   )}
 
-                {/* Thông tin thanh toán & Thu tiền COD */}
                 <div className="delivery-payment-box">
                   <div className="payment-box-header">
                     <div className="payment-box-title">
@@ -927,7 +924,6 @@ export default function ShipperDashboard() {
                       </div>
                     </div>
 
-                    {/* Quick COD Collection Button */}
                     {isCod && activeOrder.status === "DELIVERING" && (
                       <div className="cod-confirm-section">
                         {!codCollected ? (
@@ -957,7 +953,6 @@ export default function ShipperDashboard() {
                   </div>
                 </div>
 
-                {/* Action Buttons */}
                 <div className="delivery-actions-footer">
                   <div className="delivery-actions-secondary">
                     {activeOrder.customerPhone && (
@@ -1180,7 +1175,7 @@ export default function ShipperDashboard() {
                             {rev.customerName || "Khách hàng"}
                           </span>
                           <span className="review-order-tag">
-                            · Đơn #{rev.orderId}
+                            · Đơn
                           </span>
                         </div>
                         <span className="review-stars mono-num">
@@ -1476,7 +1471,7 @@ export default function ShipperDashboard() {
               <div>
                 <div className="request-title">Đơn hàng mới!</div>
                 <div className="request-sub">
-                  Mã đơn #{pendingRequest.orderId} · Thu nhập: 25.000₫
+                  Mã đơn · Thu nhập: 25.000₫
                 </div>
               </div>
             </div>
@@ -1667,7 +1662,7 @@ export default function ShipperDashboard() {
         />
       )}
 
-      {/* Mobile Bottom Navigation Bar - Cố định dưới đáy màn hình cho điện thoại */}
+      
       <nav className="shipper-mobile-bottom-nav" aria-label="Điều hướng Shipper Mobile">
         <button
           type="button"

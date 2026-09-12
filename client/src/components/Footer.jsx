@@ -1,19 +1,19 @@
 import {
-  FacebookLogo,
-  InstagramLogo,
-  YoutubeLogo,
-  TiktokLogo,
-  MapPin,
-  Phone,
-  EnvelopeSimple,
-  ShieldCheck,
-  Motorcycle,
-  Storefront,
+  PhoneCallIcon,
+  MapPinAreaIcon,
+  EnvelopeSimpleIcon,
+  StorefrontIcon,
+  MotorcycleIcon,
+  FacebookLogoIcon,
+  InstagramLogoIcon,
+  TiktokLogoIcon,
+  YoutubeLogoIcon,
+  ShieldCheckIcon,
 } from "@phosphor-icons/react";
 import { Col, Container, Image, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { useMyUser } from "../contexts/MyUserContext";
-import brandLogo from "../assets/bf-food-logo.svg";
+import brandIcon from "../assets/bf-food-icon.svg";
 import "./Footer.css";
 
 function Footer() {
@@ -46,31 +46,33 @@ function Footer() {
     <footer className="site-footer">
       <Container className="footer-shell">
         <Row className="footer-main gy-4 gy-lg-5">
-          {/* Cột 1: Thông tin thương hiệu */}
           <Col lg={4} md={6}>
-            <Link to="/" className="footer-brand" aria-label="Trang chủ BUFU FOOD">
-              <Image src={brandLogo} alt="BUFU FOOD" className="footer-brand-img" />
+            <Link to="/" className="footer-brand" aria-label="Trang chủ BF FOODS">
+              <Image src={brandIcon} alt="BF FOODS" className="footer-brand-logo-icon" />
+              <div className="footer-brand-copy">
+                <span className="footer-brand-title">BF FOODS</span>
+                <span className="footer-brand-tagline">Món ngon giao tận nơi</span>
+              </div>
             </Link>
             <p className="footer-intro">
               Hệ thống đặt món và giao đồ ăn trực tuyến hàng đầu. Món ngon từ những gian bếp chất lượng được giao nhanh chóng đến tận cửa nhà bạn.
             </p>
             <div className="footer-contact-list">
               <div className="footer-contact-item">
-                <MapPin size={18} weight="fill" className="footer-contact-icon" />
-                <span>Số 128 Nguyễn Đình Chiểu, Quận 3, TP. Hồ Chí Minh</span>
+                <MapPinAreaIcon size={18} weight="fill" className="footer-contact-icon" />
+                <span>Nhà Bè, Tp. Hồ Chí Minh</span>
               </div>
               <div className="footer-contact-item">
-                <Phone size={18} weight="fill" className="footer-contact-icon" />
+                <PhoneCallIcon size={18} weight="fill" className="footer-contact-icon" />
                 <a href="tel:19001234">1900 1234 (Hỗ trợ 24/7)</a>
               </div>
               <div className="footer-contact-item">
-                <EnvelopeSimple size={18} weight="fill" className="footer-contact-icon" />
-                <a href="mailto:support@bufufood.vn">support@bufufood.vn</a>
+                <EnvelopeSimpleIcon size={18} weight="fill" className="footer-contact-icon" />
+                <a href="mailto:support@bffoods.vn">support@bffoods.vn</a>
               </div>
             </div>
           </Col>
 
-          {/* Cột 2: Khám phá */}
           <Col lg={2} sm={6} xs={6}>
             <h5 className="footer-col-title">Khám phá</h5>
             <nav className="footer-links" aria-label="Khám phá">
@@ -82,30 +84,29 @@ function Footer() {
             </nav>
           </Col>
 
-          {/* Cột 3: Hợp tác & Đối tác */}
           <Col lg={3} sm={6} xs={6}>
             <h5 className="footer-col-title">Hợp tác & Đồng hành</h5>
             <nav className="footer-links" aria-label="Hợp tác">
               {isMerchant ? (
                 <Link to="/merchant" className="d-flex align-items-center gap-1.5">
-                  <Storefront size={16} weight="bold" className="text-success" />
+                  <StorefrontIcon size={16} weight="bold" className="text-warning" />
                   <span>Quán của tôi</span>
                 </Link>
               ) : (
                 <Link to="/register-restaurant" className="d-flex align-items-center gap-1.5">
-                  <Storefront size={16} weight="bold" className="text-warning" />
+                  <StorefrontIcon size={16} weight="bold" className="text-warning" />
                   <span>Đăng ký mở quán</span>
                 </Link>
               )}
 
               {isShipper ? (
                 <Link to="/shipper" className="d-flex align-items-center gap-1.5">
-                  <Motorcycle size={16} weight="bold" className="text-success" />
+                  <MotorcycleIcon size={16} weight="bold" className="text-warning" />
                   <span>Trang shipper</span>
                 </Link>
               ) : (
                 <Link to="/register-shipper" className="d-flex align-items-center gap-1.5">
-                  <Motorcycle size={16} weight="bold" className="text-warning" />
+                  <MotorcycleIcon size={16} weight="bold" className="text-warning" />
                   <span>Đăng ký shipper</span>
                 </Link>
               )}
@@ -114,7 +115,6 @@ function Footer() {
             </nav>
           </Col>
 
-          {/* Cột 4: Kết nối & An tâm */}
           <Col lg={3} md={6}>
             <h5 className="footer-col-title">Kết nối với BUFU</h5>
             <p className="footer-social-copy">
@@ -122,30 +122,29 @@ function Footer() {
             </p>
             <div className="footer-social-links">
               <a href="#facebook" aria-label="Facebook" className="social-icon-btn">
-                <FacebookLogo size={20} weight="fill" />
+                <FacebookLogoIcon size={20} weight="fill" />
               </a>
               <a href="#instagram" aria-label="Instagram" className="social-icon-btn">
-                <InstagramLogo size={20} weight="fill" />
+                <InstagramLogoIcon size={20} weight="fill" />
               </a>
               <a href="#tiktok" aria-label="TikTok" className="social-icon-btn">
-                <TiktokLogo size={20} weight="fill" />
+                <TiktokLogoIcon size={20} weight="fill" />
               </a>
               <a href="#youtube" aria-label="YouTube" className="social-icon-btn">
-                <YoutubeLogo size={20} weight="fill" />
+                <YoutubeLogoIcon size={20} weight="fill" />
               </a>
             </div>
 
             <div className="footer-trust-badge mt-4">
-              <ShieldCheck size={20} weight="fill" className="text-success" />
+              <ShieldCheckIcon size={20} weight="fill" className="text-warning" />
               <span>Giao dịch an toàn & Cam kết tươi ngon</span>
             </div>
           </Col>
         </Row>
 
-        {/* Chân trang bản quyền */}
         <div className="footer-bottom">
           <div className="footer-copyright">
-            © 2026 <strong>BUFU FOOD</strong>. Tất cả quyền được bảo lưu.
+            © 2026 <strong>BF FOODS</strong>. Tất cả quyền được bảo lưu.
           </div>
           <div className="footer-bottom-links">
             <a href="#terms">Điều khoản sử dụng</a>

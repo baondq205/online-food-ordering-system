@@ -2,27 +2,10 @@ import { useState, useMemo, useEffect } from "react";
 import {
   Button,
   Form,
-  Modal,
-  Badge,
-  InputGroup,
-  Table,
   Row,
   Col,
 } from "react-bootstrap";
 import {
-  PencilSimple,
-  Trash,
-  Eye,
-  MagnifyingGlass,
-  FolderPlus,
-  BowlFood,
-  SquaresFour,
-  ListDashes,
-  CheckCircle,
-  XCircle,
-  Tag,
-  UploadSimple,
-  X,
   CameraIcon,
   CurrencyCircleDollarIcon,
   CheckIcon,
@@ -44,8 +27,7 @@ import {
   DISH_ENDPOINTS,
   RESTAURANT_ENDPOINTS,
 } from "../../configs/Apis";
-import { formatVND } from "../admin/mockData";
-import "./MenuManagement.css";
+import "./style/MenuManagement.css";
 import { useOutletContext } from "react-router-dom";
 import CategoryPanel from "../../components/restaurant/CategoryPanel";
 import DishViewCard from "../../components/restaurant/DishViewCard";
@@ -101,7 +83,6 @@ export default function MenuManagement() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  //code cua toi
   useEffect(() => {
     const loadCategories = async () => {
       if (!restaurant?.id) return;
@@ -385,7 +366,6 @@ export default function MenuManagement() {
 
     const nextStatus = !targetDish.isAvailable;
 
-    // Cập nhật giao diện tức thì (Optimistic UI)
     setDishes((prev) =>
       prev.map((d) =>
         d.id === dishId ? { ...d, isAvailable: nextStatus } : d,
@@ -410,7 +390,6 @@ export default function MenuManagement() {
         "Trạng thái món",
       );
     } catch (error) {
-      // Hoàn tác nếu lỗi
       setDishes((prev) =>
         prev.map((d) =>
           d.id === dishId ? { ...d, isAvailable: !nextStatus } : d,
@@ -651,7 +630,6 @@ export default function MenuManagement() {
             </Form.Group>
           </div>
 
-          {/* Trạng thái phục vụ */}
           <div className="col-md-6 d-flex align-items-end">
             <div className="edit-status-row w-100">
               <Form.Check
@@ -675,7 +653,6 @@ export default function MenuManagement() {
             </div>
           </div>
 
-          {/* Hình ảnh món ăn (Bên trái) */}
           <div className="col-md-5">
             <Form.Group>
               <label className="edit-modal-label">Hình ảnh món ăn</label>
@@ -729,7 +706,6 @@ export default function MenuManagement() {
             </Form.Group>
           </div>
 
-          {/* Mô tả món ăn (Ngang hàng bên phải) */}
           <div className="col-md-7">
             <Form.Group>
               <label className="edit-modal-label">Mô tả món ăn</label>
@@ -761,7 +737,6 @@ export default function MenuManagement() {
         editLabel="Chỉnh sửa món này"
       />
 
-      {/* Mobile Floating Action Button (FAB) */}
       <button
         type="button"
         className="merchant-mobile-fab d-flex d-md-none"

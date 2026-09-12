@@ -2,7 +2,7 @@ import { Plus } from '@phosphor-icons/react'
 import { Button } from 'react-bootstrap'
 import { useParams } from 'react-router-dom'
 import { EmptyState, PageHeader } from './AdminComponents'
-import './ResourceManagement.css'
+import './style/ResourceManagement.css'
 
 const RESOURCE_META = {
   foods: {

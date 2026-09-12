@@ -8,22 +8,22 @@ import {
   Table,
 } from "react-bootstrap";
 import {
-  ArrowUpRight,
-  CalendarBlank,
-  CaretRight,
-  ChartLineUp,
   CheckCircleIcon,
   ClockIcon,
-  Receipt,
-  Storefront,
-  Motorcycle,
   UsersThreeIcon,
   WarningCircleIcon,
+  CalendarBlankIcon,
+  ReceiptIcon,
+  ArrowUpRightIcon,
+  StorefrontIcon,
+  MotorcycleIcon,
+  ChartLineUpIcon,
+  CaretRightIcon,
 } from "@phosphor-icons/react";
 import { PageHeader, StatusBadge } from "./AdminComponents";
-import { formatVND, orders } from "./mockData";
 import DataTable from "../../components/admin/DataTable";
 import DetailDrawer from "../../components/admin/DetailDrawer";
+import { formatVND } from "../../utils/formatUtils";
 
 const revenuePoints = [44, 58, 51, 74, 68, 91, 83];
 const orderStates = [
@@ -31,11 +31,6 @@ const orderStates = [
   ["Đang xử lý", 19],
   ["Đang giao", 9],
   ["Đã hủy", 4],
-];
-const restaurantRanks = [
-  ["Bếp Nhà Mộc", "186,4 tr", "1.284 đơn"],
-  ["Cơm Tấm Sài Gòn 68", "127,8 tr", "947 đơn"],
-  ["Gà Rán Seoul", "98,4 tr", "612 đơn"],
 ];
 
 export default function DashBoard() {
@@ -75,7 +70,7 @@ export default function DashBoard() {
               </Button>
             ))}
             <Button variant="light">
-              <CalendarBlank size={17} /> Tùy chỉnh
+              <CalendarBlankIcon size={17} /> Tùy chỉnh
             </Button>
           </ButtonGroup>
         }
@@ -83,18 +78,18 @@ export default function DashBoard() {
       <section className="dashboard-kpi-grid" aria-label="Chỉ số tổng quan">
         <article className="dashboard-kpi-card dashboard-kpi-card--accent">
           <div className="dashboard-kpi-icon">
-            <Receipt size={21} weight="bold" />
+            <ReceiptIcon size={21} weight="bold" />
           </div>
           <div className="dashboard-kpi-copy">
             <span>Tổng đơn hàng</span>
             <strong>8.462</strong>
-            <small><ArrowUpRight size={14} /> 12,6% so với kỳ trước</small>
+            <small><ArrowUpRightIcon size={14} /> 12,6% so với kỳ trước</small>
           </div>
           <span className="dashboard-kpi-period">{range}</span>
         </article>
         <article className="dashboard-kpi-card">
           <div className="dashboard-kpi-icon">
-            <Storefront size={21} weight="bold" />
+            <StorefrontIcon size={21} weight="bold" />
           </div>
           <div className="dashboard-kpi-copy">
             <span>Cửa hàng hoạt động</span>
@@ -105,7 +100,7 @@ export default function DashBoard() {
         </article>
         <article className="dashboard-kpi-card">
           <div className="dashboard-kpi-icon">
-            <Motorcycle size={21} weight="bold" />
+            <MotorcycleIcon size={21} weight="bold" />
           </div>
           <div className="dashboard-kpi-copy">
             <span>Tài xế đang hoạt động</span>
@@ -146,7 +141,7 @@ export default function DashBoard() {
           <small>12 shipper, 12 cửa hàng</small>
         </div>
         <div>
-          <ChartLineUp size={18} />
+          <ChartLineUpIcon size={18} />
           <span>Doanh thu thuần</span>
           <strong>1,84 tỷ</strong>
           <small>Tăng 12,6% so với kỳ trước</small>
@@ -187,7 +182,7 @@ export default function DashBoard() {
             <div className="panel-heading">
               <h2>Trạng thái đơn hàng</h2>
               <Button variant="link">
-                Chi tiết <CaretRight size={15} />
+                Chi tiết <CaretRightIcon size={15} />
               </Button>
             </div>
             <div className="status-total">
@@ -213,7 +208,7 @@ export default function DashBoard() {
           <section className="panel rank-panel">
             <div className="panel-heading">
               <h2>Nhà hàng dẫn đầu doanh thu</h2>
-              <Storefront size={20} />
+              <StorefrontIcon size={20} />
             </div>
             {restaurantRanks.map((r, i) => (
               <div className="rank-row" key={r[0]}>
@@ -231,7 +226,7 @@ export default function DashBoard() {
           <section className="panel rank-panel">
             <div className="panel-heading">
               <h2>Món ăn bán chạy</h2>
-              <ChartLineUp size={20} />
+              <ChartLineUpIcon size={20} />
             </div>
             {[
               ["Cơm gà nướng thảo mộc", "Bếp Nhà Mộc", "684 suất"],
@@ -257,7 +252,7 @@ export default function DashBoard() {
             <p>Các đơn mới nhất trên toàn hệ thống</p>
           </div>
           <Button variant="link" href="/admin/orders">
-            Xem tất cả <CaretRight size={15} />
+            Xem tất cả <CaretRightIcon size={15} />
           </Button>
         </div>
         <DataTable

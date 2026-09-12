@@ -196,7 +196,10 @@ export const MAPBOX_ENDPOINTS = {
 };
 
 export const REVIEW_ENDPOINTS = {
-  REVIEW: (id) => `/review/${id}`,
+  CREATE: "/reviews",
+  UPDATE: (id) => `/reviews/${id}`,
+  BY_DISH: (dishId) => `/dishes/${dishId}/reviews`,
+  REVIEW: (id) => `/reviews/${id}`,
 };
 
 export const CUSTOMER_ENDPOINTS = {

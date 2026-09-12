@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import "./DeliveryRouteMap.css";
+import "./style/DeliveryRouteMap.css";
 import {
   MotorcycleIcon,
   ArrowsOutCardinalIcon,
@@ -13,18 +13,16 @@ import {
   MapTrifoldIcon,
 } from "@phosphor-icons/react";
 
-// Default coordinates in Ho Chi Minh City if not provided
-const DEFAULT_RESTAURANT = [10.7769, 106.7009]; // Ben Nghe, District 1
-const DEFAULT_CUSTOMER = [10.7925, 106.6872]; // Vo Thi Sau, District 3
+const DEFAULT_RESTAURANT = [10.7769, 106.7009]; 
+const DEFAULT_CUSTOMER = [10.7925, 106.6872]; 
 
-// Sanitize and validate coordinates safely
 function sanitizeCoord(coord, fallback) {
   if (!coord || !Array.isArray(coord) || coord.length < 2) return fallback;
   let lat = Number(coord[0]);
   let lng = Number(coord[1]);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return fallback;
   if (lat === 0 && lng === 0) return fallback;
-  // If coordinates were reversed (e.g. Mapbox format [lng, lat])
+ 
   if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) {
     [lat, lng] = [lng, lat];
   }
@@ -32,7 +30,6 @@ function sanitizeCoord(coord, fallback) {
   return [lat, lng];
 }
 
-// Generate intermediate road-like waypoints between two points
 function generateRouteWaypoints(start, end, numSteps = 24) {
   const safeStart = sanitizeCoord(start, DEFAULT_RESTAURANT);
   const safeEnd = sanitizeCoord(end, DEFAULT_CUSTOMER);
@@ -40,7 +37,6 @@ function generateRouteWaypoints(start, end, numSteps = 24) {
   const [lat2, lng2] = safeEnd;
   const waypoints = [];
 
-  // Slight Manhattan curve to simulate city streets instead of a straight air line
   const midLat = lat1 + (lat2 - lat1) * 0.45;
   const midLng = lng1 + (lng2 - lng1) * 0.55;
 
@@ -54,7 +50,6 @@ function generateRouteWaypoints(start, end, numSteps = 24) {
 
   for (let i = 0; i <= numSteps; i++) {
     const t = i / numSteps;
-    // Cubic bezier or multi-point interpolation
     const segment = Math.min(
       Math.floor(t * (controlPoints.length - 1)),
       controlPoints.length - 2
@@ -89,7 +84,6 @@ export default function DeliveryRouteMap({
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
 
-  // Markers and layers references
   const restaurantMarkerRef = useRef(null);
   const customerMarkerRef = useRef(null);
   const shipperMarkerRef = useRef(null);
@@ -99,9 +93,8 @@ export default function DeliveryRouteMap({
   const safeRCoord = sanitizeCoord(restaurantCoord, DEFAULT_RESTAURANT);
   const safeCCoord = sanitizeCoord(customerCoord, DEFAULT_CUSTOMER);
 
-  // Simulation state with lazy initializer
   const [isSimulating, setIsSimulating] = useState(true);
-  const [mapStyle, setMapStyle] = useState("google"); // "google" | "carto"
+  const [mapStyle, setMapStyle] = useState("google"); 
   const [routePoints, setRoutePoints] = useState(() =>
     generateRouteWaypoints(safeRCoord, safeCCoord, 30)
   );
@@ -112,9 +105,8 @@ export default function DeliveryRouteMap({
   const [remainingMinutes, setRemainingMinutes] = useState(
     Math.max(5, Math.round(initialDistanceKm * 3.5))
   );
-  const [currentSpeed, setCurrentSpeed] = useState(32); // km/h
+  const [currentSpeed, setCurrentSpeed] = useState(32); 
 
-  // Update route points when coordinates change
   useEffect(() => {
     const rCoord = sanitizeCoord(restaurantCoord, DEFAULT_RESTAURANT);
     const cCoord = sanitizeCoord(customerCoord, DEFAULT_CUSTOMER);
@@ -124,7 +116,7 @@ export default function DeliveryRouteMap({
       prev > 0 && prev < waypoints.length ? prev : Math.floor(waypoints.length * 0.35)
     );
 
-    // Auto re-fit bounds if map is already initialized
+   
     if (mapInstanceRef.current && waypoints.length > 0) {
       try {
         const bounds = L.latLngBounds(waypoints);
@@ -142,10 +134,10 @@ export default function DeliveryRouteMap({
     customerCoord?.[1],
   ]);
 
-  // Tile layer reference for dynamic switching
+ 
   const tileLayerRef = useRef(null);
 
-  // Initialize Leaflet Map
+  
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -159,7 +151,7 @@ export default function DeliveryRouteMap({
       zoomControl: false,
     });
 
-    // Primary: Google Maps tiles (high speed, accurate, native Vietnamese labels, unblocked)
+   
     const primaryTile = L.tileLayer(
       "https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=vi",
       {
@@ -169,7 +161,7 @@ export default function DeliveryRouteMap({
       }
     );
 
-    // Fallback: CartoDB Voyager if Google fails repeatedly
+    
     let tileErrorCount = 0;
     primaryTile.on("tileerror", () => {
       tileErrorCount++;
@@ -199,12 +191,12 @@ export default function DeliveryRouteMap({
     primaryTile.addTo(map);
     tileLayerRef.current = primaryTile;
 
-    // Custom Zoom controls on bottom right
+    
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
     mapInstanceRef.current = map;
 
-    // Force map to adapt to container layout immediately & after DOM stabilization
+    
     map.invalidateSize();
     const t1 = setTimeout(() => {
       if (mapInstanceRef.current) {
@@ -221,12 +213,12 @@ export default function DeliveryRouteMap({
             mapInstanceRef.current.fitBounds(bounds, { padding: [60, 60], maxZoom: 16 });
           }
         } catch {
-          // ignore
+          
         }
       }
     }, 450);
 
-    // ResizeObserver to handle layout / window changes
+    
     let resizeObserver = null;
     if (window.ResizeObserver && mapContainerRef.current) {
       resizeObserver = new ResizeObserver(() => {
@@ -248,7 +240,7 @@ export default function DeliveryRouteMap({
     };
   }, []);
 
-  // Setup / Update Markers and Polylines
+  
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || routePoints.length === 0) return;
@@ -258,7 +250,7 @@ export default function DeliveryRouteMap({
     const currentShipperCoord =
       routePoints[progressIndex] || routePoints[0] || rCoord;
 
-    // 1. Restaurant Marker
+    
     if (!restaurantMarkerRef.current) {
       const restaurantIcon = L.divIcon({
         className: "custom-map-marker",
@@ -287,7 +279,7 @@ export default function DeliveryRouteMap({
       restaurantMarkerRef.current.setLatLng(rCoord);
     }
 
-    // 2. Customer Destination Marker
+   
     if (!customerMarkerRef.current) {
       const customerIcon = L.divIcon({
         className: "custom-map-marker",
@@ -316,7 +308,7 @@ export default function DeliveryRouteMap({
       customerMarkerRef.current.setLatLng(cCoord);
     }
 
-    // 3. Shipper Marker with Animated Radar
+    
     if (!hasShipper) {
       if (shipperMarkerRef.current) {
         map.removeLayer(shipperMarkerRef.current);
@@ -357,7 +349,7 @@ export default function DeliveryRouteMap({
       }
     }
 
-    // 4. Polylines (Planned route & Passed route)
+    
     if (!fullRouteLineRef.current) {
       fullRouteLineRef.current = L.polyline(routePoints, {
         color: "#94a3b8",
@@ -396,7 +388,7 @@ export default function DeliveryRouteMap({
     shipperPhone,
   ]);
 
-  // Simulation loop: only advance if hasShipper is true
+  
   useEffect(() => {
     if (!hasShipper || !isSimulating || routePoints.length === 0) return;
 
@@ -438,7 +430,7 @@ export default function DeliveryRouteMap({
     onProgressUpdate,
   ]);
 
-  // Center on Driver
+  
   const handleCenterShipper = useCallback(() => {
     const map = mapInstanceRef.current;
     if (!map || routePoints.length === 0) return;
@@ -447,7 +439,7 @@ export default function DeliveryRouteMap({
     map.flyTo(currentCoord, 16, { animate: true, duration: 1 });
   }, [routePoints, progressIndex]);
 
-  // Fit bounds to show whole trip
+  
   const handleFitBounds = useCallback(() => {
     const map = mapInstanceRef.current;
     if (!map || routePoints.length === 0) return;
@@ -458,7 +450,7 @@ export default function DeliveryRouteMap({
     }
   }, [routePoints]);
 
-  // Switch between Google Maps and CartoDB styles
+  
   const handleToggleMapStyle = useCallback(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -496,10 +488,10 @@ export default function DeliveryRouteMap({
 
   return (
     <div className="delivery-map-wrapper">
-      {/* Map DOM target */}
+      
       <div ref={mapContainerRef} className="delivery-map-container" />
 
-      {/* Floating Top Bar */}
+      
       <div className="map-floating-panel map-top-bar">
         <div className="map-live-status-pill">
           <span className={`map-live-dot ${hasShipper ? "" : "pulse-amber"}`} />
@@ -570,7 +562,7 @@ export default function DeliveryRouteMap({
         </div>
       </div>
 
-      {/* Floating Bottom Metrics Chips */}
+     
       <div className="map-floating-panel map-bottom-metrics">
         <div className="map-metric-chip">
           <div className="map-metric-icon-wrap">

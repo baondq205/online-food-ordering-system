@@ -49,7 +49,7 @@ function Cart() {
   const [isMobile, setIsMobile] = useState(
     typeof window !== "undefined" ? window.innerWidth < 992 : false
   );
-  const [mobileStep, setMobileStep] = useState("list"); // "list" | "summary"
+  const [mobileStep, setMobileStep] = useState("list"); 
   const showToast = useToast();
 
   useEffect(() => {
@@ -113,7 +113,7 @@ function Cart() {
         setSelectedCartId(null);
       };
 
-      // Neu la VNPAY va he thong tra ve invoiceId, goi API tao URL thanh toan va chuyen huong
+      
       if (chosenPaymentMethod === "VNPAY" && invoiceId) {
         try {
           const vnpayRes = await authApis.post(
@@ -154,6 +154,7 @@ function Cart() {
         grandTotal: orderPayload.grandTotal,
         paymentMethod: chosenPaymentMethod,
       });
+      showToast("Đặt hàng thành công!", "success", "Thông báo");
       setMobileStep("list");
       await clearOrderedCart();
       await loadCarts();
@@ -295,7 +296,6 @@ function Cart() {
 
         {!loading && carts.length > 0 && (
           <>
-            {/* Mobile Summary View: Shown ONLY when user selects a cart on mobile */}
             {isMobile && mobileStep === "summary" && selectedCart ? (
               <div className="cart-mobile-summary-view">
                 <div className="cart-mobile-summary-header mb-3">
@@ -323,7 +323,6 @@ function Cart() {
                 />
               </div>
             ) : isMobile ? (
-              /* Mobile Cart List View */
               <div className="cart-mobile-list-view">
                 <div className="d-flex align-items-center justify-content-between mb-3">
                   <span className="fw-bold text-dark">
@@ -348,7 +347,6 @@ function Cart() {
                 </div>
               </div>
             ) : (
-              /* Desktop 2-Column Side-by-Side View */
               <Row className="g-4 align-items-start">
                 <Col lg={8} xl={8}>
                   <div className="d-flex align-items-center justify-content-between mb-3">

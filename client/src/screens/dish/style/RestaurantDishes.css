@@ -1,8 +1,4 @@
-/* ============================================================
-   RestaurantDishes — Split Layout (page-level)
-   Left: Restaurant info sidebar (sticky)
-   Right: Category tabs + Dish grid
-   ============================================================ */
+
 
 .rd-page {
   background: var(--color-bg, #f8faf9);
@@ -20,7 +16,7 @@
   margin: 0 auto;
 }
 
-/* ─── LEFT SIDEBAR ─────────────────────────────────────── */
+
 .rd-sidebar {
   position: sticky;
   top: 70px;
@@ -42,7 +38,7 @@
   border-radius: 99px;
 }
 
-/* Sidebar metadata row (categories count etc.) */
+
 .rd-sidebar-meta {
   display: flex;
   align-items: center;
@@ -77,7 +73,7 @@
   font-size: 14px;
 }
 
-/* ─── RIGHT CONTENT AREA ───────────────────────────────── */
+
 .rd-content {
   padding: 0;
   display: flex;
@@ -86,7 +82,7 @@
   min-width: 0;
 }
 
-/* ─── DISH GRID ─────────────────────────────────────────── */
+
 .rd-dish-grid-wrap {
   height: 770px;
   max-height: 770px;
@@ -116,7 +112,7 @@
   background: rgba(0, 0, 0, 0.2);
 }
 
-/* Category Section */
+
 .rd-category-section {
   margin-bottom: 36px;
   scroll-margin-top: 10px;
@@ -126,7 +122,7 @@
   margin-bottom: 60px;
 }
 
-/* Category header above dish cards */
+
 .rd-category-header {
   display: flex;
   align-items: center;
@@ -161,7 +157,7 @@
   }
 }
 
-/* ─── Empty State ──────────────────────────────────────── */
+
 .rd-empty-state {
   display: flex;
   flex-direction: column;
@@ -189,7 +185,7 @@
   font-weight: 500;
 }
 
-/* ─── Loading Skeleton ─────────────────────────────────── */
+
 .rd-skeleton-card {
   border-radius: 16px;
   background: #ffffff;
@@ -232,7 +228,7 @@
   100% { background-position: -200% 0; }
 }
 
-/* ─── RESPONSIVE ────────────────────────────────────────── */
+
 @media (max-width: 1200px) {
   .rd-dish-grid {
     grid-template-columns: repeat(3, 1fr);

@@ -8,7 +8,7 @@ import {
   MotorcycleIcon,
 } from "@phosphor-icons/react";
 import { authApis, SHIPPER_RATING_ENDPOINTS } from "../../configs/Apis";
-import "./ShipperRatingModal.css";
+import "./style/ShipperRatingModal.css";
 
 const RATING_LABELS = {
   1: "1 sao - Rất thất vọng 😞",
@@ -19,11 +19,11 @@ const RATING_LABELS = {
 };
 
 const COMPLIMENT_TAGS = [
-  "Giao hàng siêu nhanh ⚡",
-  "Thân thiện nhiệt tình 😊",
-  "Bảo quản món ăn cẩn thận 🍲",
-  "Đúng giờ chuẩn xác ⏱️",
-  "Lịch sự lễ phép 👍",
+  "Giao hàng siêu nhanh",
+  "Thân thiện nhiệt tình",
+  "Bảo quản món ăn cẩn thận",
+  "Đúng giờ chuẩn xác",
+  "Lịch sự lễ phép",
 ];
 
 export default function ShipperRatingModal({
@@ -45,7 +45,6 @@ export default function ShipperRatingModal({
   const shipperName = order?.shipperName || "Tài xế giao hàng";
   const shipperAvatar = order?.shipperAvatar;
 
-  // Fetch existing rating if already rated
   useEffect(() => {
     if (!orderId || !show) return;
     setSuccessMsg("");
@@ -67,7 +66,6 @@ export default function ShipperRatingModal({
           setSelectedTags([]);
         }
       } catch {
-        // Not rated yet, defaults to 5
         setRating(5);
         setComment("");
         setSelectedTags([]);
@@ -96,7 +94,6 @@ export default function ShipperRatingModal({
       setErrorMsg("");
       setSuccessMsg("");
 
-      // Combine tags with comment
       let finalComment = comment.trim();
       if (selectedTags.length > 0) {
         const tagText = selectedTags.join(", ");
@@ -157,7 +154,6 @@ export default function ShipperRatingModal({
       className="shipper-rating-modal"
       backdrop="static"
     >
-      {/* Header */}
       <div className="rating-modal-header">
         <button
           type="button"
@@ -186,11 +182,10 @@ export default function ShipperRatingModal({
         </div>
       </div>
 
-      {/* Body */}
       <div className="rating-modal-body">
         {loading ? (
           <div className="text-center py-4">
-            <Spinner animation="border" variant="warning" />
+            <Spinner animation="border" variant="success" />
             <div className="text-muted small mt-2">Đang tải thông tin...</div>
           </div>
         ) : (
@@ -207,7 +202,6 @@ export default function ShipperRatingModal({
               </Alert>
             )}
 
-            {/* Stars Selector */}
             <div className="star-rating-row">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -232,7 +226,6 @@ export default function ShipperRatingModal({
               {RATING_LABELS[activeStarCount] || ""}
             </div>
 
-            {/* Quick Compliment Tags */}
             <div className="rating-tags-container">
               {COMPLIMENT_TAGS.map((tag, i) => {
                 const isSelected = selectedTags.includes(tag);
@@ -249,7 +242,6 @@ export default function ShipperRatingModal({
               })}
             </div>
 
-            {/* Comment Textarea */}
             <div>
               <textarea
                 className="rating-textarea"
@@ -263,7 +255,6 @@ export default function ShipperRatingModal({
         )}
       </div>
 
-      {/* Footer */}
       <div className="rating-modal-footer">
         <button
           type="button"

@@ -62,7 +62,6 @@
   }
 }
 
-/* Dropdown Menu Container */
 .notification-menu {
   width: 380px;
   max-width: 92vw;
@@ -75,7 +74,6 @@
   margin-top: 8px !important;
 }
 
-/* Header */
 .notification-menu-header {
   display: flex;
   align-items: center;
@@ -126,7 +124,6 @@
   color: #15803d;
 }
 
-/* List */
 .notification-list {
   max-height: 380px;
   overflow-y: auto;
@@ -142,7 +139,6 @@
   border-radius: 3px;
 }
 
-/* Item */
 .notification-item {
   display: flex;
   align-items: flex-start;

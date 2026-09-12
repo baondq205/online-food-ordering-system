@@ -1,17 +1,14 @@
-import { useState } from "react";
 import { Row, Col, Card, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import {
-  BowlFood,
-  Receipt,
-  TrendUp,
-  Star,
-  PlusCircleIcon,
-  Storefront,
+  ReceiptIcon,
+  TrendUpIcon,
+  BowlFoodIcon,
+  StarIcon,
 } from "@phosphor-icons/react";
 import { PageHeader } from "../admin/AdminComponents";
 import CustomButton from "../../components/CustomButton";
-import { formatVND } from "../admin/mockData";
+import { formatVND } from "../../utils/formatUtils";
 
 export default function MerchantDashBoard() {
   return (
@@ -21,23 +18,22 @@ export default function MerchantDashBoard() {
         description="Theo dõi doanh thu, số lượng đơn hàng và tình trạng thực đơn hôm nay."
         actions={
           <CustomButton as={Link} to="/merchant/foods">
-            <BowlFood size={18} weight="bold" />
+            <BowlFoodIcon size={18} weight="bold" />
             Quản lý thực đơn
           </CustomButton>
         }
       />
 
-      {/* Primary Metrics */}
       <div className="primary-metrics mb-4">
         <div className="revenue-metric">
           <span>Doanh thu hôm nay</span>
           <strong>{formatVND(3450000)}</strong>
           <p>
-            <TrendUp size={14} weight="bold" /> +14.2% so với hôm qua
+            <TrendUpIcon size={14} weight="bold" /> +14.2% so với hôm qua
           </p>
         </div>
         <div className="orders-metric">
-          <Receipt size={32} weight="duotone" />
+          <ReceiptIcon size={32} weight="duotone" />
           <strong>48</strong>
           <span>Đơn hàng hôm nay</span>
           <small>42 đã giao thành công</small>
@@ -45,13 +41,12 @@ export default function MerchantDashBoard() {
         <div className="completion-metric">
           <span>Đánh giá trung bình</span>
           <strong className="text-warning">
-            4.8 <Star size={20} weight="fill" className="text-warning d-inline ms-1" />
+            4.8 <StarIcon size={20} weight="fill" className="text-warning d-inline ms-1" />
           </strong>
           <small>Dựa trên 126 lượt đánh giá</small>
         </div>
       </div>
 
-      {/* Quick Access Card */}
       <Row className="g-3">
         <Col md={6}>
           <Card className="p-3 border shadow-sm h-100">

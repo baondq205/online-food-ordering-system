@@ -499,8 +499,59 @@
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 
-.summary-dishes-collapse button:hover {
+/* Summary Dishes Accordion */
+.summary-dishes-collapse {
+  border-color: #e2e8f0 !important;
+  border-radius: 12px !important;
+}
+
+.summary-dishes-btn {
+  padding: 10px 14px !important;
+  background-color: #f8fafc !important;
+  font-size: 0.85rem !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.summary-dishes-btn:hover {
   background-color: #f1f5f9 !important;
+}
+
+.summary-dishes-toggle {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.summary-dishes-list {
+  padding: 12px 14px !important;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.summary-dish-row {
+  padding: 8px 12px !important;
+  background-color: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.summary-dish-row:hover {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.summary-dish-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+.summary-dish-name {
+  font-size: 0.85rem;
+  color: #1e293b;
 }
 
 @keyframes fadeIn {

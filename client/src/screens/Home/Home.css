@@ -810,8 +810,6 @@
     width: 100%;
   }
 }
-
-/* ─── Hero Dish Search & Live Dropdown Styles ─── */
 .home-search-hero-section {
   background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
   position: relative;
@@ -1134,7 +1132,6 @@
   color: var(--color-primary-hover, #15803d);
 }
 
-/* Popular Search Tags */
 .popular-tags-wrapper {
   margin-top: 12px;
 }
@@ -1184,7 +1181,7 @@
   }
 
   .home-search-input {
-    font-size: 16px !important; /* Prevents auto-zoom on iOS Safari */
+    font-size: 16px !important;
     padding: 6px 2px;
   }
 
@@ -1301,7 +1298,7 @@
 }
 
 
-/* ─── Restaurant Card Enhancements ─── */
+
 .restaurant-card-link {
   text-decoration: none;
   color: inherit;
@@ -1435,7 +1432,7 @@
   color: #15803d;
 }
 
-/* Filter Pills Row */
+
 .filter-pills-container {
   display: flex;
   align-items: center;

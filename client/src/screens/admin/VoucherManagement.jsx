@@ -44,7 +44,7 @@ import {
 import { useToast } from "../../contexts/ToastContext";
 import { useConfirm } from "../../contexts/ConfirmContext";
 import { PageHeader } from "./AdminComponents";
-import "./VoucherManagement.css";
+import "./style/VoucherManagement.css";
 
 const DISCOUNT_TYPES = [
   { value: "PERCENTAGE", label: "Phần trăm (%)", icon: PercentIcon },

@@ -32,7 +32,7 @@ export default function OrderChatModal({
   onHide,
   order,
   currentUser,
-  userRole = "CUSTOMER", // "CUSTOMER" | "SHIPPER"
+  userRole = "CUSTOMER", 
 }) {
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState("");
@@ -52,7 +52,6 @@ export default function OrderChatModal({
   const partnerRoleLabel =
     userRole === "CUSTOMER" ? "Tài xế giao hàng" : "Khách hàng";
 
-  // Auto scroll to bottom
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -61,7 +60,6 @@ export default function OrderChatModal({
     scrollToBottom();
   }, [messages]);
 
-  // Load chat history
   const loadMessages = useCallback(async () => {
     if (!orderId || !show) return;
     try {
@@ -82,13 +80,11 @@ export default function OrderChatModal({
     }
   }, [show, loadMessages]);
 
-  // WebSocket subscription for real-time messages
   const topic = orderId ? `/topic/order/${orderId}/chat` : null;
 
   const handleWsMessage = useCallback((_topic, newMsg) => {
     if (!newMsg || typeof newMsg !== "object") return;
     setMessages((prev) => {
-      // Tránh trùng tin nhắn nếu đã được thêm bởi API response
       const exists = prev.some((m) => m.id === newMsg.id);
       if (exists) return prev;
       return [...prev, newMsg];
@@ -97,7 +93,6 @@ export default function OrderChatModal({
 
   useWebSocket(topic ? [topic] : [], handleWsMessage, !!orderId && show);
 
-  // Send message
   const handleSendMessage = async (textToSend) => {
     const text = (textToSend || inputText).trim();
     if (!text || !orderId || sending) return;
@@ -162,7 +157,6 @@ export default function OrderChatModal({
       className="order-chat-modal"
       backdrop="static"
     >
-      {/* Header */}
       <div className="chat-modal-header">
         <div className="chat-partner-info">
           <div className="chat-avatar-wrapper">
@@ -214,7 +208,6 @@ export default function OrderChatModal({
         </div>
       </div>
 
-      {/* Order Info Banner */}
       <div className="chat-order-banner">
         <span>
           Đơn hàng: <strong>#{orderId}</strong>
@@ -229,7 +222,6 @@ export default function OrderChatModal({
         </span>
       </div>
 
-      {/* Messages Scroll Area */}
       <div className="chat-messages-container">
         {loading && (
           <div className="text-center py-4">
@@ -271,7 +263,6 @@ export default function OrderChatModal({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Quick Replies */}
       <div className="chat-quick-replies">
         {quickReplies.map((reply, i) => (
           <button
@@ -286,7 +277,6 @@ export default function OrderChatModal({
         ))}
       </div>
 
-      {/* Input Form */}
       <div className="chat-input-container">
         <input
           type="text"

@@ -47,6 +47,9 @@ public class FoodReviewServiceImpl implements FoodReviewService {
             review = foodReviewRepository.findById(request.getId())
                     .orElseThrow(() -> new ResourceNotFoundException("Đánh giá không tồn tại"));
             review.setUpdatedAt(LocalDateTime.now());
+        } else if (orderDetail.getFoodReview() != null) {
+            review = orderDetail.getFoodReview();
+            review.setUpdatedAt(LocalDateTime.now());
         } else {
             review = new FoodReview();
             review.setCreatedAt(LocalDateTime.now());

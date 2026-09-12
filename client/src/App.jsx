@@ -55,13 +55,11 @@ function App() {
       <MobileBottomNav />
       <CustomerOrderNotifications />
       <Routes>
-        {/* Public routes */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
 
-        {/* Protected routes */}
         <Route path="/profile" element={<Profile />} />
 
         <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>

@@ -46,7 +46,6 @@ const USER_COLUMNS = [
 
 function UserManagement() {
   const [role, setRole] = useState("");
-  //======================================================
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
   const [selectedRoleId, setSelectedRoleId] = useState("");
@@ -62,7 +61,6 @@ function UserManagement() {
     sortBy: "id",
     sortDir: "asc",
   });
-  //=======================================================
 
   useEffect(() => {
     const loadRoles = async () => {
@@ -222,7 +220,6 @@ function UserManagement() {
     setSelectedUser({ ...user, roleIds: userRoleIds });
   };
 
-  //==========================================================
 
   const handleReset = () => {
     setSearch("");

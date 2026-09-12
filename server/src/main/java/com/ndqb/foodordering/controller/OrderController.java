@@ -4,7 +4,12 @@ import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.Map;
 
+import com.ndqb.foodordering.aspect.annotation.CheckPermission;
+import com.ndqb.foodordering.dto.request.ShipperRatingRequest;
+import com.ndqb.foodordering.dto.response.ShipperRatingResponse;
+import com.ndqb.foodordering.service.*;
 import com.ndqb.foodordering.utils.PageableUtil;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -18,10 +23,6 @@ import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.OrderResponse;
 import com.ndqb.foodordering.enums.OrderStatus;
 import com.ndqb.foodordering.pojo.Customer;
-import com.ndqb.foodordering.service.CustomerService;
-import com.ndqb.foodordering.service.OrderAssignmentService;
-import com.ndqb.foodordering.service.OrderService;
-import com.ndqb.foodordering.service.UserService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -34,6 +35,7 @@ public class OrderController {
     private final CustomerService customerService;
     private final OrderAssignmentService orderAssignmentService;
     private final UserService userService;
+    private final ShipperRatingService shipperRatingService;
 
     @GetMapping
     public ApiResponse<Page<OrderResponse>> list(@RequestParam Map<String, String> params, @RequestParam(defaultValue = "0") int page,
@@ -51,7 +53,7 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('CREATE_ORDER')")
+    @CheckPermission({"CREATE_ORDER"})
     public ApiResponse<OrderResponse> order(@RequestBody OrderRequest request, Principal principal) {
         Customer customer = customerService.getCustomerByUserName(principal.getName()); 
         OrderResponse response = orderService.createOrder(customer.getId(), request);
@@ -59,7 +61,7 @@ public class OrderController {
     }
 
     @PutMapping("/{id}/cancel")
-    @PreAuthorize("hasAuthority('CANCEL_ORDER')")
+    @CheckPermission({"CANCEL_ORDER"})
     public ApiResponse<OrderResponse> cancel(Principal principal, @PathVariable Long id) {
         Customer customer = customerService.getCustomerByUserName(principal.getName()); 
         OrderResponse response = orderService.cancelOrder(customer.getId(), id);
@@ -73,7 +75,7 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/shipper/accept")
-    @PreAuthorize("hasAuthority('ACCEPT_ORDER')")
+    @CheckPermission({"ACCEPT_ORDER"})
     public ApiResponse<Void> acceptShipper(@PathVariable Long id, Principal principal) {
         Long shipperId = userService.getUserByUsername(principal.getName()).getId();
         orderAssignmentService.acceptAssignment(id, shipperId);
@@ -81,10 +83,26 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/shipper/decline")
-    @PreAuthorize("hasAuthority('DECLINE_ORDER')")
+    @CheckPermission({"DECLINE_ORDER"})
     public ApiResponse<Void> declineShipper(@PathVariable Long id, Principal principal) {
         Long shipperId = userService.getUserByUsername(principal.getName()).getId();
         orderAssignmentService.declineAssignment(id, shipperId);
         return ApiResponse.success("Đã từ chối đơn", null);
+    }
+
+    @PostMapping("/api/orders/{orderId}/rating")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<ShipperRatingResponse> rateShipper(
+            @PathVariable Long orderId,
+            @Valid @RequestBody ShipperRatingRequest request,
+            Principal principal) {
+        ShipperRatingResponse response = shipperRatingService.rateShipper(orderId, principal.getName(), request);
+        return ApiResponse.created("Đánh giá tài xế thành công", response);
+    }
+
+    @GetMapping("/api/orders/{orderId}/rating")
+    public ApiResponse<ShipperRatingResponse> getOrderRating(@PathVariable Long orderId) {
+        ShipperRatingResponse response = shipperRatingService.getRatingByOrderId(orderId);
+        return ApiResponse.success("Lấy thông tin đánh giá đơn hàng thành công", response);
     }
 }

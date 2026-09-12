@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Eye, EyeSlash } from '@phosphor-icons/react'
-import { Alert, Button, Form, Image } from 'react-bootstrap'
+import { Alert, Button, Form, Image, Spinner } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router-dom'
 import brandLogo from '../../assets/bf-food-logo.svg'
 import { api, USER_ENDPOINTS } from '../../configs/Apis'
-import MySpinner from '../../components/MySpinner'
 import {
   validateFullName,
   validateUsername,
@@ -117,8 +116,8 @@ function Register() {
         }, 1600)
       }
     } catch (requestError) {
-      const status = requestError.response?.status
-      const apiMessage = requestError.response?.data?.message || requestError.response?.data
+      const status = requestError.response?.data?.status
+      const apiMessage = requestError.response?.data?.error || requestError.response?.data
 
       if (!requestError.response) {
         setError('Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại kết nối mạng.')
@@ -151,7 +150,7 @@ function Register() {
             ĐĂNG KÝ TÀI KHOẢN
           </h1>
           <p className="register-subtitle text-muted mb-0">
-            Bắt đầu hành trình thưởng thức ẩm thực cùng BUFU FOOD
+            Bắt đầu hành trình thưởng thức ẩm thực cùng BF FOODS
           </p>
         </div>
 
@@ -332,7 +331,7 @@ function Register() {
             disabled={isSubmitting}
             aria-busy={isSubmitting}
           >
-            {isSubmitting ? <MySpinner /> : 'Tạo tài khoản'}
+            {isSubmitting ? <span><Spinner animation="border" size="sm" /> Đang gửi yêu cầu đăng ký...</span> : 'Tạo tài khoản'}
           </Button>
         </Form>
 
@@ -342,7 +341,7 @@ function Register() {
 
         <p className="register-legal">
           Bằng việc đăng ký, bạn đồng ý với <Link to="/terms">Điều khoản sử dụng</Link> và{' '}
-          <Link to="/privacy">Chính sách bảo mật</Link> của BUFU FOOD.
+          <Link to="/privacy">Chính sách bảo mật</Link> của BF FOOD.
         </p>
       </div>
     </main>

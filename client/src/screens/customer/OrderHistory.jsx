@@ -30,9 +30,10 @@ import SelectFilter from "../../components/admin/SelectFilter";
 import OrderDetailPanel from "../../components/customer/OrderDetailPanel";
 import OrderChatModal from "../../components/chat/OrderChatModal";
 import ShipperRatingModal from "../../components/customer/ShipperRatingModal";
+import OrderDishRatingModal from "../../components/customer/OrderDishRatingModal";
 import { useMyUser } from "../../contexts/MyUserContext";
 import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
-import "./OrderHistory.css";
+import "./style/OrderHistory.css";
 
 const STATUS_FILTER_OPTIONS = [
   { id: "PENDING", name: "Chờ xác nhận" },
@@ -96,6 +97,7 @@ function OrderHistory() {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [chatOrder, setChatOrder] = useState(null);
   const [ratingOrder, setRatingOrder] = useState(null);
+  const [dishRatingOrder, setDishRatingOrder] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [selectedStatus, setSelectedStatus] = useState("");
@@ -168,10 +170,7 @@ function OrderHistory() {
     try {
       setIsCancelling(true);
       await authApis.put(ORDER_ENDPOINTS.CANCEL(cancelModal.orderId));
-      setActionMessage({
-        type: "success",
-        text: `Đã hủy đơn hàng #${cancelModal.orderId} thành công!`,
-      });
+      showToast("success", `Bạn đã hủy đơn hàng thành công!`);
       setCancelModal({ show: false, orderId: null });
       loadOrders();
     } catch (error) {
@@ -313,7 +312,7 @@ function OrderHistory() {
                       <div className="order-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div className="d-flex align-items-center gap-2">
                           <strong className="text-dark fs-6">
-                            Đơn hàng #{order.id}
+                            Đơn hàng
                           </strong>
                           <span className="text-muted small">·</span>
                           <span className="text-muted small d-inline-flex align-items-center gap-1">
@@ -452,17 +451,31 @@ function OrderHistory() {
                             </Button>
                           )}
 
-                          {order.status === "COMPLETED" && order.shipperName && (
-                            <Button
-                              variant="outline-warning"
-                              size="sm"
-                              className="order-action-btn text-dark"
-                              onClick={() => setRatingOrder(order)}
-                              title="Đánh giá tài xế"
-                            >
-                              <StarIcon size={16} weight="fill" className="text-warning" />
-                              <span>Đánh giá tài xế</span>
-                            </Button>
+                          {order.status === "COMPLETED" && (
+                            <>
+                              {order.shipperName && (
+                                <Button
+                                  variant="outline-success"
+                                  size="sm"
+                                  className="order-action-btn"
+                                  onClick={() => setRatingOrder(order)}
+                                  title="Đánh giá tài xế"
+                                >
+                                  <StarIcon size={16} weight="fill" className="text-warning" />
+                                  <span>Đánh giá tài xế</span>
+                                </Button>
+                              )}
+                              <Button
+                                variant="outline-success"
+                                size="sm"
+                                className="order-action-btn"
+                                onClick={() => setDishRatingOrder(order)}
+                                title="Đánh giá món ăn"
+                              >
+                                <StarIcon size={16} weight="fill" className="text-warning" />
+                                <span>Đánh giá món ăn</span>
+                              </Button>
+                            </>
                           )}
 
                           {(order.status === "PENDING" || order.status === "CONFIRMED" || order.status === "PREPARING") && (
@@ -514,7 +527,6 @@ function OrderHistory() {
               </div>
             </Col>
 
-            {/* Desktop Side Panel */}
             {selectedOrder && !isMobile && (
               <Col lg={5} xl={5} className="d-none d-lg-block">
                 <OrderDetailPanel
@@ -525,13 +537,13 @@ function OrderHistory() {
                   }
                   onOpenChat={(order) => setChatOrder(order)}
                   onOpenRating={(order) => setRatingOrder(order)}
+                  onOpenDishRating={(order) => setDishRatingOrder(order)}
                 />
               </Col>
             )}
           </Row>
         )}
 
-        {/* Mobile Detail Bottom Sheet Offcanvas */}
         {isMobile && (
           <Offcanvas
             show={Boolean(selectedOrder)}
@@ -556,6 +568,7 @@ function OrderHistory() {
                   }
                   onOpenChat={(order) => setChatOrder(order)}
                   onOpenRating={(order) => setRatingOrder(order)}
+                  onOpenDishRating={(order) => setDishRatingOrder(order)}
                   isOffcanvas={true}
                 />
               )}
@@ -578,9 +591,7 @@ function OrderHistory() {
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          Bạn có chắc chắn muốn hủy đơn hàng{" "}
-          <strong>#{cancelModal.orderId}</strong> không? Thao tác này không thể
-          hoàn tác.
+          Bạn có chắc chắn muốn hủy đơn hàng này không?
         </Modal.Body>
         <Modal.Footer>
           <Button
@@ -607,7 +618,6 @@ function OrderHistory() {
         </Modal.Footer>
       </Modal>
 
-      {/* Order Chat Modal */}
       {chatOrder && (
         <OrderChatModal
           show={!!chatOrder}
@@ -618,12 +628,22 @@ function OrderHistory() {
         />
       )}
 
-      {/* Shipper Rating Modal */}
       {ratingOrder && (
         <ShipperRatingModal
           show={!!ratingOrder}
           onHide={() => setRatingOrder(null)}
           order={ratingOrder}
+          onRatingSuccess={() => {
+            loadOrders();
+          }}
+        />
+      )}
+
+      {dishRatingOrder && (
+        <OrderDishRatingModal
+          show={!!dishRatingOrder}
+          onHide={() => setDishRatingOrder(null)}
+          order={dishRatingOrder}
           onRatingSuccess={() => {
             loadOrders();
           }}

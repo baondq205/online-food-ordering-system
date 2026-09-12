@@ -10,11 +10,6 @@ import {
   Table,
 } from "react-bootstrap";
 import {
-  MagnifyingGlass,
-  SlidersHorizontal,
-  ArrowClockwise,
-  Eye,
-  Plus,
   PlusCircleIcon,
 } from "@phosphor-icons/react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
@@ -74,7 +69,7 @@ export function EmptyState({ title = "Chưa có dữ liệu", description }) {
   return (
     <div className="state-panel">
       <div className="state-icon">
-        <MagnifyingGlass size={24} />
+        <MagnifyingGlassIcon size={24} />
       </div>
       <h3>{title}</h3>
       <p>{description}</p>

@@ -23,7 +23,6 @@ function FavoriteDishes() {
       <Header />
       <main className="favorite-page-content py-4 py-md-5">
         <Container>
-          {/* Header thanh điều hướng */}
           <div className="d-flex align-items-center justify-content-between mb-4">
             <div className="d-flex align-items-center gap-3">
               <button
@@ -50,14 +49,12 @@ function FavoriteDishes() {
             </div>
           </div>
 
-          {/* Nội dung danh sách món */}
           {isLoading ? (
             <div className="text-center py-5">
               <Spinner animation="border" variant="success" />
               <p className="mt-3 text-muted">Đang tải danh sách món yêu thích...</p>
             </div>
           ) : favorites.length === 0 ? (
-            /* Giao diện khi chưa có món yêu thích */
             <div className="favorite-empty-card text-center">
               <div className="favorite-empty-icon">
                 <HeartIcon size={48} weight="duotone" color="#ef4444" />
@@ -76,7 +73,6 @@ function FavoriteDishes() {
               </Button>
             </div>
           ) : (
-            /* Grid hiển thị các món ăn */
             <Row lg={4} md={3} sm={2} xs={1} className="g-3 g-md-4">
               {favorites.map((item) => {
                 const dish = item?.dish || item;

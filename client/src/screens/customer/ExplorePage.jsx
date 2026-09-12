@@ -24,7 +24,7 @@ import {
   DISH_ENDPOINTS,
   RESTAURANT_ENDPOINTS,
 } from "../../configs/Apis";
-import "./ExplorePage.css";
+import "./style/ExplorePage.css";
 
 // Helper: Haversine distance in km
 const calculateDistanceKm = (lat1, lon1, lat2, lon2) => {
@@ -241,9 +241,7 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
 
       <main className="explore-main">
         <div className="explore-container">
-          {/* ─── Topbar Controls: Tab switcher & Search ─── */}
           <div className="explore-top-bar">
-            {/* Tab Switcher */}
             <div className="explore-tab-switcher">
               <button
                 className={`explore-tab-btn ${activeTab === "dishes" ? "active" : ""}`}
@@ -265,7 +263,6 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
               </button>
             </div>
 
-            {/* Search Box */}
             <form onSubmit={handleSearchSubmit} className="explore-search-wrap">
               <MagnifyingGlassIcon size={18} className="explore-search-icon" />
               <input
@@ -294,7 +291,6 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
             </form>
           </div>
 
-          {/* ─── Filter Pills Bar ─── */}
           <div className="explore-filter-row">
             {activeTab === "dishes" ? (
               <>
@@ -369,7 +365,6 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
             )}
           </div>
 
-          {/* ─── Header Info & Title ─── */}
           <div className="explore-header-info">
             <h1 className="explore-title-main">
               {activeTab === "dishes" ? (
@@ -394,7 +389,6 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
             </span>
           </div>
 
-          {/* ─── Content Grid: Dishes ─── */}
           {activeTab === "dishes" && (
             <>
               {loadingDishes ? (
@@ -420,7 +414,6 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
                     ))}
                   </Row>
 
-                  {/* Pagination */}
                   <div className="d-flex justify-content-center mt-4">
                     <Pagination
                       page={pageParam}
@@ -435,7 +428,6 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
             </>
           )}
 
-          {/* ─── Content Grid: Restaurants ─── */}
           {activeTab === "restaurants" && (
             <>
               {loadingRestaurants ? (

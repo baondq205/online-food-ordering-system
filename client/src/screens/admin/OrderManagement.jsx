@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { DownloadSimple } from "@phosphor-icons/react";
+import { DownloadSimple, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { Button, Form } from "react-bootstrap";
 import {
   ErrorState,
@@ -8,13 +8,13 @@ import {
   StatusBadge,
 } from "./AdminComponents";
 import { OrderSummary } from "./DashBoard";
-import { formatVND } from "./mockData";
 import FilterBar from "../../components/admin/FilterBar";
 import DataTable from "../../components/admin/DataTable";
 import DetailDrawer from "../../components/admin/DetailDrawer";
 import Pagination from "../../components/Pagination";
 import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
 import { useToast } from "../../contexts/ToastContext";
+import { formatVND } from "../../utils/formatUtils";
 
 const ORDER_STATUSES = [
   "Chờ xác nhận",
@@ -163,7 +163,7 @@ function OrderManagement() {
         description="Theo dõi và xử lý toàn bộ vòng đời đơn hàng."
         actions={
           <Button variant="outline-dark" type="button">
-            <DownloadSimple size={18} aria-hidden="true" />
+            <DownloadSimpleIcon size={18} aria-hidden="true" />
             Xuất dữ liệu
           </Button>
         }

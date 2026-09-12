@@ -14,6 +14,7 @@ public class OrderDetailResponse {
     private Long id;
     private DishResponse dish;
     private Integer quantity;
+    private FoodReviewResponse foodReview;
 
     public BigDecimal getPrice() {
         BigDecimal price = dish.getPrice().multiply(BigDecimal.valueOf(quantity));

@@ -67,7 +67,6 @@ export default function NotificationDropdown({
       </Dropdown.Toggle>
 
       <Dropdown.Menu className="notification-menu">
-        {/* Header */}
         <div className="notification-menu-header">
           <div className="notification-header-title">
             <strong>Thông báo</strong>
@@ -88,7 +87,6 @@ export default function NotificationDropdown({
           )}
         </div>
 
-        {/* Danh sách thông báo */}
         <div className="notification-list">
           {notifications.length === 0 ? (
             <div className="notification-empty">
@@ -132,7 +130,6 @@ export default function NotificationDropdown({
           )}
         </div>
 
-        {/* Footer */}
         {notifications.length > 0 && (
           <div className="notification-menu-footer">
             {onClearAll && (

@@ -4,9 +4,8 @@ import java.security.Principal;
 
 import com.ndqb.foodordering.aspect.annotation.CheckPermission;
 import com.ndqb.foodordering.dto.request.ShipperRequest;
-import com.ndqb.foodordering.dto.response.ApiResponse;
-import com.ndqb.foodordering.dto.response.ShipperResponse;
-import com.ndqb.foodordering.dto.response.ShipperIncomeResponse;
+import com.ndqb.foodordering.dto.response.*;
+import com.ndqb.foodordering.service.ShipperRatingService;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -14,7 +13,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.ndqb.foodordering.dto.request.ShipperLocationRequest;
-import com.ndqb.foodordering.dto.response.UserResponse;
 import com.ndqb.foodordering.service.ShipperService;
 import com.ndqb.foodordering.service.UserService;
 
@@ -31,6 +29,7 @@ import java.util.List;
 public class ShipperController {
     private final ShipperService shipperService;
     private final UserService userService;
+    private final ShipperRatingService shipperRatingService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
@@ -77,5 +76,11 @@ public class ShipperController {
     public ApiResponse<ShipperIncomeResponse> getMyIncome(Principal principal) {
         return ApiResponse.success("Lấy thu nhập shipper thành công",
                 shipperService.getIncome(principal.getName()));
+    }
+
+    @GetMapping("/{shipperId}/ratings")
+    public ApiResponse<ShipperRatingSummaryResponse> getShipperRatings(@PathVariable Long shipperId) {
+        ShipperRatingSummaryResponse response = shipperRatingService.getShipperRatingSummary(shipperId);
+        return ApiResponse.success("Lấy tổng hợp đánh giá tài xế thành công", response);
     }
 }

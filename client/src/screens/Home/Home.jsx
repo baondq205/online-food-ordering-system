@@ -46,23 +46,23 @@ const POPULAR_SEARCH_TAGS = [
 export default function Home() {
   const navigate = useNavigate();
 
-  // Dishes States
+  
   const [dealDishes, setDealDishes] = useState([]);
   const [bestSellerDishes, setBestSellerDishes] = useState([]);
 
-  // Search Dishes States
+  
   const [searchKeyword, setSearchKeyword] = useState("");
   const [searchedDishes, setSearchedDishes] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const searchContainerRef = useRef(null);
 
-  // Restaurants States
+  
   const [restaurants, setRestaurants] = useState([]);
   const [loadingRestaurants, setLoadingRestaurants] = useState(false);
-  const [activeFilter, setActiveFilter] = useState("all"); // 'all' | 'open'
+  const [activeFilter, setActiveFilter] = useState("all"); 
 
-  // Load Deals & Best Seller Dishes from API
+  
   const loadDealDish = async () => {
     try {
       const response = await authApis.get(DISH_ENDPOINTS.DISHES, {
@@ -100,7 +100,7 @@ export default function Home() {
     }
   };
 
-  // Load Approved Restaurants from API
+  
   const loadRestaurants = async () => {
     setLoadingRestaurants(true);
     try {
@@ -125,7 +125,7 @@ export default function Home() {
     loadRestaurants();
   }, []);
 
-  // Debounced search for dishes by name
+  
   useEffect(() => {
     const keyword = searchKeyword.trim();
     if (!keyword) {
@@ -160,7 +160,7 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, [searchKeyword]);
 
-  // Click outside listener to close search dropdown
+  
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (
@@ -207,7 +207,7 @@ export default function Home() {
     setShowDropdown(true);
   };
 
-  // Filter Restaurants
+  
   const processedRestaurants = useMemo(() => {
     let list = [...restaurants];
     if (activeFilter === "open") {
@@ -245,7 +245,7 @@ export default function Home() {
       <Header />
 
       <main>
-        {/* ─── Hero Dish Search Section with Live Dropdown ────────────────── */}
+        
         <section className="home-search-hero-section py-4 py-lg-5 bg-white border-bottom">
           <Container className="home-container">
             <div
@@ -264,7 +264,7 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Main Search Input Form */}
+              
               <form
                 onSubmit={handleSearchSubmit}
                 className="home-search-bar-form position-relative"
@@ -655,7 +655,7 @@ export default function Home() {
           </Container>
         </section>
 
-        {/* ─── Deals & Best Seller Dishes Sections ─────────────────────────── */}
+        
         {DISHES_SECTIONS.map((dishSection) => (
           <DishSection
             key={dishSection.id}

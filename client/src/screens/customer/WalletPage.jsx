@@ -20,7 +20,7 @@ import TopUpModal from "../../components/wallet/TopUpModal";
 import { authApis, WALLET_ENDPOINTS } from "../../configs/Apis";
 import { useToast } from "../../contexts/ToastContext";
 import { useMyUser } from "../../contexts/MyUserContext";
-import "./WalletPage.css";
+import "./style/WalletPage.css";
 
 const formatVND = (amount) => {
   if (amount === undefined || amount === null) return "0 đ";
@@ -85,7 +85,6 @@ export default function WalletPage({ embedded = false }) {
     () => searchParams.get("action") === "topup"
   );
 
-  // Load wallet details
   const fetchWallet = useCallback(async () => {
     try {
       const res = await authApis.get(WALLET_ENDPOINTS.GET_WALLET);
@@ -97,7 +96,6 @@ export default function WalletPage({ embedded = false }) {
     }
   }, [showToast]);
 
-  // Load transactions
   const fetchTransactions = useCallback(async () => {
     try {
       const res = await authApis.get(WALLET_ENDPOINTS.GET_TRANSACTIONS);
@@ -108,7 +106,6 @@ export default function WalletPage({ embedded = false }) {
     }
   }, []);
 
-  // Initial load
   useEffect(() => {
     let ignore = false;
 
@@ -145,7 +142,6 @@ export default function WalletPage({ embedded = false }) {
     };
   }, []);
 
-  // Manual refresh
   const handleRefresh = async () => {
     setRefreshing(true);
     await Promise.all([fetchWallet(), fetchTransactions()]);
@@ -153,13 +149,11 @@ export default function WalletPage({ embedded = false }) {
     showToast("Đã làm mới dữ liệu ví!", "success");
   };
 
-  // Filtered transactions
   const filteredTransactions = useMemo(() => {
     if (filterType === "ALL") return transactions;
     return transactions.filter((t) => t.type === filterType);
   }, [transactions, filterType]);
 
-  // Computed summary stats
   const summary = useMemo(() => {
     let totalDeposit = 0;
     let totalSpent = 0;
@@ -186,7 +180,6 @@ export default function WalletPage({ embedded = false }) {
 
       <main className={`wallet-page-wrapper ${embedded ? "" : "flex-grow-1"}`}>
         <Container className="wallet-container">
-          {/* Breadcrumb navigation */}
           {!embedded && (
             <div className="d-flex align-items-center gap-2 mb-3 text-muted small">
               <Link to="/" className="text-decoration-none text-muted d-flex align-items-center gap-1">
@@ -198,7 +191,6 @@ export default function WalletPage({ embedded = false }) {
             </div>
           )}
 
-          {/* Hero Balance Card */}
           <div className="wallet-hero-card">
             <div className="wallet-hero-header">
               <div className="wallet-brand-badge">
@@ -219,7 +211,7 @@ export default function WalletPage({ embedded = false }) {
                   {wallet?.fullName || user?.fullName || user?.username || "Tài khoản BUFU"}
                 </span>
                 <span className="wallet-id-tag">
-                  Mã ví: #{wallet?.id ? String(wallet.id).padStart(6, "0") : "------"}
+                  Mã ví: {wallet?.id ? String(wallet.id).padStart(6, "0") : "------"}
                 </span>
               </div>
 
@@ -249,7 +241,6 @@ export default function WalletPage({ embedded = false }) {
             </div>
           </div>
 
-          {/* Quick Stats Grid */}
           <div className="wallet-stats-grid">
             <div className="wallet-stat-card">
               <div className="wallet-stat-icon-wrap deposit">
@@ -286,7 +277,6 @@ export default function WalletPage({ embedded = false }) {
             </div>
           </div>
 
-          {/* Transaction History Section */}
           <div className="wallet-history-card">
             <div className="wallet-history-header">
               <h5 className="wallet-history-title">
@@ -294,7 +284,6 @@ export default function WalletPage({ embedded = false }) {
                 <span>Lịch sử biến động số dư</span>
               </h5>
 
-              {/* Filter Tabs */}
               <div className="wallet-history-filters">
                 <button
                   type="button"
@@ -320,7 +309,6 @@ export default function WalletPage({ embedded = false }) {
               </div>
             </div>
 
-            {/* Transactions List */}
             {loading ? (
               <div className="d-flex flex-column gap-3">
                 {[1, 2, 3, 4].map((i) => (
@@ -396,7 +384,6 @@ export default function WalletPage({ embedded = false }) {
         </Container>
       </main>
 
-      {/* Top Up Modal */}
       <TopUpModal
         show={showTopUpModal}
         onHide={() => setShowTopUpModal(false)}

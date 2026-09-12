@@ -2,19 +2,20 @@ import { useEffect, useState, useRef } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { Container, Card, Row, Col, Button, Spinner, Badge } from "react-bootstrap";
 import {
-  CheckCircle,
-  XCircle,
-  Wallet,
-  Receipt,
-  House,
-  ArrowRight,
-  CreditCard,
-  Clock,
-  WarningCircle,
+  WarningCircleIcon,
+  HouseIcon,
+  CheckCircleIcon,
+  XCircleIcon,
+  WalletIcon,
+  ReceiptIcon,
+  CreditCardIcon,
+  HouseLineIcon,
+  ArrowRightIcon,
 } from "@phosphor-icons/react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { api, PAYMENT_ENDPOINTS } from "../../configs/Apis";
+import { ClockIcon } from "@phosphor-icons/react/dist/ssr";
 
 function PaymentResult() {
   const [searchParams] = useSearchParams();
@@ -25,7 +26,6 @@ function PaymentResult() {
   const hasProcessed = useRef(false);
 
   useEffect(() => {
-    // Tránh gọi API lặp lại 2 lần do React 18/19 StrictMode
     if (hasProcessed.current) return;
     hasProcessed.current = true;
 
@@ -84,7 +84,7 @@ function PaymentResult() {
             </Card.Body>
           ) : error ? (
             <Card.Body className="text-center py-5 px-4">
-              <WarningCircle size={72} weight="fill" className="text-danger mb-3" />
+              <WarningCircleIcon size={72} weight="fill" className="text-danger mb-3" />
               <h4 className="fw-bold text-danger mb-2">Đã xảy ra lỗi</h4>
               <p className="text-muted mb-4">{error}</p>
               <Button
@@ -92,7 +92,7 @@ function PaymentResult() {
                 className="rounded-pill px-4 fw-bold"
                 onClick={() => navigate("/")}
               >
-                <House size={20} className="me-1" /> Về trang chủ
+                <HouseIcon size={20} className="me-1" /> Về trang chủ
               </Button>
             </Card.Body>
           ) : (
@@ -105,9 +105,9 @@ function PaymentResult() {
                 }`}
               >
                 {isSuccess ? (
-                  <CheckCircle size={80} weight="fill" className="mb-2" />
+                  <CheckCircleIcon size={80} weight="fill" className="mb-2" />
                 ) : (
-                  <XCircle size={80} weight="fill" className="mb-2" />
+                  <XCircleIcon size={80} weight="fill" className="mb-2" />
                 )}
                 <h3 className="fw-bold mb-1">
                   {isSuccess
@@ -142,11 +142,11 @@ function PaymentResult() {
                     <span className="fw-semibold text-dark">
                       {result?.purpose === "WALLET_TOP_UP" ? (
                         <Badge bg="primary" className="d-inline-flex align-items-center gap-1">
-                          <Wallet size={14} /> Nạp ví
+                          <WalletIcon size={14} /> Nạp ví
                         </Badge>
                       ) : (
                         <Badge bg="info" className="d-inline-flex align-items-center gap-1">
-                          <Receipt size={14} /> Hóa đơn đơn hàng
+                          <ReceiptIcon size={14} /> Hóa đơn đơn hàng
                         </Badge>
                       )}
                     </span>
@@ -172,7 +172,7 @@ function PaymentResult() {
                     <div className="d-flex justify-content-between align-items-center mb-2">
                       <span className="text-muted small">Ngân hàng / Cổng</span>
                       <span className="fw-semibold text-dark small d-inline-flex align-items-center gap-1">
-                        <CreditCard size={16} /> {result?.bankCode || searchParams.get("vnp_BankCode")}
+                        <CreditCardIcon size={16} /> {result?.bankCode || searchParams.get("vnp_BankCode")}
                       </span>
                     </div>
                   )}
@@ -180,7 +180,7 @@ function PaymentResult() {
                   <div className="d-flex justify-content-between align-items-center">
                     <span className="text-muted small">Thời gian</span>
                     <span className="fw-semibold text-dark small d-inline-flex align-items-center gap-1">
-                      <Clock size={16} /> {new Date().toLocaleString("vi-VN")}
+                      <ClockIcon size={16} /> {new Date().toLocaleString("vi-VN")}
                     </span>
                   </div>
                 </div>
@@ -192,7 +192,7 @@ function PaymentResult() {
                     as={Link}
                     to="/"
                   >
-                    <House size={18} /> Về trang chủ
+                    <HouseLineIcon size={18} /> Về trang chủ
                   </Button>
 
                   {result?.purpose === "WALLET_TOP_UP" ? (
@@ -202,7 +202,7 @@ function PaymentResult() {
                       as={Link}
                       to="/wallet"
                     >
-                      <Wallet size={18} /> Xem ví của bạn <ArrowRight size={18} />
+                      <WalletIcon size={18} /> Xem ví của bạn <ArrowRightIcon size={18} />
                     </Button>
                   ) : (
                     <Button
@@ -211,7 +211,7 @@ function PaymentResult() {
                       as={Link}
                       to="/orders-history"
                     >
-                      <Receipt size={18} /> Xem đơn hàng <ArrowRight size={18} />
+                      <ReceiptIcon size={18} /> Xem đơn hàng <ArrowRightIcon size={18} />
                     </Button>
                   )}
                 </div>

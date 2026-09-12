@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Offcanvas } from "react-bootstrap";
-import "./admin.css";
+import "./style/admin.css";
 import SidebarContent, {
   adminNavLinks,
 } from "../../components/SidebarContent";

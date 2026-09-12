@@ -33,9 +33,8 @@ import OrderChatModal from "../../components/chat/OrderChatModal";
 import { useMyUser } from "../../contexts/MyUserContext";
 import { useWebSocket } from "../../hooks/useWebSocket";
 import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
-import "./OrderTracking.css";
+import "./style/OrderTracking.css";
 
-// 5 Step Milestones for Food Delivery
 const DELIVERY_STEPS = [
   { key: "PENDING", label: "Chờ xác nhận", icon: ClockIcon },
   { key: "CONFIRMED", label: "Đã tiếp nhận", icon: CheckCircleIcon },
@@ -615,7 +614,6 @@ export default function OrderTracking() {
                 })}
               </div>
 
-              {/* Pricing Breakdown */}
               <div
                 className="rounded-3 border small"
                 style={{ background: "#f8fafc", padding: "14px 16px" }}
@@ -645,7 +643,6 @@ export default function OrderTracking() {
         </Row>
       </Container>
 
-      {/* Phone Call Simulation Modal */}
       {hasShipper && (
         <Modal show={phoneCallModal} onHide={() => setPhoneCallModal(false)} centered size="sm">
           <Modal.Header closeButton>
@@ -675,7 +672,6 @@ export default function OrderTracking() {
         </Modal>
       )}
 
-      {/* Realtime Order Chat Modal */}
       {chatOrder && hasShipper && (
         <OrderChatModal
           show={!!chatOrder}

@@ -78,7 +78,6 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
         </div>
       </div>
 
-      {/* Mobile Cart Items Card List */}
       <div className="cart-mobile-items-list d-md-none p-3">
         {cartItems.length === 0 ? (
           <div className="text-center py-4 text-muted small">
@@ -169,7 +168,6 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
         )}
       </div>
 
-      {/* Desktop & Tablet Table */}
       <div className="table-responsive d-none d-md-block">
         <Table className="cart-items-table align-middle mb-0">
           <thead>

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Alert, Button, Col, Container, Form, Row } from 'react-bootstrap'
 import {
-  EnvelopeSimple,
-  Phone,
-  User,
-  PencilSimple,
-  FloppyDisk,
-  X,
-  SignOut,
+  SignOutIcon,
+  PhoneCallIcon,
+  EnvelopeSimpleIcon,
+  UserIcon,
+  PencilSimpleIcon,
+  XIcon,
+  FloppyDiskIcon,
 } from '@phosphor-icons/react'
 import Cookies from 'js-cookie'
 import { useNavigate } from 'react-router-dom'
@@ -165,7 +165,7 @@ function Profile() {
                   className="profile-action-btn"
                   onClick={() => setIsEditing(true)}
                 >
-                  <PencilSimple size={18} weight="bold" />
+                  <PencilSimpleIcon size={18} weight="bold" />
                   Chỉnh sửa
                 </Button>
               ) : (
@@ -176,7 +176,7 @@ function Profile() {
                     onClick={handleCancel}
                     disabled={saving}
                   >
-                    <X size={18} weight="bold" />
+                    <XIcon size={18} weight="bold" />
                     Hủy
                   </Button>
                   <Button
@@ -184,7 +184,7 @@ function Profile() {
                     onClick={handleSave}
                     disabled={saving}
                   >
-                    <FloppyDisk size={18} weight="bold" />
+                    <FloppyDiskIcon size={18} weight="bold" />
                     {saving ? 'Đang lưu...' : 'Lưu'}
                   </Button>
                 </div>
@@ -211,7 +211,7 @@ function Profile() {
                 <div className="info-grid">
                   <div className="info-item">
                     <div className="info-icon">
-                      <User size={18} weight="bold" />
+                      <UserIcon size={18} weight="bold" />
                     </div>
                     <div className="info-content">
                       <span className="info-label">Họ và tên</span>
@@ -231,7 +231,7 @@ function Profile() {
 
                   <div className="info-item">
                     <div className="info-icon">
-                      <EnvelopeSimple size={18} weight="bold" />
+                      <EnvelopeSimpleIcon size={18} weight="bold" />
                     </div>
                     <div className="info-content">
                       <span className="info-label">Email</span>
@@ -252,7 +252,7 @@ function Profile() {
 
                   <div className="info-item">
                     <div className="info-icon">
-                      <Phone size={18} weight="bold" />
+                      <PhoneCallIcon size={18} weight="bold" />
                     </div>
                     <div className="info-content">
                       <span className="info-label">Số điện thoại</span>
@@ -300,7 +300,7 @@ function Profile() {
                   className="logout-btn w-100 mt-4"
                   onClick={handleLogout}
                 >
-                  <SignOut size={18} weight="bold" />
+                  <SignOutIcon size={18} weight="bold" />
                   Đăng xuất
                 </Button>
               </div>

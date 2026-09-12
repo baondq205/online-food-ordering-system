@@ -10,7 +10,7 @@ import {
 } from "../../configs/Apis";
 import DishCard from "../../components/dish/DishCard";
 import { useEffect, useMemo, useRef, useState } from "react";
-import "./RestaurantDishes.css";
+import "./style/RestaurantDishes.css";
 import OptionModal from "../../components/restaurant/OptionModal";
 import { useCart } from "../../contexts/CartContext";
 
@@ -78,13 +78,11 @@ function RestaurantDishes() {
     if (id) loadRestaurant();
   }, [id]);
 
-  // 2. Tải toàn bộ danh mục và món ăn của quán
   useEffect(() => {
     const loadMenuData = async () => {
       if (!id) return;
       setIsLoading(true);
       try {
-        // Tải danh mục quán
         const cateRes = await authApis.get(RESTAURANT_ENDPOINTS.GET_CATES(id));
         const categoriesData = cateRes?.data || [];
         setCategories(categoriesData);
@@ -97,7 +95,6 @@ function RestaurantDishes() {
               : categoriesData[0].id;
           setActiveCategoryId(initialCate);
 
-          // Tải toàn bộ món ăn của quán
           const dishesRes = await authApis.get(DISH_ENDPOINTS.DISHES, {
             params: {
               restaurantId: id,
@@ -106,7 +103,6 @@ function RestaurantDishes() {
           });
           const allDishes = dishesRes?.data?.content || [];
 
-          // Gom món ăn theo từng danh mục
           const grouped = categoriesData
             .map((cate) => ({
               ...cate,
@@ -118,7 +114,6 @@ function RestaurantDishes() {
 
           setDishesByCategory(grouped);
 
-          // Nếu có targetCategoryId truyền từ trang trước, scroll mượt tới section đó
           if (targetCategoryId) {
             setTimeout(() => {
               handleScrollToCategory(targetCategoryId);
@@ -135,7 +130,6 @@ function RestaurantDishes() {
     loadMenuData();
   }, [id, targetCategoryId]);
 
-  // 3. Xử lý khi click vào Tab danh mục -> Cuộn mượt đến section tương ứng
   const handleScrollToCategory = (cateId) => {
     setActiveCategoryId(cateId);
     const targetElement = sectionRefs.current[cateId];
@@ -158,7 +152,6 @@ function RestaurantDishes() {
     }
   };
 
-  // 4. ScrollSpy: Tự động cập nhật active tab khi người dùng cuộn chuột
   const handleScroll = (e) => {
     if (isScrollingFromClick.current || dishesByCategory.length === 0) return;
 

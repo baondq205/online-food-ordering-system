@@ -20,7 +20,7 @@ import {
   RocketLaunchIcon,
   HouseIcon,
 } from "@phosphor-icons/react";
-import "./RegisterRestaurant.css";
+import "./style/RegisterRestaurant.css";
 
 export default function RegisterRestaurant() {
   const navigate = useNavigate();

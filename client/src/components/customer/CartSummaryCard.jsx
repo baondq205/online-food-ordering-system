@@ -163,25 +163,23 @@ function CartSummaryCard({
         </div>
       </div>
 
-      {/* Quick dishes breakdown accordion */}
       {cartItems.length > 0 && (
-        <div className="summary-dishes-collapse mb-3 border rounded-3 overflow-hidden bg-white">
+        <div className="summary-dishes-collapse mb-3 border rounded-3 overflow-hidden bg-white shadow-2xs">
           <button
             type="button"
-            className="w-100 d-flex justify-content-between align-items-center py-2 px-3 bg-light text-dark fw-semibold border-0"
-            style={{ fontSize: "0.82rem" }}
+            className="w-100 d-flex justify-content-between align-items-center summary-dishes-btn border-0"
             onClick={() => setShowDishesList(!showDishesList)}
           >
-            <span className="d-flex align-items-center gap-1.5">
-              <ReceiptIcon size={15} weight="bold" className="text-success" />
-              <span>Món trong đơn ({cartItems.length})</span>
+            <span className="d-flex align-items-center">
+              <ReceiptIcon size={16} weight="bold" className="text-success me-2 flex-shrink-0" />
+              <span className="fw-semibold text-dark">Món trong đơn ({cartItems.length})</span>
             </span>
-            <span className="text-muted" style={{ fontSize: "0.75rem" }}>
+            <span className="summary-dishes-toggle text-muted small">
               {showDishesList ? "Thu gọn ▲" : "Xem chi tiết ▼"}
             </span>
           </button>
           {showDishesList && (
-            <div className="p-2.5 border-top bg-white">
+            <div className="summary-dishes-list border-top bg-white d-flex flex-column gap-2">
               {cartItems.map((item, idx) => {
                 const dish = item.dish || item;
                 const price = Number(dish.price || item.price || 0);
@@ -189,13 +187,24 @@ function CartSummaryCard({
                 return (
                   <div
                     key={idx}
-                    className="d-flex justify-content-between align-items-center py-1.5 border-bottom border-light small"
+                    className="summary-dish-row d-flex justify-content-between align-items-center"
                   >
-                    <div className="text-truncate me-2 min-w-0">
-                      <span className="fw-semibold text-dark">{dish.name}</span>
-                      <span className="text-muted ms-1">x{qty}</span>
+                    <div className="d-flex align-items-center text-truncate me-2 min-w-0">
+                      {dish.imageUrl && (
+                        <img
+                          src={dish.imageUrl}
+                          alt={dish.name}
+                          className="summary-dish-thumb rounded-2 object-fit-cover me-2 flex-shrink-0"
+                        />
+                      )}
+                      <span className="summary-dish-name fw-semibold text-dark text-truncate" title={dish.name}>
+                        {dish.name}
+                      </span>
+                      <span className="badge bg-secondary-subtle text-secondary-emphasis rounded-pill ms-1.5 px-2 py-0.5 fw-semibold flex-shrink-0" style={{ fontSize: "0.72rem" }}>
+                        x{qty}
+                      </span>
                     </div>
-                    <span className="fw-bold text-dark font-monospace flex-shrink-0">
+                    <span className="fw-bold text-dark font-monospace flex-shrink-0 ps-2" style={{ fontSize: "0.85rem" }}>
                       {(price * qty).toLocaleString("vi-VN")} đ
                     </span>
                   </div>

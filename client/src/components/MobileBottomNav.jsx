@@ -13,7 +13,6 @@ function MobileBottomNav() {
   const location = useLocation();
   const { totalItemCount } = useCart();
 
-  // Hide on admin, merchant, and shipper paths
   const hiddenRoutes = ["/admin", "/merchant", "/shipper"];
   const shouldHide = hiddenRoutes.some((route) =>
     location.pathname.startsWith(route)

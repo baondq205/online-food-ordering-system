@@ -64,7 +64,15 @@ const getStepIndex = (status) => {
   }
 };
 
-function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRating, isOffcanvas = false }) {
+function OrderDetailPanel({
+  order,
+  onClose,
+  onCancelOrder,
+  onOpenChat,
+  onOpenRating,
+  onOpenDishRating,
+  isOffcanvas = false,
+}) {
   const navigate = useNavigate();
   if (!order) return null;
 
@@ -90,7 +98,6 @@ function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRat
           : { top: "90px", maxHeight: "calc(100vh - 110px)", overflowY: "auto" }
       }
     >
-      {/* Panel Header */}
       <div className="d-flex justify-content-between align-items-start pb-3 mb-3 border-bottom">
         <div>
           <div className="d-flex align-items-center gap-2 mb-1">
@@ -241,15 +248,28 @@ function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRat
               )}
 
               {isCompleted && (
-                <Button
-                  variant="warning"
-                  size="sm"
-                  className="w-100 rounded-pill py-1.5 fw-semibold text-white d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
-                  onClick={() => onOpenRating && onOpenRating(order)}
-                >
-                  <StarIcon size={16} weight="fill" />
-                  <span>Đánh giá tài xế</span>
-                </Button>
+                <div className="d-flex gap-2 w-100">
+                  <Button
+                    variant="success"
+                    size="sm"
+                    className="flex-grow-1 rounded-pill py-1.5 fw-semibold text-white d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
+                    onClick={() => onOpenRating && onOpenRating(order)}
+                  >
+                    <StarIcon size={16} weight="fill" />
+                    <span>Đánh giá tài xế</span>
+                  </Button>
+                  {onOpenDishRating && (
+                    <Button
+                      variant="outline-success"
+                      size="sm"
+                      className="flex-grow-1 rounded-pill py-1.5 fw-semibold d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
+                      onClick={() => onOpenDishRating(order)}
+                    >
+                      <StarIcon size={16} weight="fill" className="text-warning" />
+                      <span>Đánh giá món</span>
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
 
@@ -278,6 +298,18 @@ function OrderDetailPanel({ order, onClose, onCancelOrder, onOpenChat, onOpenRat
       <div className="mb-3">
         <div className="fw-bold text-dark small mb-2 d-flex align-items-center justify-content-between">
           <span>Danh sách món ({orderDetails.length} món)</span>
+          {isCompleted && onOpenDishRating && (
+            <Button
+              variant="outline-success"
+              size="sm"
+              className="py-0.5 px-2.5 rounded-pill d-inline-flex align-items-center gap-1"
+              style={{ fontSize: "0.75rem" }}
+              onClick={() => onOpenDishRating(order)}
+            >
+              <StarIcon size={14} weight="fill" className="text-warning" />
+              <span>Đánh giá món ăn</span>
+            </Button>
+          )}
         </div>
         <div className="border rounded-3 overflow-hidden">
           <Table responsive hover className="align-middle mb-0 small">

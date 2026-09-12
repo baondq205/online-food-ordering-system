@@ -26,25 +26,22 @@ import {
   SparkleIcon,
   HouseIcon,
 } from "@phosphor-icons/react";
-import "./RegisterShipper.css";
+import "./style/RegisterShipper.css";
 
 export default function RegisterShipper() {
   const navigate = useNavigate();
   const { user, dispatch } = useMyUser();
   const fileInputRef = useRef(null);
 
-  // Form Fields
   const [cccd, setCccd] = useState("");
   const [showCccd, setShowCccd] = useState(false);
   const [plateNumber, setPlateNumber] = useState("");
   const [address, setAddress] = useState(user?.address || "");
 
-  // Avatar Upload
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  // States & Feedback
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [checkingExisting, setCheckingExisting] = useState(true);
@@ -53,7 +50,6 @@ export default function RegisterShipper() {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [submittedData, setSubmittedData] = useState(null);
 
-  // Check if current user is already registered as a shipper
   useEffect(() => {
     let isMounted = true;
     const checkShipperStatus = async () => {
@@ -62,12 +58,10 @@ export default function RegisterShipper() {
         return;
       }
 
-      // Pre-fill address from user profile if available
       if (user.address) {
         setAddress((prev) => prev || user.address);
       }
 
-      // Check if user has SHIPPER role
       const hasShipperRole = Boolean(
         user.role === "SHIPPER" ||
           user.role === "ROLE_SHIPPER" ||
@@ -89,7 +83,6 @@ export default function RegisterShipper() {
             setExistingShipper(data);
           }
         } catch {
-          // Keep default existing state
         } finally {
           if (isMounted) {
             setCheckingExisting(false);
@@ -109,7 +102,6 @@ export default function RegisterShipper() {
     };
   }, [user]);
 
-  // Clean up preview object URL on unmount
   useEffect(() => {
     return () => {
       if (avatarPreview) {
@@ -118,7 +110,6 @@ export default function RegisterShipper() {
     };
   }, [avatarPreview]);
 
-  // Handle avatar file selection
   const handleFileSelect = (file) => {
     if (!file) return;
 
@@ -158,7 +149,6 @@ export default function RegisterShipper() {
     }
   };
 
-  // Drag & drop handlers
   const handleDragOver = (e) => {
     e.preventDefault();
     setIsDragging(true);
@@ -176,14 +166,12 @@ export default function RegisterShipper() {
     }
   };
 
-  // Address search select
   const handleSelectAddress = (detail) => {
     if (detail) {
       setAddress(detail.fullAddress || detail.name || "");
     }
   };
 
-  // Form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -195,7 +183,7 @@ export default function RegisterShipper() {
       return;
     }
 
-    // Validation
+    
     const cleanPlate = plateNumber.trim();
     if (!cleanPlate || cleanPlate.length < 5) {
       setAlertMsg({
@@ -252,7 +240,6 @@ export default function RegisterShipper() {
       const res = await authApis.post(SHIPPER_ENDPOINTS.BASE, formData);
       const resData = res?.data || res;
 
-      // Update user in context/cookies if roles changed
       if (resData?.user) {
         const updatedUser = {
           ...user,
@@ -294,7 +281,6 @@ export default function RegisterShipper() {
 
       <main className="shipper-register-main">
         <div className="shipper-register-container">
-          {/* Header Banner */}
           <div className="shipper-reg-header">
             <div className="shipper-reg-badge">
               <MotorcycleIcon size={18} weight="fill" />
@@ -305,7 +291,6 @@ export default function RegisterShipper() {
             </h1>
           </div>
 
-          {/* Value Proposition Strip */}
           <div className="shipper-perks-grid">
             <div className="shipper-perk-card">
               <div className="shipper-perk-icon-wrap green">
@@ -338,14 +323,12 @@ export default function RegisterShipper() {
             </div>
           </div>
 
-          {/* Loading status */}
           {checkingExisting ? (
             <div className="text-center py-5">
               <Spinner animation="border" variant="success" />
               <p className="text-muted mt-2">Đang kiểm tra hồ sơ tài xế...</p>
             </div>
           ) : existingShipper ? (
-            /* Already a Shipper State Card */
             <div className="shipper-already-card">
               <div className="shipper-already-badge">
                 <CheckCircleIcon size={38} weight="fill" />
@@ -395,7 +378,6 @@ export default function RegisterShipper() {
               </div>
             </div>
           ) : (
-            /* Main Form Card */
             <div className="shipper-card-shell">
               {alertMsg.text && (
                 <div
@@ -426,7 +408,6 @@ export default function RegisterShipper() {
               )}
 
               <form onSubmit={handleSubmit}>
-                {/* SECTION 1: Personal info */}
                 <div className="shipper-section-title">
                   <div className="shipper-section-icon">
                     <UserIcon size={18} weight="bold" />
@@ -517,7 +498,6 @@ export default function RegisterShipper() {
 
                 <div className="shipper-divider" />
 
-                {/* SECTION 2: Vehicle & ID info */}
                 <div className="shipper-section-title">
                   <div className="shipper-section-icon">
                     <MotorcycleIcon size={18} weight="bold" />
@@ -588,7 +568,6 @@ export default function RegisterShipper() {
                     </small>
                   </div>
 
-                  {/* Avatar upload */}
                   <div className="col-12 shipper-form-group">
                     <label className="shipper-form-label">
                       Ảnh chân dung diện mạo tài xế
@@ -657,7 +636,6 @@ export default function RegisterShipper() {
                   </div>
                 </div>
 
-                {/* Terms agreement */}
                 <div className="shipper-terms-box">
                   <label className="shipper-checkbox-label">
                     <input
@@ -676,7 +654,6 @@ export default function RegisterShipper() {
                   </label>
                 </div>
 
-                {/* Submit button */}
                 <button
                   type="submit"
                   className="shipper-submit-btn"
@@ -701,7 +678,6 @@ export default function RegisterShipper() {
         </div>
       </main>
 
-      {/* Success Modal */}
       <Modal
         show={showSuccessModal}
         onHide={() => setShowSuccessModal(false)}

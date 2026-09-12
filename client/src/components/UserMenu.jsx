@@ -83,7 +83,6 @@ function UserMenu({
       const data = res?.data || res;
       setWallet(data);
     } catch {
-      // Wallet fetch fail shouldn't break user menu
     }
   }, [user]);
 
@@ -98,7 +97,6 @@ function UserMenu({
           setWallet(data);
         }
       } catch {
-        // Ignore silent failure
       }
     };
     loadWallet();
@@ -268,7 +266,6 @@ function UserMenu({
         </Dropdown.Menu>
       </Dropdown>
 
-      {/* TopUpModal */}
       <TopUpModal
         show={showTopUpModal}
         onHide={() => setShowTopUpModal(false)}
