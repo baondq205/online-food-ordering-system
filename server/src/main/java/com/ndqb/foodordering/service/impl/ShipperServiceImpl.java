@@ -14,6 +14,7 @@ import com.ndqb.foodordering.pojo.Shipper;
 import com.ndqb.foodordering.pojo.User;
 import com.ndqb.foodordering.repository.ShipperRepository;
 import com.ndqb.foodordering.repository.OrderRepository;
+import com.ndqb.foodordering.repository.ShipperRatingRepository;
 import com.ndqb.foodordering.service.CloudinaryService;
 import com.ndqb.foodordering.service.RoleService;
 import com.ndqb.foodordering.service.UserService;
@@ -46,6 +47,7 @@ public class ShipperServiceImpl implements ShipperService {
     private final ShipperRepository shipperRepository;
     private final OrderRepository orderRepository;
     private final ShipperMapper shipperMapper;
+    private final ShipperRatingRepository shipperRatingRepository;
 
     @Override
     @Transactional
@@ -67,14 +69,22 @@ public class ShipperServiceImpl implements ShipperService {
         shipper.setPlateNumber(shipperRequest.getPlateNumber());
 
         shipper = shipperRepository.save(shipper);
-        return shipperMapper.toResponse(shipper);
+        ShipperResponse response = shipperMapper.toResponse(shipper);
+        Double avg = shipperRatingRepository.getAverageRatingByShipperId(shipper.getId());
+        response.setAverageRating(avg == null ? null : Math.round(avg * 10.0) / 10.0);
+        return response;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ShipperResponse> getShippers() {
         return shipperRepository.findAll().stream()
-                .map(shipperMapper::toResponse)
+                .map(shipper -> {
+                    ShipperResponse r = shipperMapper.toResponse(shipper);
+                    Double avg = shipperRatingRepository.getAverageRatingByShipperId(shipper.getId());
+                    r.setAverageRating(avg == null ? null : Math.round(avg * 10.0) / 10.0);
+                    return r;
+                })
                 .toList();
     }
 
@@ -84,7 +94,11 @@ public class ShipperServiceImpl implements ShipperService {
         Shipper shipper = shipperRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Shipper không tồn tại"));
         shipper.setIsActive(!shipper.getIsActive());
-        return shipperMapper.toResponse(shipperRepository.save(shipper));
+        Shipper saved = shipperRepository.save(shipper);
+        ShipperResponse response = shipperMapper.toResponse(saved);
+        Double avg = shipperRatingRepository.getAverageRatingByShipperId(saved.getId());
+        response.setAverageRating(avg == null ? null : Math.round(avg * 10.0) / 10.0);
+        return response;
     }
 
     @Override
@@ -140,7 +154,11 @@ public class ShipperServiceImpl implements ShipperService {
         String id = shipperId.toString();
         redisTemplate.opsForGeo().remove(LOCATION_KEY, id);
         redisTemplate.opsForZSet().remove(HEARBEAT_KEY, id);
-        return shipperMapper.toResponse(shipperRepository.save(shipper));
+        Shipper saved = shipperRepository.save(shipper);
+        ShipperResponse response = shipperMapper.toResponse(saved);
+        Double avg = shipperRatingRepository.getAverageRatingByShipperId(saved.getId());
+        response.setAverageRating(avg == null ? null : Math.round(avg * 10.0) / 10.0);
+        return response;
     }
 
     @Override
@@ -149,7 +167,10 @@ public class ShipperServiceImpl implements ShipperService {
         User user = userService.getUserEntityByUsername(username);
         Shipper shipper = shipperRepository.findById(user.getId()).orElse(null);
         if (shipper != null) {
-            return shipperMapper.toResponse(shipper);
+            ShipperResponse response = shipperMapper.toResponse(shipper);
+            Double avg = shipperRatingRepository.getAverageRatingByShipperId(shipper.getId());
+            response.setAverageRating(avg == null ? null : Math.round(avg * 10.0) / 10.0);
+            return response;
         }
         ShipperResponse response = new ShipperResponse();
         response.setUser(userService.getUserByUsername(username));

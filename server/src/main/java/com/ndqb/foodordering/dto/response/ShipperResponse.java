@@ -17,4 +17,5 @@ public class ShipperResponse {
     private ShipperStatus status;
     private Boolean isActive;
     private UserResponse user;
+    private Double averageRating;
 }
