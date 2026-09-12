@@ -45,6 +45,7 @@ export function useWebSocket(topics, onMessage, enabled = true) {
     if (topicList.length === 0) return;
 
     const token = Cookies.get("accessToken");
+    let isDisposed = false;
 
     const client = new Client({
       // Dùng Native WebSocket chuẩn trình duyệt
@@ -72,7 +73,24 @@ export function useWebSocket(topics, onMessage, enabled = true) {
       },
 
       onDisconnect: () => {
-        console.log("[WebSocket] Disconnected");
+        if (!isDisposed) {
+          console.warn(
+            "[WebSocket] Disconnected unexpectedly; reconnecting in 3 seconds",
+          );
+        }
+      },
+
+      onWebSocketClose: (event) => {
+        if (!isDisposed) {
+          console.warn("[WebSocket] Socket closed:", {
+            code: event?.code,
+            reason: event?.reason || "No reason provided",
+          });
+        }
+      },
+
+      onWebSocketError: (event) => {
+        console.error("[WebSocket] Socket error:", event);
       },
 
       onStompError: (frame) => {
@@ -84,8 +102,11 @@ export function useWebSocket(topics, onMessage, enabled = true) {
     clientRef.current = client;
 
     return () => {
-      client.deactivate();
-      clientRef.current = null;
+      isDisposed = true;
+      void client.deactivate();
+      if (clientRef.current === client) {
+        clientRef.current = null;
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, JSON.stringify(topics)]);

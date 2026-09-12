@@ -33,6 +33,7 @@ import PaymentResult from "./screens/customer/PaymentResult";
 import ExplorePage from "./screens/customer/ExplorePage";
 import WalletPage from "./screens/customer/WalletPage";
 import OrderTracking from "./screens/customer/OrderTracking";
+import CustomerOrderNotifications from "./components/customer/CustomerOrderNotifications";
 
 import MobileBottomNav from "./components/MobileBottomNav";
 import ProtectedRoute from "./configs/ProtectedRoute";
@@ -52,6 +53,7 @@ function App() {
     <>
       <ScrollToTop />
       <MobileBottomNav />
+      <CustomerOrderNotifications />
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Home />} />

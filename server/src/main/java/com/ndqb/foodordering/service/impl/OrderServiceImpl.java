@@ -237,6 +237,17 @@ public class OrderServiceImpl implements OrderService {
         try {
             messagingTemplate.convertAndSend("/topic/order/" + orderId,
                     (Object) Map.of("type", "ORDER_STATUS_UPDATED", "orderId", orderId, "order", response));
+            if (savedOrder.getCustomer() != null) {
+                messagingTemplate.convertAndSend(
+                        "/topic/customer/" + savedOrder.getCustomer().getId(),
+                        (Object) Map.of(
+                                "type", "ORDER_STATUS_UPDATED",
+                                "orderId", orderId,
+                                "status", status.name(),
+                                "order", response
+                        )
+                );
+            }
             if (savedOrder.getShipper() != null) {
                 messagingTemplate.convertAndSend("/topic/shipper/" + savedOrder.getShipper().getId(),
                         (Object) Map.of("type", "ORDER_STATUS_UPDATED", "orderId", orderId, "status", status.name()));

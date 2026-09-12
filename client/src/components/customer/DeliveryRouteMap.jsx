@@ -401,38 +401,42 @@ export default function DeliveryRouteMap({
     if (!hasShipper || !isSimulating || routePoints.length === 0) return;
 
     const interval = setInterval(() => {
-      setProgressIndex((prev) => {
-        const next = prev + 1;
-        if (next >= routePoints.length) {
-          return 0; // loop simulation for demonstration
-        }
-
-        const totalSteps = routePoints.length - 1;
-        const remainingFraction = (totalSteps - next) / totalSteps;
-        const newDist = Math.max(0.1, Number((initialDistanceKm * remainingFraction).toFixed(1)));
-        const newMin = Math.max(1, Math.round(newDist * 3.5));
-
-        setRemainingDistance(newDist);
-        setRemainingMinutes(newMin);
-
-        // Fluctuate speed realistically
-        setCurrentSpeed(Math.floor(28 + Math.random() * 8));
-
-        if (onProgressUpdate) {
-          onProgressUpdate({
-            remainingKm: newDist,
-            remainingMin: newMin,
-            currentCoord: routePoints[next],
-            progressPercent: Math.round(((next) / totalSteps) * 100),
-          });
-        }
-
-        return next;
-      });
+      setProgressIndex((prev) =>
+        prev + 1 >= routePoints.length ? 0 : prev + 1
+      );
     }, 1500);
 
     return () => clearInterval(interval);
-  }, [hasShipper, isSimulating, routePoints, initialDistanceKm, onProgressUpdate]);
+  }, [hasShipper, isSimulating, routePoints]);
+
+  useEffect(() => {
+    if (!hasShipper || routePoints.length < 2) return;
+
+    const totalSteps = routePoints.length - 1;
+    const currentIndex = Math.min(progressIndex, totalSteps);
+    const remainingFraction = (totalSteps - currentIndex) / totalSteps;
+    const newDist = Math.max(
+      0.1,
+      Number((initialDistanceKm * remainingFraction).toFixed(1))
+    );
+    const newMin = Math.max(1, Math.round(newDist * 3.5));
+
+    setRemainingDistance(newDist);
+    setRemainingMinutes(newMin);
+    setCurrentSpeed(Math.floor(28 + Math.random() * 8));
+    onProgressUpdate?.({
+      remainingKm: newDist,
+      remainingMin: newMin,
+      currentCoord: routePoints[currentIndex],
+      progressPercent: Math.round((currentIndex / totalSteps) * 100),
+    });
+  }, [
+    hasShipper,
+    progressIndex,
+    routePoints,
+    initialDistanceKm,
+    onProgressUpdate,
+  ]);
 
   // Center on Driver
   const handleCenterShipper = useCallback(() => {

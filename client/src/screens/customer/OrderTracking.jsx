@@ -30,7 +30,6 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import DeliveryRouteMap from "../../components/customer/DeliveryRouteMap";
 import OrderChatModal from "../../components/chat/OrderChatModal";
-import ShipperRatingModal from "../../components/customer/ShipperRatingModal";
 import { useMyUser } from "../../contexts/MyUserContext";
 import { useWebSocket } from "../../hooks/useWebSocket";
 import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
@@ -72,7 +71,7 @@ export default function OrderTracking() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
   const [chatOrder, setChatOrder] = useState(null);
-  const [ratingOrder, setRatingOrder] = useState(null);
+  const [completionNotice, setCompletionNotice] = useState(false);
   const [phoneCallModal, setPhoneCallModal] = useState(false);
 
   
@@ -87,6 +86,13 @@ export default function OrderTracking() {
   
   const handleWebSocketMessage = useCallback((topic, message) => {
     if (!message) return;
+    const completed = message.order?.status === "COMPLETED" ||
+      (message.type === "ORDER_STATUS_UPDATED" && message.status === "COMPLETED");
+
+    if (completed) {
+      setCompletionNotice(true);
+    }
+
     if (
       message.type === "SHIPPER_ASSIGNED" ||
       message.type === "ORDER_STATUS_UPDATED" ||
@@ -314,8 +320,22 @@ export default function OrderTracking() {
         </Container>
       </div>
 
-  
       <Container className="py-4 py-lg-4 flex-grow-1">
+        {completionNotice && (
+          <Alert
+            variant="success"
+            dismissible
+            onClose={() => setCompletionNotice(false)}
+            className="d-flex align-items-center gap-2 border-0 shadow-sm mb-4"
+          >
+            <CheckCircleIcon size={22} weight="fill" />
+            <div>
+              <strong>Đơn hàng đã được giao thành công.</strong>
+              <div className="small">Hãy dành ít phút đánh giá tài xế của bạn.</div>
+            </div>
+          </Alert>
+        )}
+
         <Row className="g-4 align-items-start">
           
           <Col lg={7} xl={8} className="d-flex flex-column gap-3">
@@ -431,7 +451,8 @@ export default function OrderTracking() {
                       <span className="fw-semibold text-dark">{shipperPlate}</span>
                       <span>·</span>
                       <span className="d-inline-flex align-items-center text-warning fw-semibold">
-                        <StarIcon size={14} weight="fill" /> {currentOrder.shipperRating || 5.0}
+                        <StarIcon size={14} weight="fill" />{" "}
+                        {currentOrder.shipperRating ?? "Chưa có đánh giá"}
                       </span>
                     </div>
                   </div>
@@ -662,18 +683,6 @@ export default function OrderTracking() {
           order={chatOrder}
           currentUser={currentUser}
           userRole="CUSTOMER"
-        />
-      )}
-
-      {/* Shipper Rating Modal */}
-      {ratingOrder && (
-        <ShipperRatingModal
-          show={!!ratingOrder}
-          onHide={() => setRatingOrder(null)}
-          order={ratingOrder}
-          onRatingSuccess={() => {
-            handleRefresh();
-          }}
         />
       )}
 

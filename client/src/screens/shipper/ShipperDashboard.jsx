@@ -74,7 +74,7 @@ export default function ShipperDashboard() {
     setCodCollected(false);
   }, [activeOrder?.orderId]);
   const [ratingSummary, setRatingSummary] = useState({
-    averageRating: 5.0,
+    averageRating: 0,
     totalRatings: 0,
     reviews: [],
   });
@@ -173,9 +173,11 @@ export default function ShipperDashboard() {
       );
       const data = res?.data || res;
       if (data) {
+        const totalRatings = Number(data.totalRatings || 0);
         setRatingSummary({
-          averageRating: data.averageRating || 5.0,
-          totalRatings: data.totalRatings || 0,
+          averageRating:
+            totalRatings > 0 ? Number(data.averageRating ?? 0) : 0,
+          totalRatings,
           reviews: Array.isArray(data.reviews) ? data.reviews : [],
         });
       }
@@ -214,10 +216,17 @@ export default function ShipperDashboard() {
 
       try {
         const shipperRes = await authApis.get(SHIPPER_ENDPOINTS.ME);
-        const sData = shipperRes?.data || shipperRes;
-        if (sData) {
-          setShipperDetails(sData);
-          const wasOnline = sData.status === "ONLINE";
+        const shipperResponse = shipperRes?.data || shipperRes;
+        if (shipperResponse) {
+          setShipperDetails(shipperResponse);
+          const shipperAverageRating = Number(shipperResponse.averageRating);
+          if (Number.isFinite(shipperAverageRating)) {
+            setRatingSummary((current) => ({
+              ...current,
+              averageRating: shipperAverageRating,
+            }));
+          }
+          const wasOnline = shipperResponse.status === "ONLINE";
           setIsOnline(wasOnline);
         }
       } catch {}
