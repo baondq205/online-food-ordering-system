@@ -49,7 +49,6 @@ function Header() {
           })))
   );
 
-  // Close mobile drawer on route/hash change
   useEffect(() => {
     setShowMobileNav(false);
   }, [pathname, hash]);
@@ -58,7 +57,7 @@ function Header() {
     pathname === "/"
       ? {
           "#nearest-restaurants": "is-section-active section-nearest-restaurants",
-          "#popular-dishes": "is-section-active section-popular-dishes",
+          "#best-seller": "is-section-active section-best-seller",
           "#deals": "is-section-active section-deals",
         }[hash] || ""
       : "";
@@ -67,7 +66,6 @@ function Header() {
     <>
       <Navbar className="site-header" sticky="top">
         <Container className="site-header-inner d-flex align-items-center justify-content-between">
-          {/* Brand Logo */}
           <Navbar.Brand
             as={Link}
             to="/"
@@ -77,19 +75,16 @@ function Header() {
             <Image src={brandLogo} alt="BUFU FOOD" className="site-brand-logo" />
           </Navbar.Brand>
 
-          {/* Desktop Navigation Links */}
           <Nav className={`main-nav mx-auto d-none d-lg-flex ${navClassName}`.trim()}>
             <Nav.Link as={NavLink} to="/">
               Trang chủ
             </Nav.Link>
             <Nav.Link href="/#nearest-restaurants">Gần bạn</Nav.Link>
-            <Nav.Link href="/#popular-dishes">Món ngon</Nav.Link>
+            <Nav.Link href="/#best-seller">Món ngon</Nav.Link>
             <Nav.Link href="/#deals">Đang giảm giá</Nav.Link>
           </Nav>
 
-          {/* Right Header Actions (Both Desktop & Mobile) */}
           <div className="header-actions d-flex align-items-center gap-2 gap-sm-3">
-            {/* Cart Button */}
             <Button
               className="btn-header-cart"
               onClick={() => navigate("/cart")}
@@ -103,7 +98,6 @@ function Header() {
               )}
             </Button>
 
-            {/* User Menu / Login Action */}
             {user ? (
               <UserMenu />
             ) : (
@@ -115,7 +109,6 @@ function Header() {
               </Button>
             )}
 
-            {/* Mobile Hamburger Toggle Button */}
             <button
               type="button"
               className="header-mobile-toggle-btn d-lg-none"
@@ -128,7 +121,6 @@ function Header() {
         </Container>
       </Navbar>
 
-      {/* Mobile Drawer Offcanvas */}
       <Offcanvas
         show={showMobileNav}
         onHide={() => setShowMobileNav(false)}
@@ -166,8 +158,8 @@ function Header() {
               </Nav.Link>
 
               <Nav.Link
-                href="/#popular-dishes"
-                className={`mobile-offcanvas-link ${hash === "#popular-dishes" ? "active" : ""}`}
+                href="/#best-seller"
+                className={`mobile-offcanvas-link ${hash === "#best-seller" ? "active" : ""}`}
                 onClick={() => setShowMobileNav(false)}
               >
                 <StarIcon size={20} weight="bold" />

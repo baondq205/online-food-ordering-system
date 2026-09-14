@@ -27,36 +27,36 @@ export default function RegisterRestaurant() {
   const { user } = useMyUser();
   const fileInputRef = useRef(null);
 
-  // Form States - Owner Info
+  
   const [cccd, setCccd] = useState("");
   const [showCccd, setShowCccd] = useState(false);
   const [ownerAddress, setOwnerAddress] = useState("");
 
-  // Form States - Restaurant Info
+ 
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [coords, setCoords] = useState({ latitude: null, longitude: null });
 
-  // Image Upload State
+
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Flow & Feedback States
+ 
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [alertMsg, setAlertMsg] = useState({ type: "", text: "" });
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [submittedData, setSubmittedData] = useState(null);
 
-  // Pre-fill owner address if user profile already has it
+  
   useEffect(() => {
     if (user?.address && !ownerAddress) {
       setOwnerAddress(user.address);
     }
   }, [user, ownerAddress]);
 
-  // Handle Image Selection & Preview
+ 
   const handleImageChange = (file) => {
     if (!file) return;
 
@@ -231,7 +231,7 @@ export default function RegisterRestaurant() {
               <StorefrontIcon size={16} weight="fill" />
               Đăng ký để trở thành đối tác của BF Foods
             </div>
-            <h1 className="reg-minimal-title">Đăng ký Mở Quán</h1>
+            <h1 className="reg-minimal-title">Đăng ký mở quán</h1>
           </div>
           
           <div className="reg-card-minimal">
@@ -422,7 +422,7 @@ export default function RegisterRestaurant() {
                 )}
               </div>
 
-              {/* Terms Agreement */}
+              
               <div className="terms-agreement-box">
                 <input
                   type="checkbox"
@@ -435,7 +435,7 @@ export default function RegisterRestaurant() {
                 <label htmlFor="merchant-terms" style={{ cursor: "pointer" }}>
                   Tôi cam kết thông tin khai báo là chính xác và đồng ý với{" "}
                   <span style={{ color: "#16a34a", fontWeight: 700 }}>
-                    Điều khoản đối tác BUFU Food
+                    Điều khoản đối tác BF Foods
                   </span>.
                 </label>
               </div>

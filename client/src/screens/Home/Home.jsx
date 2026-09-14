@@ -511,7 +511,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Filter Pills */}
             <div className="filter-pills-container">
               <button
                 className={`filter-pill-btn ${activeFilter === "all" ? "active" : ""}`}

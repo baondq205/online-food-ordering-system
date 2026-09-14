@@ -49,19 +49,8 @@ function OptionModal({ dish, show, onHide, onConfirm }) {
             </p>
           </div>
         </div>
-        <Form.Group className="mb-3">
-          <Form.Label className="fw-semibold small">
-            Ghi chú cho quán
-          </Form.Label>
-          <Form.Control
-            as="textarea"
-            rows={2}
-            placeholder="Ví dụ: Ít cay, không hành, để đá riêng..."
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-          />
-        </Form.Group>
-        <div className="d-flex justify-content-between align-items-center pt-2 border-top">
+        
+        <div className="d-flex justify-content-between align-items-center pt-2">
           <span className="fw-semibold">Số lượng:</span>
           <div className="d-flex align-items-center gap-2">
             <Button
@@ -70,7 +59,7 @@ function OptionModal({ dish, show, onHide, onConfirm }) {
               onClick={handleDecrease}
               disabled={quantity <= 1}
             >
-              <MinusIcon size={14} weight="bold" />
+              <MinusIcon size={10} weight="bold" />
             </Button>
             <span className="fw-bold px-2">{quantity}</span>
             <Button
@@ -78,7 +67,7 @@ function OptionModal({ dish, show, onHide, onConfirm }) {
               size="sm"
               onClick={handleIncrease}
             >
-              <PlusIcon size={14} weight="bold" />
+              <PlusIcon size={10} weight="bold" />
             </Button>
           </div>
         </div>
@@ -89,7 +78,7 @@ function OptionModal({ dish, show, onHide, onConfirm }) {
           <span className="fw-bold text-danger">{formatVND(dish.price * quantity)}</span>
         </div>
         <div className="d-flex gap-2">
-          <Button variant="secondary" onClick={onHide}>
+          <Button variant="outline-secondary" onClick={onHide}>
             Hủy
           </Button>
           <Button variant="success" onClick={handleConfirm}>
