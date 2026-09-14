@@ -36,26 +36,26 @@ public class Dish {
 
     @ColumnDefault("true")
     @Column(name = "is_available")
-    private Boolean isAvailable;
+    private Boolean isAvailable = true;
 
     @ColumnDefault("false")
     @Column(name = "is_discount")
-    private Boolean isDiscount;
+    private Boolean isDiscount = false;
 
     @ColumnDefault("0")
     @Column(name = "discount_amount", precision = 10, scale = 2)
-    private BigDecimal discountAmount;
+    private BigDecimal discountAmount = BigDecimal.ZERO;
 
     @ColumnDefault("0")
     @Column(name = "quantity_sold")
-    private Long quantitySold;
+    private Long quantitySold = 0L;
 
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     @Column(name = "is_deleted")
-    private Boolean isDeleted;
+    private Boolean isDeleted = false;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.CASCADE)

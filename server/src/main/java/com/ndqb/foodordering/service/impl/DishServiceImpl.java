@@ -69,7 +69,7 @@ public class DishServiceImpl implements DishService {
             dish.setDescription(request.getDescription());
         }
         dish.setPrice(request.getPrice());
-        dish.setCreatedAt(LocalDateTime.now());
+
         dish.setCategory(category);
         if (image != null && !image.isEmpty()) {
             try {
