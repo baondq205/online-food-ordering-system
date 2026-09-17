@@ -291,6 +291,12 @@ public class OrderServiceImpl implements OrderService {
         return getOrderResponse(id, order);
     }
 
+    @Override
+    public long countOrderByRestaurantId(Map<String, String> params) {
+        Specification<Order> spec = OrderSpecification.getOrders(params);
+        return orderRepository.count(spec);
+    }
+
     private void triggerShipperAssignment(Order order) {
         if (order.getShipper() != null) {
             return;

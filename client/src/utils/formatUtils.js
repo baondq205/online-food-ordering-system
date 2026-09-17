@@ -9,12 +9,13 @@
  */
 export const formatVND = (value) => {
   const num = Number(value);
-  return new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  }).format(Number.isFinite(num) ? num : 0);
-};
 
+  return (
+    new Intl.NumberFormat("vi-VN").format(
+      Number.isFinite(num) ? num : 0
+    ) + " VNĐ"
+  );
+};
 /**
  * Định dạng số thông thường có phân cách hàng nghìn (ví dụ: 1.234)
  * @param {number|string} value

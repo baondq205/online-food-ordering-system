@@ -16,4 +16,5 @@ public interface OrderService {
     OrderResponse cancelOrder(Long customerId, Long orderId);
     OrderResponse updateStatus(Long orderId, OrderStatus status);
     OrderResponse getOrderById(Long id);
+    long countOrderByRestaurantId(Map<String, String> params);
 }

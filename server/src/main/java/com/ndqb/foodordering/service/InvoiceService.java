@@ -6,6 +6,7 @@ import com.ndqb.foodordering.pojo.Invoice;
 import com.ndqb.foodordering.pojo.Order;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 public interface InvoiceService {
     Invoice createInvoice(Order order, BigDecimal amount, PaymentMethod paymentMethod);
@@ -19,4 +20,6 @@ public interface InvoiceService {
     void payInvoice(Long invoiceId);
 
     void deleteInvoice(Long invoiceId);
+
+    BigDecimal calTotalRevenue(Map<String, String> params);
 }

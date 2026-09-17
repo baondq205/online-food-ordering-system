@@ -9,43 +9,116 @@ import {
 import { PageHeader } from "../admin/AdminComponents";
 import CustomButton from "../../components/CustomButton";
 import { formatVND } from "../../utils/formatUtils";
+import { authApis, RESTAURANT_ENDPOINTS, STAT_ENDPOINTS } from "../../configs/Apis";
+import { useEffect, useState } from "react";
 
 export default function MerchantDashBoard() {
+  const [restaurant, setRestaurant] = useState(null);
+  const [totalOrders, setTotalOrders] = useState(0);
+  const [totalRevenue, setTotalRevenue] = useState(0);
+  const [avgRating, setAvgRating] = useState(0);
+
+  useEffect(() => {
+    const loadRestaurantData = async () => {
+      try {
+        const response = await authApis.get(RESTAURANT_ENDPOINTS.INFO);
+        setRestaurant(response.data);
+      } catch (error) {
+        console.error("Error fetching restaurant data:", error);
+      }
+    };
+
+    loadRestaurantData();
+  }, []);
+
+  useEffect(() => {
+    if (!restaurant?.id) {
+      return;
+    }
+
+    const loadTotalOrders = async () => {
+      try {
+        const response = await authApis.get(STAT_ENDPOINTS.TOTAL_ORDERS, {
+          params: {
+            restaurantId: restaurant.id
+          }
+        });
+        setTotalOrders(response.data);
+        console.log("Total orders fetched:", response.data);
+      } catch (error) {
+        console.error("Error fetching total orders:", error);
+      }
+    };
+
+    const loadRevenueData = async () => {
+      try {
+        const response = await authApis.get(STAT_ENDPOINTS.TOTAL_REVENUE, {
+          params: {
+            restaurantId: restaurant.id
+          }
+        });
+        console.log("Total revenue fetched:", response.data);
+        setTotalRevenue(response.data)
+      } catch (error) {
+        console.error("Error fetching total revenue:", error);
+      }
+    };
+
+    const loadAvgRating = async () => {
+      try {
+        const response = await authApis.get(STAT_ENDPOINTS.AVG_RATING(restaurant.id));
+        setAvgRating(response.data);
+      } catch (error) {
+        console.error("Lỗi tải đánh giá quán ăn");
+      }
+    };
+
+    loadRevenueData();
+
+    loadTotalOrders();
+
+    loadAvgRating();
+  }, [restaurant?.id]);
+
   return (
     <div className="admin-container">
       <PageHeader
         title="Tổng quan quán ăn"
         description="Theo dõi doanh thu, số lượng đơn hàng và tình trạng thực đơn hôm nay."
-        actions={
-          <CustomButton as={Link} to="/merchant/foods">
-            <BowlFoodIcon size={18} weight="bold" />
-            Quản lý thực đơn
-          </CustomButton>
-        }
       />
 
-      <div className="primary-metrics mb-4">
-        <div className="revenue-metric">
-          <span>Doanh thu hôm nay</span>
-          <strong>{formatVND(3450000)}</strong>
-          <p>
-            <TrendUpIcon size={14} weight="bold" /> +14.2% so với hôm qua
-          </p>
-        </div>
-        <div className="orders-metric">
-          <ReceiptIcon size={32} weight="duotone" />
-          <strong>48</strong>
-          <span>Đơn hàng hôm nay</span>
-          <small>42 đã giao thành công</small>
-        </div>
-        <div className="completion-metric">
-          <span>Đánh giá trung bình</span>
-          <strong className="text-warning">
-            4.8 <StarIcon size={20} weight="fill" className="text-warning d-inline ms-1" />
-          </strong>
-          <small>Dựa trên 126 lượt đánh giá</small>
-        </div>
-      </div>
+      <section className="dashboard-kpi-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }} aria-label="Chỉ số tổng quan">
+        <article className="dashboard-kpi-card">
+          <div className="dashboard-kpi-icon">
+            <ReceiptIcon size={21} weight="bold" />
+          </div>
+          <div className="dashboard-kpi-copy">
+            <span>Tổng số đơn</span>
+            <strong>{totalOrders}</strong>
+            <small>Tất cả đơn hàng</small>
+          </div>
+        </article>
+        <article className="dashboard-kpi-card dashboard-kpi-card--accent">
+          <div className="dashboard-kpi-icon">
+            <TrendUpIcon size={21} weight="bold" />
+          </div>
+          <div className="dashboard-kpi-copy">
+            <span>Doanh thu</span>
+            <strong>{formatVND(totalRevenue)}</strong>
+            <small>Tổng doanh thu</small>
+          </div>
+        </article>
+        <article className="dashboard-kpi-card">
+          <div className="dashboard-kpi-icon">
+            <StarIcon size={21} weight="bold" />
+          </div>
+          <div className="dashboard-kpi-copy">
+            <span>Đánh giá</span>
+            <strong>{avgRating}<StarIcon size={18} weight="fill" className="text-warning d-inline ms-1" /></strong>
+            <small>Dựa trên 126 lượt đánh giá</small>
+          </div>
+        </article>
+      </section>
 
       <Row className="g-3">
         <Col md={6}>

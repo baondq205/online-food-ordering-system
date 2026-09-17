@@ -237,3 +237,9 @@ export const WALLET_ENDPOINTS = {
   TOPUP_VNPAY: "/payments/vnpay/wallet-topups",
   PAY_INVOICE: (invoiceId) => `/wallets/payment/${invoiceId}`,
 };
+
+export const STAT_ENDPOINTS = {
+  TOTAL_ORDERS: "/stats/orders",
+  TOTAL_REVENUE: "/stats/revenue",
+  AVG_RATING:(restaurantId) => `/stats/rating/${restaurantId}`
+};

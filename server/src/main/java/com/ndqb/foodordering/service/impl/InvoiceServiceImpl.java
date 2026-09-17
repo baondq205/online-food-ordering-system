@@ -8,7 +8,15 @@ import com.ndqb.foodordering.mapper.InvoiceMapper;
 import com.ndqb.foodordering.pojo.Invoice;
 import com.ndqb.foodordering.pojo.Order;
 import com.ndqb.foodordering.repository.InvoiceRepository;
+import com.ndqb.foodordering.repository.specification.InvoiceSpecification;
+import com.ndqb.foodordering.repository.specification.OrderSpecification;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.ndqb.foodordering.service.InvoiceService;
@@ -16,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +32,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     private final InvoiceRepository invoiceRepository;
     private final InvoiceMapper invoiceMapper;
+    private final EntityManager entityManager;
 
     @Override
     @Transactional
@@ -75,5 +85,22 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional
     public void deleteInvoice(Long invoiceId) {
         invoiceRepository.deleteById(invoiceId);
+    }
+
+    @Override
+    public BigDecimal calTotalRevenue(Map<String, String> params) {
+        Specification<Invoice> spec = InvoiceSpecification.getInvoices(params);
+
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<BigDecimal> cq = cb.createQuery(BigDecimal.class);
+
+        Root<Invoice> root = cq.from(Invoice.class);
+
+        Predicate predicate = spec.toPredicate(root, cq, cb);
+
+        cq.select(cb.sum(root.get("amount")));
+        cq.where(predicate);
+
+        return entityManager.createQuery(cq).getSingleResult();
     }
 }
