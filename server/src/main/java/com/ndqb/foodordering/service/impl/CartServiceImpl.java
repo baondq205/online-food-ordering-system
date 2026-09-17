@@ -64,6 +64,9 @@ public class CartServiceImpl implements CartService {
         Cart cart = this.getCartById(cartId);
         cart.getCartItems().removeIf(cartItem ->
                 cartItem.getId().equals(cartItemId));
+        if (cart.getCartItems().isEmpty()) {
+            cartRepository.delete(cart);
+        }
     }
 
     private Cart getOrCreateCart(String username, Long restaurantId) {
