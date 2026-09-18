@@ -14,11 +14,20 @@ import java.util.Map;
 
 public interface DishService {
     Page<DishResponse> getDishes(Map<String, String> params, Pageable pageable);
+
     Dish getDishById(Long dishId);
+
     DishResponse getDishDTOById(Long id);
+
     List<DishResponse> getDishesByCateId(Long cateId);
+
     DishResponse createDish(DishRequest request, MultipartFile image) throws IOException;
+
     DishResponse updateDish(Long dishId, DishRequest request, MultipartFile image);
+
     List<DishResponse> getDishesByRestaurantId(Long restaurantId);
+
     void deleteDishById(Long id);
+
+    void updateQuantitySold(Long dishId, Integer quantity);
 }

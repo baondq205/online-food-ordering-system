@@ -158,7 +158,6 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
     }
   }, [activeTab, fetchDishes, fetchRestaurants]);
 
-  // Geolocation Trigger
   const handleEnableLocation = () => {
     if (!navigator.geolocation) {
       alert("Trình duyệt không hỗ trợ định vị GPS.");
@@ -352,7 +351,7 @@ export default function ExplorePage({ defaultTab = "dishes" }) {
                     disabled={locating}
                   >
                     <NavigationArrowIcon size={15} weight="bold" />
-                    {locating ? "Đang định vị..." : "Bật GPS tìm quán gần"}
+                    {locating ? "Đang định vị..." : "Quán gần bạn"}
                   </button>
                 )}
                 <button

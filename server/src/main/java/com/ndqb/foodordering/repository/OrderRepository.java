@@ -26,4 +26,7 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     BigDecimal sumDeliveryFeeByShipperIdAndStatus(
             @Param("shipperId") Long shipperId,
             @Param("status") OrderStatus status);
+
+        
+
 }

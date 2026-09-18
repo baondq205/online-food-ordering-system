@@ -165,7 +165,7 @@ function UserMenu({
               {showHomeLink && (
                 <Dropdown.Item as={Link} to="/" className="dropdown-action-item">
                   <HouseIcon size={18} weight="regular" />
-                  <span>Về trang chủ BUFU</span>
+                  <span>Trang chủ</span>
                 </Dropdown.Item>
               )}
               <Dropdown.Item as={Link} to="/profile" className="dropdown-action-item">

@@ -132,6 +132,13 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
+    @Transactional
+    public void updateQuantitySold(Long dishId, Integer quantity) {
+        Dish dish = getDishById(dishId);
+        dish.setQuantitySold(dish.getQuantitySold() + quantity);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Page<DishResponse> getDishes(Map<String, String> params, Pageable pageable) {
         Specification<Dish> spec = DishSpecification.getDishes(params);

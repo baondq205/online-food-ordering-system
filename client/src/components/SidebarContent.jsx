@@ -29,8 +29,6 @@ export const merchantNavLinks = [
   ["Thông tin quán", "/merchant/restaurant-info", StorefrontIcon],
   ["Thực đơn", "/merchant/foods", BowlFoodIcon],
   ["Đơn hàng", "/merchant/orders", ReceiptIcon],
-  ["Khuyến mãi", "/merchant/promotions", TicketIcon],
-  ["Doanh thu", "/merchant/revenue", ChartBarHorizontalIcon],
 ];
 
 export default function SidebarContent({

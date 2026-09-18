@@ -1,10 +1,15 @@
 package com.ndqb.foodordering.repository.specification;
 
 import com.ndqb.foodordering.enums.OrderStatus;
+import com.ndqb.foodordering.pojo.Dish;
 import com.ndqb.foodordering.pojo.Order;
+import com.ndqb.foodordering.pojo.OrderDetail;
+import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -61,19 +66,46 @@ public class OrderSpecification {
             if (restaurantId != null && !restaurantId.isEmpty()) {
                 try {
                     Long resId = Long.parseLong(restaurantId);
-                    if (query != null) {
-                        query.distinct(true);
-                    }
-                    predicates.add(criteriaBuilder.equal(
-                            root.join("orderDetails")
-                                    .join("dish")
-                                    .join("category")
-                                    .get("restaurant")
-                                    .get("id"),
-                            resId
-                    ));
+                    query.distinct(true);
+                    Join<Order, OrderDetail> orderDetailJoin = root.join("orderDetails");
+                    Join<OrderDetail, Dish> dishJoin = orderDetailJoin.join("dish");
+
+                    predicates.add(
+                            criteriaBuilder.equal(
+                                    dishJoin.get("category")
+                                            .get("restaurant")
+                                            .get("id"),
+                                    resId
+                            )
+                    );
+
                 } catch (NumberFormatException ignored) {
+
                 }
+            }
+
+            String today = params.get("today");
+
+            if ("true".equalsIgnoreCase(today)) {
+
+                LocalDate now = LocalDate.now();
+
+                LocalDateTime startOfDay = now.atStartOfDay();
+                LocalDateTime endOfDay = now.plusDays(1).atStartOfDay();
+
+                predicates.add(
+                        criteriaBuilder.greaterThanOrEqualTo(
+                                root.get("orderedAt"),
+                                startOfDay
+                        )
+                );
+
+                predicates.add(
+                        criteriaBuilder.lessThan(
+                                root.get("orderedAt"),
+                                endOfDay
+                        )
+                );
             }
 
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
