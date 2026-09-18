@@ -55,6 +55,7 @@ public class OrderServiceImpl implements OrderService {
     private final MapboxService mapboxService;
     private final RestaurantService restaurantService;
     private final SimpMessagingTemplate simpMessagingTemplate;
+    private final DishService dishService;
 
     @Override
     @Transactional(readOnly = true)
@@ -147,7 +148,8 @@ public class OrderServiceImpl implements OrderService {
 
         if (!checkStatusOrder(order)) {
             throw new OrderCancellationException(
-                    String.format("Không thể hủy đơn hàng trong trạng thái: %s", String.valueOf(order.getStatus())));
+                    String.format("Không thể hủy đơn hàng trong trạng thái: %s",
+                            String.valueOf(order.getStatus())));
         }
 
         Invoice invoice = invoiceService.getInvoiceByOrderId(order.getId());
@@ -230,6 +232,7 @@ public class OrderServiceImpl implements OrderService {
             order.setDeliveredAt(LocalDateTime.now());
             updateIncomeMerchant(order);
             updateIncomeShipper(order);
+            updateQuantitySold(order.getOrderDetails());
         }
 
         Order savedOrder = orderRepository.save(order);
@@ -332,8 +335,14 @@ public class OrderServiceImpl implements OrderService {
          payload.put("type", "NEW_ORDER");
          payload.put("message", "Bạn có một đơn hàng mới, chuẩn bị món ngay!");
 
-         System.out.println(">>> [WebSocket Server] Đã gửi thông báo đơn hàng mới #" + orderId + " tới /topic/merchant/" + merchantId);
          messagingTemplate.convertAndSend("/topic/merchant/" + merchantId, (Object) payload);
+    }
+
+    private void updateQuantitySold(List<OrderDetail> orderDetails) {
+        for (OrderDetail orderDetail : orderDetails) {
+            Dish dish = orderDetail.getDish();
+            dishService.updateQuantitySold(dish.getId(), orderDetail.getQuantity());
+        }
     }
 
 }

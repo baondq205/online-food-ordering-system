@@ -21,6 +21,16 @@ public interface OrderMapper {
     @Mapping(source = "shipper.user.fullName", target = "shipperName")
     @Mapping(source = "shipper.user.phone", target = "shipperPhone")
     @Mapping(source = "shipper.user.avatar", target = "shipperAvatar")
+    @Mapping(target = "orderFee", ignore = true)
+    @Mapping(target = "isRated", ignore = true)
+    @Mapping(target = "shipperRating", ignore = true)
+    @Mapping(target = "invoiceId", ignore = true)
+    @Mapping(target = "paymentMethod", ignore = true)
+    @Mapping(target = "restaurantId", ignore = true)
+    @Mapping(target = "restaurantName", ignore = true)
+    @Mapping(target = "restaurantAddress", ignore = true)
+    @Mapping(target = "restaurantLatitude", ignore = true)
+    @Mapping(target = "restaurantLongitude", ignore = true)
     OrderResponse toResponse(Order order);
 
     @AfterMapping

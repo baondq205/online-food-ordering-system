@@ -27,5 +27,6 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
             @Param("shipperId") Long shipperId,
             @Param("status") OrderStatus status);
 
-    long countByOrderDetails_Dish_Category_Restaurant_Id(Long restaurantId);
+        
+
 }

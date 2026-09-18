@@ -1,0 +1,487 @@
+/* Merchant Dashboard - Daily Order Chart Styles */
+.merchant-chart-card {
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-line, #e5e7eb);
+  border-radius: var(--admin-radius, 12px);
+  padding: 20px 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  margin-bottom: 24px;
+  transition: box-shadow 0.2s ease;
+}
+
+.merchant-chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.merchant-chart-title h5 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--admin-ink, #111827);
+  margin: 0 0 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.merchant-chart-title p {
+  font-size: 13px;
+  color: var(--admin-text-secondary, #6b7280);
+  margin: 0;
+}
+
+.merchant-chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-select {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1f2937;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.chart-select:focus {
+  border-color: var(--admin-accent, #16a34a);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+.chart-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chart-nav-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+  color: #111827;
+}
+
+.chart-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chart-quick-btn {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #4b5563;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chart-quick-btn:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.chart-quick-btn.active {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+/* Metric summary strip */
+.merchant-chart-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.chart-metric-pill {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #f9fafb;
+  border: 1px solid #f3f4f6;
+}
+
+.chart-metric-pill span {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.chart-metric-pill strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.chart-metric-pill small {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+/* Chart Canvas Wrapper */
+.merchant-chart-wrapper {
+  position: relative;
+  width: 100%;
+  padding-top: 8px;
+}
+
+.chart-scroll-container {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #e5e7eb transparent;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  user-select: none;
+}
+
+/* Interactive SVG Bar styling */
+.chart-bar-group {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.chart-bar-rect {
+  transition: height 0.3s cubic-bezier(0.16, 1, 0.3, 1), y 0.3s cubic-bezier(0.16, 1, 0.3, 1), fill 0.15s ease;
+}
+
+.chart-bar-group:hover .chart-bar-rect {
+  fill: #15803d;
+  filter: drop-shadow(0 4px 6px rgba(22, 163, 74, 0.25));
+}
+
+.chart-bar-today {
+  fill: #16a34a;
+}
+
+.chart-bar-peak {
+  fill: #059669;
+}
+
+.chart-bar-regular {
+  fill: #22c55e;
+}
+
+.chart-bar-zero {
+  fill: #e5e7eb;
+}
+
+.chart-bar-weekend-bg {
+  fill: rgba(243, 244, 246, 0.5);
+  pointer-events: none;
+}
+
+/* Tooltip */
+.chart-tooltip-box {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  background: #1f2937;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 10;
+  animation: fadeInTooltip 0.15s ease-out;
+}
+
+@keyframes fadeInTooltip {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chart-tooltip-date {
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.chart-tooltip-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+/* Empty Notice */
+.chart-empty-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  background-color: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Legend */
+.chart-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #f3f4f6;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.chart-legend-dot.regular {
+  background: #22c55e;
+}
+
+.chart-legend-dot.peak {
+  background: #f59e0b;
+}
+
+.chart-legend-dot.today {
+  background: #15803d;
+}
+
+.chart-legend-dot.weekend {
+  background: #e5e7eb;
+}
+
+/* KPI Grid for Merchant Dashboard */
+.merchant-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+/* =========================================================
+   Responsive Adjustments (Tablets & Mobile Phones)
+   ========================================================= */
+
+/* Tablets (<= 991.98px) */
+@media (max-width: 991.98px) {
+  .merchant-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .merchant-kpi-grid article:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .merchant-chart-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+  }
+}
+
+/* Mobile Phones (<= 767.98px) */
+@media (max-width: 767.98px) {
+  .merchant-chart-card {
+    padding: 16px 14px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+  }
+
+  .merchant-chart-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .merchant-chart-title h5 {
+    font-size: 15px;
+  }
+
+  .merchant-chart-title p {
+    font-size: 12px;
+  }
+
+  .merchant-chart-controls {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chart-tooltip-box {
+    position: static;
+    margin-bottom: 10px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+  }
+
+  .chart-legend {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 11px;
+  }
+}
+
+/* Small Mobile Phones (<= 575.98px) */
+@media (max-width: 575.98px) {
+  .merchant-kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .merchant-kpi-grid article:last-child {
+    grid-column: auto;
+  }
+
+  .merchant-kpi-grid .dashboard-kpi-card {
+    min-height: auto;
+    padding: 14px;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .merchant-kpi-grid .dashboard-kpi-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 10px;
+  }
+
+  .merchant-kpi-grid .dashboard-kpi-copy span {
+    font-size: 12px;
+  }
+
+  .merchant-kpi-grid .dashboard-kpi-copy strong {
+    font-size: 19px;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  .merchant-kpi-grid .dashboard-kpi-copy small {
+    font-size: 11px;
+  }
+
+  .merchant-chart-card {
+    padding: 14px 10px;
+    border-radius: 10px;
+  }
+
+  .merchant-chart-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .chart-nav-btn {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+  }
+
+  .chart-select {
+    padding: 4px 6px;
+    font-size: 12px;
+    height: 30px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .chart-quick-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    height: 30px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .merchant-chart-metrics {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .chart-metric-pill {
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+
+  .chart-metric-pill span {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+
+  .chart-metric-pill strong {
+    font-size: 15px;
+  }
+
+  .chart-metric-pill small {
+    font-size: 10px;
+  }
+
+  .chart-scroll-container {
+    padding-bottom: 6px;
+  }
+
+  .chart-legend {
+    font-size: 10.5px;
+    gap: 6px 10px;
+  }
+}

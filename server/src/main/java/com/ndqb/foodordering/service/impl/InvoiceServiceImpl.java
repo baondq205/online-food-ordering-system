@@ -101,6 +101,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         cq.select(cb.sum(root.get("amount")));
         cq.where(predicate);
 
-        return entityManager.createQuery(cq).getSingleResult();
+        BigDecimal result = entityManager.createQuery(cq).getSingleResult();
+        return result != null ? result : BigDecimal.ZERO;
     }
 }

@@ -240,6 +240,10 @@ export const WALLET_ENDPOINTS = {
 
 export const STAT_ENDPOINTS = {
   TOTAL_ORDERS: "/stats/orders",
+  ORDER_COUNT: "/stats/orders",
   TOTAL_REVENUE: "/stats/revenue",
-  AVG_RATING:(restaurantId) => `/stats/rating/${restaurantId}`
+  AVG_RATING:(restaurantId) => `/stats/rating/${restaurantId}`,
+  DAILY_ORDERS: "/stats/daily-orders",
+  BEST_SELLER: "/stats/best-seller",
+  MONTHLY_REVENUE: "/stats/monthly-revenue",
 };
