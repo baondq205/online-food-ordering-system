@@ -44,10 +44,14 @@ function DishSection({ title, subTitle, sectionId, icon: Icon, dishes, viewAllPa
           </div>
         </div>
 
-        <Row lg={4} md={3} sm={2} xs={2} className="g-2 g-md-4">
+        <Row lg={4} md={3} sm={1} xs={1} className="g-2 g-md-4">
           {dishes?.map((dish, index) => (
             <Col key={dish?.id || index} className="d-flex">
-              <DishCard dish={dish} isClickable={true} />
+              <DishCard
+                dish={dish}
+                isClickable={true}
+                mobileHorizontal={true}
+              />
             </Col>
           ))}
         </Row>

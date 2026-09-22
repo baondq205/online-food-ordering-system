@@ -299,7 +299,7 @@ function OrderHistory() {
                   const orderDetails = order.orderDetails || [];
                   const orderFeeNum = Number(order.orderFee || 0);
                   const deliveryFeeNum = Number(order.deliveryFee || 0);
-                  const totalAmount = orderFeeNum + deliveryFeeNum;
+                  const totalAmount = Number(order.totalAmount ?? (orderFeeNum + deliveryFeeNum));
                   const isSelected = selectedOrder?.id === order.id;
 
                   return (
@@ -333,8 +333,10 @@ function OrderHistory() {
 
                       <div className="order-dishes-list">
                         {orderDetails.slice(0, selectedOrder && !isMobile ? 2 : 4).map((detail) => {
-                          const dish = detail.dish || {};
-                          const itemPrice = Number(dish.price || 0);
+                          const orderableItem = detail.combo || detail.dish || {};
+                          const itemPrice = Number(
+                            detail.unitPrice || orderableItem.price || 0,
+                          );
                           const itemTotal = Number(
                             detail.price || itemPrice * (detail.quantity || 1),
                           );
@@ -343,19 +345,19 @@ function OrderHistory() {
                             <div key={detail.id} className="order-dish-item">
                               <img
                                 src={
-                                  dish.imageUrl ||
+                                  orderableItem.imageUrl ||
                                   "https://placehold.co/60x60?text=Food"
                                 }
-                                alt={dish.name || "Món ăn"}
+                                alt={orderableItem.name || "Món ăn"}
                                 className="order-dish-thumb"
                               />
                               <div className="order-dish-info">
                                 <div className="order-dish-name">
-                                  {dish.name || "Món ăn"}
+                                  {orderableItem.name || "Món ăn"}
                                 </div>
-                                {!selectedOrder && dish.description && (
+                                {!selectedOrder && orderableItem.description && (
                                   <div className="order-dish-desc">
-                                    {dish.description}
+                                    {orderableItem.description}
                                   </div>
                                 )}
                                 <div className="order-dish-meta">
@@ -386,6 +388,14 @@ function OrderHistory() {
                       <div className="order-card-footer">
                         <div className="order-footer-summary">
                           <div className="order-footer-meta">
+                            {order.voucher && (
+                              <div className="text-success">
+                                Voucher: <strong>{order.voucher.code}</strong>
+                                {order.discountAmount != null && (
+                                  <> · Giảm <strong>{Number(order.discountAmount).toLocaleString("vi-VN")} đ</strong></>
+                                )}
+                              </div>
+                            )}
                             {order.shipperName && (
                               <div className="d-inline-flex align-items-center gap-1 text-dark">
                                 <MotorcycleIcon
@@ -550,15 +560,15 @@ function OrderHistory() {
             onHide={() => setSelectedOrder(null)}
             placement="bottom"
             className="order-detail-offcanvas"
+            aria-labelledby="order-detail-title"
           >
-            <div className="offcanvas-drag-indicator" />
-            <Offcanvas.Header closeButton className="pb-2">
-              <Offcanvas.Title className="fs-6 fw-bold text-dark d-flex align-items-center gap-2">
+            <Offcanvas.Header closeButton closeLabel="Đóng chi tiết đơn hàng">
+              <Offcanvas.Title id="order-detail-title" className="fs-6 fw-bold text-dark d-flex align-items-center gap-2">
                 <ReceiptIcon size={20} weight="bold" className="text-success" />
                 <span>Chi tiết đơn #{selectedOrder?.id}</span>
               </Offcanvas.Title>
             </Offcanvas.Header>
-            <Offcanvas.Body className="p-2">
+            <Offcanvas.Body>
               {selectedOrder && (
                 <OrderDetailPanel
                   order={selectedOrder}

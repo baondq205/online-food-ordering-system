@@ -1,5 +1,6 @@
 package com.ndqb.foodordering.pojo;
 
+import com.ndqb.foodordering.service.OrderableItem;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,7 +17,7 @@ import java.util.List;
 @Table(name = "dish")
 @SQLDelete(sql = "UPDATE dish SET is_deleted = true WHERE id = ?")
 @SQLRestriction("is_deleted = false")
-public class Dish {
+public class Dish implements OrderableItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)

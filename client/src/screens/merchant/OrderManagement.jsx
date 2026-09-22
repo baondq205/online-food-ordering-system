@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useOutletContext } from "react-router-dom";
 import {
   Button,
@@ -9,15 +9,51 @@ import {
   CookingPotIcon,
   NotePencilIcon,
   ArrowClockwiseIcon,
+  TruckIcon,
+  CheckCircleIcon,
+  XCircleIcon,
 } from "@phosphor-icons/react";
 import { PageHeader } from "../admin/AdminComponents";
 import { useToast } from "../../contexts/ToastContext";
-import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
+import { authApis, ORDER_ENDPOINTS, STAT_ENDPOINTS } from "../../configs/Apis";
 import DetailDrawer from "../../components/admin/DetailDrawer";
 import Pagination from "../../components/Pagination";
 import SearchInput from "../../components/admin/SearchInput";
 import SelectFilter from "../../components/admin/SelectFilter";
 import DataTable from "../../components/admin/DataTable";
+import "./style/OrderManagement.css";
+
+const ORDER_SUMMARY_ITEMS = [
+  {
+    status: "PREPARING",
+    label: "Đang chuẩn bị",
+    icon: CookingPotIcon,
+    tone: "preparing",
+  },
+  {
+    status: "DELIVERING",
+    label: "Đang giao",
+    icon: TruckIcon,
+    tone: "delivering",
+  },
+  {
+    status: "COMPLETED",
+    label: "Thành công",
+    icon: CheckCircleIcon,
+    tone: "completed",
+  },
+  {
+    status: "CANCELLED",
+    label: "Đã hủy",
+    icon: XCircleIcon,
+    tone: "cancelled",
+  },
+];
+
+const EMPTY_ORDER_SUMMARY = ORDER_SUMMARY_ITEMS.reduce(
+  (summary, item) => ({ ...summary, [item.status]: 0 }),
+  {},
+);
 
 const ORDER_STATUS_MAP = {
   PENDING: { label: "Chờ xác nhận", bg: "warning", className: "text-dark bg-warning-subtle border border-warning" },
@@ -65,9 +101,12 @@ function DishThumb({ imageUrl, alt = "Món ăn" }) {
 export default function OrderManagement() {
   const showToast = useToast();
   const { restaurant } = useOutletContext() || {};
+  const restaurantId = restaurant?.id;
 
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSummaryLoading, setIsSummaryLoading] = useState(false);
+  const [orderSummary, setOrderSummary] = useState(EMPTY_ORDER_SUMMARY);
   const [updatingId, setUpdatingId] = useState(null);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -88,13 +127,13 @@ export default function OrderManagement() {
     return () => clearTimeout(handler);
   }, [searchQuery]);
 
-  const loadOrders = async () => {
-    if (!restaurant?.id) return;
+  const loadOrders = useCallback(async () => {
+    if (!restaurantId) return;
 
     try {
       setIsLoading(true);
       const params = {
-        restaurantId: restaurant.id,
+        restaurantId,
         page: currentPage - 1,
         size: 10,
         sortBy: "id",
@@ -115,10 +154,13 @@ export default function OrderManagement() {
       setOrders(pageData?.content || []);
       setTotalPages(pageData?.totalPages || 0);
 
-      if (selectedOrder) {
-        const updated = (pageData?.content || []).find((o) => o.id === selectedOrder.id);
-        if (updated) setSelectedOrder(updated);
-      }
+      setSelectedOrder((currentOrder) => {
+        if (!currentOrder) return currentOrder;
+        return (
+          (pageData?.content || []).find((order) => order.id === currentOrder.id) ||
+          currentOrder
+        );
+      });
     } catch (error) {
       console.error("Lỗi khi tải danh sách đơn hàng của quán:", error);
       showToast(
@@ -130,14 +172,60 @@ export default function OrderManagement() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [
+    currentPage,
+    debouncedSearchQuery,
+    restaurantId,
+    showToast,
+    statusFilter,
+  ]);
+
+  const loadOrderSummary = useCallback(async () => {
+    if (!restaurantId) return;
+
+    try {
+      setIsSummaryLoading(true);
+      const responses = await Promise.all(
+        ORDER_SUMMARY_ITEMS.map(({ status }) =>
+          authApis.get(STAT_ENDPOINTS.ORDER_COUNT, {
+            params: { restaurantId, status },
+          }),
+        ),
+      );
+
+      const nextSummary = ORDER_SUMMARY_ITEMS.reduce((summary, item, index) => {
+        const response = responses[index];
+        const count = Number(response?.data ?? response ?? 0);
+        summary[item.status] = Number.isFinite(count) ? count : 0;
+        return summary;
+      }, {});
+
+      setOrderSummary(nextSummary);
+    } catch (error) {
+      console.error("Lỗi khi tải thống kê trạng thái đơn hàng:", error);
+      setOrderSummary(EMPTY_ORDER_SUMMARY);
+    } finally {
+      setIsSummaryLoading(false);
+    }
+  }, [restaurantId]);
 
   useEffect(() => {
+    const timeoutId = window.setTimeout(loadOrders, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [loadOrders]);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(loadOrderSummary, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [loadOrderSummary]);
+
+  const handleRefresh = () => {
     loadOrders();
-  }, [restaurant?.id, currentPage, statusFilter, debouncedSearchQuery]);
+    loadOrderSummary();
+  };
 
  
-  const handleUpdateStatus = async (orderId, newStatus = "PREPARING") => {
+  const handleUpdateStatus = useCallback(async (orderId, newStatus = "PREPARING") => {
     try {
       setUpdatingId(orderId);
       await authApis.put(ORDER_ENDPOINTS.UPDATE_STATUS(orderId), null, {
@@ -145,7 +233,7 @@ export default function OrderManagement() {
       });
 
       showToast(`Đã chuyển đơn hàng #${orderId} sang "Đang chuẩn bị"`, "success");
-      loadOrders();
+      await Promise.all([loadOrders(), loadOrderSummary()]);
     } catch (error) {
       console.error("Lỗi cập nhật trạng thái đơn hàng:", error);
       showToast(
@@ -156,7 +244,7 @@ export default function OrderManagement() {
     } finally {
       setUpdatingId(null);
     }
-  };
+  }, [loadOrderSummary, loadOrders, showToast]);
 
   const handleOpenDrawer = (order) => {
     setSelectedOrder(order);
@@ -201,7 +289,9 @@ export default function OrderManagement() {
               {items.slice(0, 2).map((item) => (
                 <div key={item.id} className="small text-truncate" style={{ maxWidth: "260px" }}>
                   <span className="fw-bold text-success me-1">{item.quantity}x</span>
-                  <span className="text-dark">{item.dish?.name || "Món ăn"}</span>
+                  <span className="text-dark">
+                    {item.combo?.name || item.dish?.name || "Món ăn"}
+                  </span>
                 </div>
               ))}
               {items.length > 2 && (
@@ -293,7 +383,7 @@ export default function OrderManagement() {
         },
       },
     ],
-    [updatingId]
+    [handleUpdateStatus, updatingId]
   );
 
   return (
@@ -306,14 +396,37 @@ export default function OrderManagement() {
             variant="light"
             size="sm"
             className="border d-inline-flex align-items-center gap-1.5 fw-semibold"
-            onClick={loadOrders}
-            disabled={isLoading}
+            onClick={handleRefresh}
+            disabled={isLoading || isSummaryLoading}
           >
             <ArrowClockwiseIcon size={16} className={isLoading ? "animate-spin" : ""} />
             <span>Làm mới</span>
           </Button>
         }
       />
+
+      <section className="order-summary-grid" aria-label="Tóm tắt đơn hàng theo trạng thái">
+        {ORDER_SUMMARY_ITEMS.map(({ status, label, icon: Icon, tone }) => (
+          <article key={status} className={`order-summary-card ${tone}`}>
+            <div className="order-summary-icon" aria-hidden="true">
+              <Icon size={25} weight="bold" />
+            </div>
+            <div className="order-summary-content">
+              <span>{label}</span>
+              {isSummaryLoading ? (
+                <Spinner
+                  animation="border"
+                  size="sm"
+                  className="order-summary-spinner"
+                  role="status"
+                />
+              ) : (
+                <strong>{orderSummary[status] ?? 0}</strong>
+              )}
+            </div>
+          </article>
+        ))}
+      </section>
 
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 p-3 bg-white rounded-3 border shadow-sm">
         <div className="d-flex flex-wrap align-items-center gap-3 flex-grow-1">
@@ -442,18 +555,23 @@ export default function OrderManagement() {
                   </thead>
                   <tbody>
                     {(selectedOrder.orderDetails || []).map((detail) => {
-                      const dish = detail.dish || {};
-                      const itemPrice = Number(dish.price || 0);
+                      const orderableItem = detail.combo || detail.dish || {};
+                      const itemPrice = Number(
+                        detail.unitPrice || orderableItem.price || 0,
+                      );
                       const itemTotal = Number(detail.price || itemPrice * (detail.quantity || 1));
 
                       return (
                         <tr key={detail.id}>
                           <td>
                             <div className="d-flex align-items-center gap-2">
-                              <DishThumb imageUrl={dish.imageUrl} alt={dish.name} />
+                              <DishThumb
+                                imageUrl={orderableItem.imageUrl}
+                                alt={orderableItem.name}
+                              />
                               <div className="min-w-0">
                                 <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: "160px" }}>
-                                  {dish.name || "Món ăn"}
+                                  {orderableItem.name || "Món ăn"}
                                 </div>
                                 <div className="text-muted" style={{ fontSize: "0.72rem" }}>
                                   {itemPrice.toLocaleString("vi-VN")} đ

@@ -51,7 +51,9 @@ export default function OrderDishRatingModal({
   const [reviewsMap, setReviewsMap] = useState({});
 
   const orderId = order?.id;
-  const orderDetails = order?.orderDetails || [];
+  const orderDetails = (order?.orderDetails || []).filter(
+    (detail) => detail.dish,
+  );
 
   
   useEffect(() => {

@@ -7,8 +7,11 @@ import {
   MotorcycleIcon,
   NotePencilIcon,
   InfoIcon,
+  TicketIcon,
 } from "@phosphor-icons/react";
-import { authApis, MAPBOX_ENDPOINTS } from "../../configs/Apis";
+import { authApis, CUSTOMER_ENDPOINTS, MAPBOX_ENDPOINTS } from "../../configs/Apis";
+import { useMyUser } from "../../contexts/MyUserContext";
+import { calculateVoucherDiscount, getVoucherUnavailableReason } from "../../utils/checkoutVoucher";
 import CustomButton from "../CustomButton";
 import AddressSearchInput from "../AddressSearchInput";
 import PaymentMethodSelector from "./PaymentMethodSelector";
@@ -29,18 +32,61 @@ function CartSummaryCard({
   const [distanceLoading, setDistanceLoading] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [showDishesList, setShowDishesList] = useState(false);
+  const { user } = useMyUser();
+  const [voucherResult, setVoucherResult] = useState(null);
+  const [voucherRetry, setVoucherRetry] = useState(0);
+  const [voucherSelection, setVoucherSelection] = useState(null);
+  const voucherScope = `${user?.id ?? ""}:${selectedCart?.id ?? ""}:${voucherRetry}`;
+  const vouchersLoading = Boolean(user?.id) && voucherResult?.scope !== voucherScope;
+  const vouchers = voucherResult?.scope === voucherScope ? voucherResult.vouchers : [];
+  const voucherError = voucherResult?.scope === voucherScope ? voucherResult.error : "";
+
+  useEffect(() => {
+    if (!user?.id || !selectedCart?.id) return;
+    let active = true;
+    authApis.get(CUSTOMER_ENDPOINTS.VOUCHERS(user.id))
+      .then((response) => {
+        if (!active) return;
+        const savedVouchers = Array.isArray(response?.data) ? response.data : [];
+        setVoucherResult({
+          scope: voucherScope,
+          vouchers: savedVouchers.filter((entry) => !entry.usedAt && entry.voucher?.id != null)
+            .map((entry) => entry.voucher),
+          error: "",
+        });
+      })
+      .catch((error) => {
+        if (active) setVoucherResult({
+          scope: voucherScope,
+          vouchers: [],
+          error: error?.customMessage || "Không thể tải voucher. Vui lòng thử lại.",
+        });
+      });
+    return () => { active = false; };
+  }, [user?.id, selectedCart?.id, voucherScope]);
 
   const cartItems = selectedCart?.cartItems || [];
 
-  const orderFee =
+  const orderFee = Number(
     selectedCart?.totalPrice ??
     cartItems.reduce((sum, item) => {
-      const price = Number(item.dish?.price || item.price || 0);
+      const orderableItem = item.combo || item.dish || item;
+      const price = Number(item.unitPrice || orderableItem.price || 0);
       const qty = Number(item.quantity || 1);
       return sum + price * qty;
-    }, 0);
+    }, 0));
 
-  const totalFee = orderFee + deliveryFee;
+  const voucherOptions = vouchers.map((voucher) => ({
+    voucher,
+    reason: getVoucherUnavailableReason(voucher, selectedCart?.restaurantId, orderFee),
+  }));
+  const selectedVoucherOption = voucherSelection?.scope === voucherScope
+    ? voucherOptions.find(({ voucher }) => String(voucher.id) === voucherSelection.id)
+    : null;
+  const selectedVoucher = selectedVoucherOption && !selectedVoucherOption.reason
+    ? selectedVoucherOption.voucher : null;
+  const discountAmount = calculateVoucherDiscount(selectedVoucher, orderFee);
+  const totalFee = orderFee - discountAmount + deliveryFee;
 
   useEffect(() => {
     const calcDistance = async () => {
@@ -111,12 +157,17 @@ function CartSummaryCard({
 
   const handleCheckout = () => {
     if (!selectedCart || distanceLoading || distanceError) return;
+    if (selectedVoucher && getVoucherUnavailableReason(selectedVoucher, selectedCart.restaurantId, orderFee)) {
+      setVoucherSelection(null);
+      return;
+    }
     if (onOrder) {
       onOrder({
         cartId: selectedCart.id,
         note,
         deliveryDistance,
         paymentMethod,
+        voucherId: selectedVoucher?.id ?? null,
         cart: selectedCart,
         grandTotal: totalFee,
         deliveryLatitude: deliveryCoords?.lat,
@@ -181,8 +232,8 @@ function CartSummaryCard({
           {showDishesList && (
             <div className="summary-dishes-list border-top bg-white d-flex flex-column gap-2">
               {cartItems.map((item, idx) => {
-                const dish = item.dish || item;
-                const price = Number(dish.price || item.price || 0);
+                const orderableItem = item.combo || item.dish || item;
+                const price = Number(item.unitPrice || orderableItem.price || 0);
                 const qty = item.quantity || 1;
                 return (
                   <div
@@ -190,15 +241,15 @@ function CartSummaryCard({
                     className="summary-dish-row d-flex justify-content-between align-items-center"
                   >
                     <div className="d-flex align-items-center text-truncate me-2 min-w-0">
-                      {dish.imageUrl && (
+                      {orderableItem.imageUrl && (
                         <img
-                          src={dish.imageUrl}
-                          alt={dish.name}
+                          src={orderableItem.imageUrl}
+                          alt={orderableItem.name}
                           className="summary-dish-thumb rounded-2 object-fit-cover me-2 flex-shrink-0"
                         />
                       )}
-                      <span className="summary-dish-name fw-semibold text-dark text-truncate" title={dish.name}>
-                        {dish.name}
+                      <span className="summary-dish-name fw-semibold text-dark text-truncate" title={orderableItem.name}>
+                        {orderableItem.name}
                       </span>
                       <span className="badge bg-secondary-subtle text-secondary-emphasis rounded-pill ms-1.5 px-2 py-0.5 fw-semibold flex-shrink-0" style={{ fontSize: "0.72rem" }}>
                         x{qty}
@@ -286,6 +337,44 @@ function CartSummaryCard({
         />
       </div>
 
+      <Form.Group controlId="checkout-voucher" className="mb-3">
+        <Form.Label className="small fw-semibold d-flex align-items-center gap-1">
+          <TicketIcon size={16} weight="bold" className="text-success" />
+          Voucher của bạn
+        </Form.Label>
+        <Form.Select
+          value={selectedVoucher ? String(selectedVoucher.id) : ""}
+          disabled={isOrdering || vouchersLoading || !vouchers.length}
+          onChange={(event) => setVoucherSelection({ scope: voucherScope, id: event.target.value })}
+          aria-describedby="checkout-voucher-help"
+        >
+          <option value="">{vouchersLoading ? "Đang tải voucher..." : "Không sử dụng voucher"}</option>
+          {voucherOptions.map(({ voucher, reason }) => (
+            <option key={voucher.id} value={String(voucher.id)} disabled={Boolean(reason)}>
+              {voucher.code} — {voucher.discountType === "PERCENTAGE"
+                ? `Giảm ${voucher.discountValue}%`
+                : `Giảm ${Number(voucher.discountValue).toLocaleString("vi-VN")} đ`}
+              {reason ? ` (${reason})` : ""}
+            </option>
+          ))}
+        </Form.Select>
+        <div id="checkout-voucher-help" className="small mt-2" aria-live="polite">
+          {voucherError ? (
+            <div className="text-danger" role="alert">
+              {voucherError}{" "}
+              <button type="button" className="btn btn-link btn-sm p-0" disabled={isOrdering}
+                onClick={() => setVoucherRetry((value) => value + 1)}>Thử lại</button>
+            </div>
+          ) : selectedVoucher ? null : selectedVoucherOption?.reason ? (
+            <div className="text-warning">Voucher đã chọn không còn phù hợp: {selectedVoucherOption.reason}. Vui lòng chọn lại.</div>
+          ) : !vouchersLoading && !vouchers.length ? (
+            <div className="text-muted">Bạn chưa có voucher đã lưu.</div>
+          ) : (
+            <div className="text-muted">Chọn một voucher phù hợp với quán và giá trị đơn hàng.</div>
+          )}
+        </div>
+      </Form.Group>
+
       <PaymentMethodSelector
         selectedMethod={paymentMethod}
         onSelectMethod={setPaymentMethod}
@@ -294,6 +383,12 @@ function CartSummaryCard({
       />
 
       <div className="summary-lines d-flex flex-column gap-2 mb-3 pb-3 border-bottom border-dashed">
+        {selectedVoucher && (
+          <div className="d-flex justify-content-between align-items-center text-success small">
+            <span>Giảm voucher ({selectedVoucher.code})</span>
+            <span className="fw-semibold">-{discountAmount.toLocaleString("vi-VN")} đ</span>
+          </div>
+        )}
         <div className="d-flex justify-content-between align-items-center text-secondary small">
           <span>Tiền món ({cartItems.length} món)</span>
           <span className="fw-semibold text-dark">

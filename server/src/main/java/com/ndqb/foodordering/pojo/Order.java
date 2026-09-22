@@ -23,10 +23,6 @@ public class Order {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "shipper_id")
-    private Shipper shipper;
-
     @Column(name = "note")
     private String note;
 
@@ -45,8 +41,24 @@ public class Order {
     @Column(name = "delivery_distance", nullable = false)
     private BigDecimal deliveryDistance;
 
+    @Column(name = "delivery_address")
+    private String deliveryAddress;
+
+    @Column(name = "delivery_latitude", precision = 10, scale = 7)
+    private BigDecimal deliveryLatitude;
+
+    @Column(name = "delivery_longitude", precision = 10, scale = 7)
+    private BigDecimal deliveryLongitude;
+
     @Column(name = "delivery_fee", nullable = false)
     private BigDecimal deliveryFee;
+
+    // Food total after voucher discount, captured at checkout.
+    @Column(name = "order_fee", precision = 38, scale = 2)
+    private BigDecimal orderFee;
+
+    @Column(name = "discount_amount", precision = 38, scale = 2)
+    private BigDecimal discountAmount;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "customer_id", nullable = false)
@@ -55,4 +67,11 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<OrderDetail> orderDetails;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "voucher_id")
+    private Voucher voucher;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipper_id")
+    private Shipper shipper;
 }

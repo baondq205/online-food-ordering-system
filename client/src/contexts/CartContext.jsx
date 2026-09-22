@@ -32,11 +32,17 @@ export const CartProvider = ({ children }) => {
     loadCarts();
   }, [user]);
 
-  const addToCart = async (restaurantId, dishId, quantity) => {
+  const addToCart = async (
+    restaurantId,
+    itemId,
+    quantity,
+    itemType = "DISH",
+  ) => {
     try {
       const response = await authApis.post(CART_ENDPOINTS.CARTS, {
         restaurantId,
-        dishId,
+        itemId,
+        itemType,
         quantity,
       });
 

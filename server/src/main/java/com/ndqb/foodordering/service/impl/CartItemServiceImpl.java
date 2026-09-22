@@ -1,5 +1,6 @@
 package com.ndqb.foodordering.service.impl;
 
+import com.ndqb.foodordering.enums.ItemType;
 import com.ndqb.foodordering.pojo.Cart;
 import com.ndqb.foodordering.pojo.CartItem;
 import com.ndqb.foodordering.pojo.Dish;
@@ -23,6 +24,7 @@ public class CartItemServiceImpl implements CartItemService {
     public CartItem addCartItemToCart(Dish dish, Cart cart, Integer quantity) {
         CartItem cartItem = new CartItem();
         cartItem.setDish(dish);
+        cartItem.setItemType(ItemType.DISH);
         cartItem.setCart(cart);
         cartItem.setQuantity(quantity);
         return cartItemRepository.save(cartItem);

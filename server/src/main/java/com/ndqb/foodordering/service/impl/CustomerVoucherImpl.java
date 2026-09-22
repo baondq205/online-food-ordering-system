@@ -13,13 +13,13 @@ import com.ndqb.foodordering.repository.CustomerVoucherRepository;
 import com.ndqb.foodordering.repository.VoucherRepository;
 import com.ndqb.foodordering.service.CustomerService;
 import com.ndqb.foodordering.service.CustomerVoucherService;
-import com.ndqb.foodordering.service.VoucherService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +28,17 @@ public class CustomerVoucherImpl implements CustomerVoucherService {
     private final CustomerVoucherMapper customerVoucherMapper;
     private final CustomerService customerService;
     private final VoucherRepository voucherRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CustomerVoucherResponse> getVouchersByCustomerId(Long customerId) {
+        customerService.getCustomerById(customerId);
+
+        return customerVoucherRepository.findByCustomerIdOrderBySavedAtDesc(customerId)
+                .stream()
+                .map(customerVoucherMapper::toResponse)
+                .toList();
+    }
 
     @Override
     @Transactional

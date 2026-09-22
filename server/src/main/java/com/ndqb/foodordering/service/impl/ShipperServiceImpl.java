@@ -1,6 +1,8 @@
 package com.ndqb.foodordering.service.impl;
 
 import java.util.List;
+import com.ndqb.foodordering.dto.response.ShipperLocationResponse;
+import org.springframework.dao.DataAccessException;
 import java.math.BigDecimal;
 
 import com.ndqb.foodordering.dto.request.ShipperRequest;
@@ -99,6 +101,23 @@ public class ShipperServiceImpl implements ShipperService {
         Double avg = shipperRatingRepository.getAverageRatingByShipperId(saved.getId());
         response.setAverageRating(avg == null ? null : Math.round(avg * 10.0) / 10.0);
         return response;
+    }
+
+    @Override
+    public ShipperLocationResponse getLocation(Long shipperId) {
+        if (shipperId == null) return null;
+        try {
+            String id = shipperId.toString();
+            Double updatedAt = redisTemplate.opsForZSet().score(HEARBEAT_KEY, id);
+            if (updatedAt == null || System.currentTimeMillis() - updatedAt > 120_000) return null;
+            List<Point> positions = redisTemplate.opsForGeo().position(LOCATION_KEY, id);
+            if (positions == null || positions.isEmpty() || positions.get(0) == null) return null;
+            Point point = positions.get(0);
+            return new ShipperLocationResponse(point.getY(), point.getX(), updatedAt.longValue());
+        } catch (DataAccessException unavailable) {
+            // A temporary GPS-store outage must not hide restaurant/order information.
+            return null;
+        }
     }
 
     @Override

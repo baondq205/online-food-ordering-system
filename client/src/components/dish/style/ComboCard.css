@@ -1,0 +1,172 @@
+.combo-card.card {
+  overflow: hidden;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.combo-card.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 26px rgba(15, 23, 42, 0.09);
+}
+
+.combo-card-media {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.combo-card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.4s ease;
+}
+
+.combo-card:hover .combo-card-image {
+  transform: scale(1.04);
+}
+
+.combo-card-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(234, 88, 12, 0.3);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.combo-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.combo-card-body.card-body {
+  padding: 14px 16px 10px;
+}
+
+.combo-card-restaurant {
+  display: block;
+  color: var(--color-primary, #16a34a);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.combo-card-name {
+  margin: 7px 0 5px;
+  color: var(--color-text, #111827);
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.combo-card-items {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-secondary, #6b7280);
+  font-size: 12px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.combo-card-footer.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 16px;
+  padding: 11px 0 14px;
+  border: 0;
+  border-top: 1px solid #f1f5f9;
+  background: transparent;
+}
+
+.combo-card-price {
+  color: var(--color-primary, #16a34a);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.combo-qty-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.combo-qty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #475569;
+  background: #e2e8f0;
+  border: 0;
+  border-radius: 50%;
+  line-height: 0;
+}
+
+.combo-qty-btn--add {
+  color: #ffffff;
+  background: var(--color-primary, #16a34a);
+}
+
+.combo-qty-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.combo-qty-value {
+  min-width: 16px;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 767.98px) {
+  .combo-card.card {
+    display: grid;
+    grid-template-columns: clamp(150px, 38vw, 220px) minmax(0, 1fr);
+    min-height: 160px;
+  }
+
+  .combo-card-media {
+    height: 100%;
+    min-height: 160px;
+  }
+
+  .combo-card-body.card-body {
+    padding: 11px 12px 8px;
+  }
+
+  .combo-card-footer.card-footer {
+    margin: 0 12px;
+    padding: 9px 0 11px;
+  }
+
+  .combo-card-price {
+    font-size: 15px;
+  }
+
+  .combo-card-name {
+    font-size: 14px;
+  }
+}

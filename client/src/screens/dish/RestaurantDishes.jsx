@@ -5,10 +5,12 @@ import RestaurantInfo from "../../components/restaurant/RestaurantInfo";
 import CategoriesTab from "../../components/restaurant/CategoriesTab";
 import {
   authApis,
+  COMBO_ENDPOINTS,
   DISH_ENDPOINTS,
   RESTAURANT_ENDPOINTS,
 } from "../../configs/Apis";
 import DishCard from "../../components/dish/DishCard";
+import ComboCard from "../../components/dish/ComboCard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./style/RestaurantDishes.css";
 import OptionModal from "../../components/restaurant/OptionModal";
@@ -29,6 +31,7 @@ function RestaurantDishes() {
   const [restaurant, setRestaurant] = useState({});
   const [categories, setCategories] = useState([]);
   const [dishesByCategory, setDishesByCategory] = useState([]);
+  const [combos, setCombos] = useState([]);
   const [activeCategoryId, setActiveCategoryId] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -43,8 +46,12 @@ function RestaurantDishes() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [id]);
 
-  const getCartQuantity = (dishId) => {
-    const item = cartItems.find((cartItem) => cartItem.dish?.id === dishId);
+  const getCartQuantity = (itemId, itemType = "DISH") => {
+    const item = cartItems.find((cartItem) => {
+      const cartItemType = cartItem.itemType || (cartItem.combo ? "COMBO" : "DISH");
+      const orderableItem = itemType === "COMBO" ? cartItem.combo : cartItem.dish;
+      return cartItemType === itemType && orderableItem?.id === itemId;
+    });
     return item ? item.quantity : 0;
   };
 
@@ -65,70 +72,28 @@ function RestaurantDishes() {
     setSelectedDish(null);
   };
 
-  // 1. Tải thông tin quán
-  useEffect(() => {
-    const loadRestaurant = async () => {
-      try {
-        const response = await authApis.get(RESTAURANT_ENDPOINTS.GET_RES(id));
-        setRestaurant(response?.data);
-      } catch (error) {
-        console.error(error?.response?.data?.error);
-      }
-    };
-    if (id) loadRestaurant();
-  }, [id]);
+  const handleComboQuantityChange = async (newQuantity, combo) => {
+    await addToCart(id, combo.id, newQuantity, "COMBO");
+  };
 
-  useEffect(() => {
-    const loadMenuData = async () => {
-      if (!id) return;
-      setIsLoading(true);
-      try {
-        const cateRes = await authApis.get(RESTAURANT_ENDPOINTS.GET_CATES(id));
-        const categoriesData = cateRes?.data || [];
-        setCategories(categoriesData);
+  const menuSections = useMemo(
+    () => [
+      ...(combos.length > 0
+        ? [{ id: "combos", name: "Combo", isCombo: true, items: combos }]
+        : []),
+      ...dishesByCategory.map((category) => ({
+        ...category,
+        isCombo: false,
+        items: category.dishes,
+      })),
+    ],
+    [combos, dishesByCategory],
+  );
 
-        if (categoriesData.length > 0) {
-          const initialCate =
-            targetCategoryId &&
-            categoriesData.some((c) => String(c.id) === String(targetCategoryId))
-              ? targetCategoryId
-              : categoriesData[0].id;
-          setActiveCategoryId(initialCate);
-
-          const dishesRes = await authApis.get(DISH_ENDPOINTS.DISHES, {
-            params: {
-              restaurantId: id,
-              size: 200,
-            },
-          });
-          const allDishes = dishesRes?.data?.content || [];
-
-          const grouped = categoriesData
-            .map((cate) => ({
-              ...cate,
-              dishes: allDishes.filter(
-                (d) => String(d.category?.id || d.categoryId) === String(cate.id)
-              ),
-            }))
-            .filter((cate) => cate.dishes.length > 0);
-
-          setDishesByCategory(grouped);
-
-          if (targetCategoryId) {
-            setTimeout(() => {
-              handleScrollToCategory(targetCategoryId);
-            }, 300);
-          }
-        }
-      } catch (error) {
-        console.error("Lỗi tải menu:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadMenuData();
-  }, [id, targetCategoryId]);
+  const navigationCategories = useMemo(
+    () => menuSections.map(({ id: sectionId, name }) => ({ id: sectionId, name })),
+    [menuSections],
+  );
 
   const handleScrollToCategory = (cateId) => {
     setActiveCategoryId(cateId);
@@ -152,13 +117,85 @@ function RestaurantDishes() {
     }
   };
 
+  // 1. Tải thông tin quán
+  useEffect(() => {
+    const loadRestaurant = async () => {
+      try {
+        const response = await authApis.get(RESTAURANT_ENDPOINTS.GET_RES(id));
+        setRestaurant(response?.data);
+      } catch (error) {
+        console.error(error?.response?.data?.error);
+      }
+    };
+    if (id) loadRestaurant();
+  }, [id]);
+
+  useEffect(() => {
+    const loadMenuData = async () => {
+      if (!id) return;
+      setIsLoading(true);
+      try {
+        const [cateRes, dishesRes, comboRes] = await Promise.all([
+          authApis.get(RESTAURANT_ENDPOINTS.GET_CATES(id)),
+          authApis.get(DISH_ENDPOINTS.DISHES, {
+            params: { restaurantId: id, size: 200 },
+          }),
+          authApis.get(COMBO_ENDPOINTS.PUBLIC, {
+            params: { restaurantId: id },
+          }),
+        ]);
+        const categoriesData = cateRes?.data || [];
+        const allDishes = dishesRes?.data?.content || [];
+        const comboData = comboRes?.data || [];
+        setCategories(categoriesData);
+        setCombos(comboData);
+
+        const grouped = categoriesData
+          .map((cate) => ({
+            ...cate,
+            dishes: allDishes.filter(
+              (dish) =>
+                String(dish.category?.id || dish.categoryId) === String(cate.id),
+            ),
+          }))
+          .filter((cate) => cate.dishes.length > 0);
+        setDishesByCategory(grouped);
+
+        const hasTargetCategory =
+          targetCategoryId &&
+          grouped.some((category) =>
+            String(category.id) === String(targetCategoryId),
+          );
+        setActiveCategoryId(
+          hasTargetCategory
+            ? targetCategoryId
+            : comboData.length > 0
+              ? "combos"
+              : grouped[0]?.id || "",
+        );
+
+        if (hasTargetCategory) {
+          setTimeout(() => {
+            handleScrollToCategory(targetCategoryId);
+          }, 300);
+        }
+      } catch (error) {
+        console.error("Lỗi tải menu:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadMenuData();
+  }, [id, targetCategoryId]);
+
   const handleScroll = (e) => {
-    if (isScrollingFromClick.current || dishesByCategory.length === 0) return;
+    if (isScrollingFromClick.current || menuSections.length === 0) return;
 
     const container = e.target;
     const containerTop = container.getBoundingClientRect().top;
 
-    for (const cate of dishesByCategory) {
+    for (const cate of menuSections) {
       const el = sectionRefs.current[cate.id];
       if (el) {
         const rect = el.getBoundingClientRect();
@@ -223,7 +260,7 @@ function RestaurantDishes() {
 
         <div className="rd-content">
           <CategoriesTab
-            categories={categories}
+            categories={navigationCategories}
             activeKey={activeCategoryId}
             onSelectCategory={handleScrollToCategory}
           />
@@ -235,8 +272,8 @@ function RestaurantDishes() {
           >
             {isLoading ? (
               <div className="rd-dish-grid">{renderSkeletons(8)}</div>
-            ) : dishesByCategory.length > 0 ? (
-              dishesByCategory.map((cate) => (
+            ) : menuSections.length > 0 ? (
+              menuSections.map((cate) => (
                 <section
                   key={cate.id}
                   id={`category-section-${cate.id}`}
@@ -248,21 +285,31 @@ function RestaurantDishes() {
                   </div>
 
                   <div className="rd-dish-grid">
-                    {cate.dishes.map((dish) => (
-                      <DishCard
-                        key={dish.id}
-                        dish={dish}
-                        isClickable={true}
-                        isOrderable={true}
-                        quantity={getCartQuantity(dish.id)}
-                        onQuantityChange={handleQuantityChange}
-                        onClick={(selectedDish) =>
-                          navigate(
-                            `/restaurants/${restaurant.id}/dishes/${selectedDish.id}`
-                          )
-                        }
-                      />
-                    ))}
+                    {cate.items.map((item) =>
+                      cate.isCombo ? (
+                        <ComboCard
+                          key={`combo-${item.id}`}
+                          combo={item}
+                          quantity={getCartQuantity(item.id, "COMBO")}
+                          onQuantityChange={handleComboQuantityChange}
+                        />
+                      ) : (
+                        <DishCard
+                          key={item.id}
+                          dish={item}
+                          isClickable={true}
+                          isOrderable={true}
+                          mobileHorizontal={true}
+                          quantity={getCartQuantity(item.id)}
+                          onQuantityChange={handleQuantityChange}
+                          onClick={(selectedDish) =>
+                            navigate(
+                              `/restaurants/${restaurant.id}/dishes/${selectedDish.id}`
+                            )
+                          }
+                        />
+                      ),
+                    )}
                   </div>
                 </section>
               ))
@@ -285,7 +332,7 @@ function RestaurantDishes() {
                   </svg>
                 </div>
                 <p className="rd-empty-text">
-                  Chưa có món ăn nào trong quán này
+                  Chưa có món ăn hoặc combo nào trong quán này
                 </p>
               </div>
             )}

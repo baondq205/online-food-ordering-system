@@ -1,5 +1,7 @@
 package com.ndqb.foodordering.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.ndqb.foodordering.enums.ItemType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
@@ -15,9 +17,13 @@ public class CartRequest {
     @NotNull
     private Long restaurantId;
     
-    @NotNull(message = "Dish id must not be null")
-    @Positive(message = "Dish id must be greater than 0")
-    private Long dishId;
+    @NotNull(message = "Item id must not be null")
+    @Positive(message = "Item id must be greater than 0")
+    @JsonAlias("dishId")
+    private Long itemId;
+
+    @NotNull
+    private ItemType itemType = ItemType.DISH;
 
     @NotNull(message = "Quantity must not be null")
     @Positive(message = "Quantity must be greater than 0")

@@ -20,6 +20,7 @@ public class DishResponse {
     private BigDecimal rating;
     private Boolean isAvailable;
     private Long quantitySold;
+    private Boolean isDiscount;
     private Long discountAmount;
     private MenuCategoryResponse category;
 }

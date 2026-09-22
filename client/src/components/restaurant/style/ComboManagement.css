@@ -1,0 +1,199 @@
+.combo-management-section {
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid var(--admin-line, #e2e8f0);
+  border-radius: 14px;
+}
+
+.combo-management-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.combo-management-heading h2 {
+  margin: 0;
+  color: var(--admin-ink, #1e293b);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.combo-management-heading span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.combo-management-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.combo-management-card {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.combo-management-image {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  background: #f8fafc;
+  border-radius: 10px;
+}
+
+.combo-management-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.combo-management-tag {
+  align-self: flex-start;
+  margin-bottom: 3px;
+  padding: 2px 6px;
+  color: #c2410c;
+  background: #ffedd5;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.combo-management-info strong,
+.combo-management-info p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combo-management-info strong {
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.combo-management-info p {
+  margin: 3px 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.combo-management-price {
+  color: #15803d;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.combo-management-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.combo-management-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  line-height: 0;
+}
+
+.combo-management-actions button:hover {
+  color: #15803d;
+  background: #f0fdf4;
+}
+
+.combo-management-actions button.delete:hover {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.combo-management-empty {
+  padding: 22px;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.combo-modal-dish-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  max-height: 340px;
+  padding: 2px;
+  overflow-y: auto;
+}
+
+.combo-modal-dish {
+  display: grid;
+  grid-template-columns: auto 46px minmax(0, 1fr) 58px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.combo-modal-dish.selected {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.combo-modal-dish-image {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+
+.combo-modal-dish-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.combo-modal-dish-info strong {
+  overflow: hidden;
+  color: #1e293b;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combo-modal-dish-info span {
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.combo-modal-quantity.form-control {
+  width: 58px;
+  padding: 5px;
+  text-align: center;
+}
+
+@media (max-width: 767.98px) {
+  .combo-management-grid,
+  .combo-modal-dish-list {
+    grid-template-columns: 1fr;
+  }
+}

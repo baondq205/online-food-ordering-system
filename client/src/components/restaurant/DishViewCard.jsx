@@ -6,6 +6,7 @@ import {
   TrashIcon,
   TagIcon,
   BowlFoodIcon,
+  PercentIcon,
 } from "@phosphor-icons/react";
 import "./style/DishViewCard.css";
 
@@ -31,6 +32,7 @@ function DishViewCard({
   dish,
   onClickView,
   onClickEdit,
+  onClickDiscount,
   onClickDelete,
   onToggleStatus,
 }) {
@@ -40,6 +42,11 @@ function DishViewCard({
 
   const isAvailable = dish.isAvailable !== false;
   const categoryName = dish.categoryName || dish.category?.name;
+  const hasDiscount =
+    Boolean(dish.isDiscount) && Number(dish.discountAmount) > 0;
+  const finalPrice = hasDiscount
+    ? Math.max(Number(dish.price) - Number(dish.discountAmount), 0)
+    : Number(dish.price);
 
   return (
     <Card className="dish-mgmt-card">
@@ -104,6 +111,13 @@ function DishViewCard({
             {dish.name}
           </Card.Title>
 
+          {hasDiscount && (
+            <div className="dish-mgmt-discount-note">
+              <PercentIcon size={13} weight="bold" />
+              Giảm {formatPrice(dish.discountAmount)}
+            </div>
+          )}
+
           <Card.Text
             className={`dish-mgmt-desc ${!dish.description ? "empty" : ""}`}
             title={dish.description || "Chưa có mô tả"}
@@ -113,7 +127,9 @@ function DishViewCard({
 
           {/* Mobile inline price & status switch */}
           <div className="dish-mgmt-mobile-price-row d-flex d-md-none">
-            <span className="dish-mgmt-price">{formatPrice(dish.price)}</span>
+            <span className="dish-mgmt-price">
+              {formatPrice(hasDiscount ? finalPrice : dish.price)}
+            </span>
             <button
               type="button"
               className={`dish-mgmt-status-badge mobile-badge ${isAvailable ? "available" : "unavailable"}`}
@@ -135,11 +151,34 @@ function DishViewCard({
 
         <Card.Footer className="dish-mgmt-footer">
           <div className="dish-mgmt-price-wrap d-none d-md-flex">
-            <span className="dish-mgmt-price-label">Giá bán</span>
-            <span className="dish-mgmt-price">{formatPrice(dish.price)}</span>
+            <span className="dish-mgmt-price-label">
+              {hasDiscount ? "Giá sau giảm" : "Giá bán"}
+            </span>
+            <span className="dish-mgmt-price">
+              {formatPrice(hasDiscount ? finalPrice : dish.price)}
+            </span>
+            {hasDiscount && (
+              <span className="dish-mgmt-original-price">
+                {formatPrice(dish.price)}
+              </span>
+            )}
           </div>
 
           <div className="dish-mgmt-actions">
+            <Button
+              variant="light"
+              size="sm"
+              className={`dish-mgmt-btn discount ${hasDiscount ? "active" : ""}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onClickDiscount?.(dish);
+              }}
+              title="Cập nhật giảm giá"
+              aria-label="Cập nhật giảm giá"
+            >
+              <PercentIcon size={17} weight="bold" />
+            </Button>
+
             <Button
               variant="light"
               size="sm"

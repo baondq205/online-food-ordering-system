@@ -298,6 +298,33 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
+.dish-table-price-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  white-space: nowrap;
+}
+
+.dish-table-original-price {
+  color: #94a3b8;
+  font-size: 11px;
+  text-decoration: line-through;
+}
+
+.dish-table-discount-value {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* Dishes Grid View - Clean, Bright, No Dark Overlays */
 .dishes-grid {
   display: grid;

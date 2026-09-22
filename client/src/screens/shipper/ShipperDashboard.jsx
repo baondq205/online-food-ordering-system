@@ -64,7 +64,6 @@ export default function ShipperDashboard() {
   const [showUserDropdown, setShowUserDropdown] = useState(false);
 
   const [isOnline, setIsOnline] = useState(false);
-  const [currentCoords, setCurrentCoords] = useState(null);
   const [pendingRequest, setPendingRequest] = useState(null);
   const [activeOrder, setActiveOrder] = useState(null);
   const [codCollected, setCodCollected] = useState(false);
@@ -300,17 +299,30 @@ export default function ShipperDashboard() {
   useWebSocket(topics, handleWsMessage, !!userId);
 
   useEffect(() => {
-    if (!isOnline || !userId || !currentCoords) return;
-    const interval = setInterval(async () => {
-      try {
-        await authApis.put(SHIPPER_ENDPOINTS.UPDATE_LOCATION, {
-          latitude: currentCoords.latitude,
-          longitude: currentCoords.longitude,
-        });
-      } catch {}
-    }, 15000);
-    return () => clearInterval(interval);
-  }, [isOnline, userId, currentCoords]);
+    if (!isOnline || !userId || !navigator.geolocation) return;
+    let active = true;
+    const controller = new AbortController();
+    const updateGps = () => navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        if (!active) return;
+        try {
+          await authApis.put(SHIPPER_ENDPOINTS.UPDATE_LOCATION, {
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+          }, { signal: controller.signal });
+        } catch { /* The next GPS update retries automatically. */ }
+      },
+      () => { /* Do not send an old position as a fresh GPS fix. */ },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    );
+    updateGps();
+    const interval = setInterval(updateGps, 15000);
+    return () => {
+      active = false;
+      controller.abort();
+      clearInterval(interval);
+    };
+  }, [isOnline, userId]);
 
   const handleGoOnline = async () => {
     setLoading(true);
@@ -323,7 +335,6 @@ export default function ShipperDashboard() {
           longitude: lng,
         });
         console.log(`Vị trí đã được cập nhật: ${lat}, ${lng} (${sourceLabel})`);
-        setCurrentCoords({ latitude: lat, longitude: lng });
         setIsOnline(true);
 
         addActivity(`Đã bật Online (${sourceLabel})`, "online");
@@ -615,7 +626,8 @@ export default function ShipperDashboard() {
     orderFoodFee > 0
       ? orderFoodFee
       : (activeOrder?.orderDetails || []).reduce((sum, item) => {
-          const price = item.dish?.price || item.price || 0;
+          const orderableItem = item.combo || item.dish || {};
+          const price = item.unitPrice || orderableItem.price || item.price || 0;
           return sum + Number(price) * (item.quantity || 1);
         }, 0);
   const totalCodAmount = isCod ? computedFoodFee + deliveryFee : 0;
@@ -849,7 +861,7 @@ export default function ShipperDashboard() {
                       <span className="delivery-dishes-list">
                         {activeOrder.orderDetails.map((item, idx) => (
                           <span key={item.id || idx}>
-                            {item.dishName || item.dish?.name || "Món ăn"} ×
+                            {item.combo?.name || item.dishName || item.dish?.name || "Món ăn"} ×
                             {item.quantity}
                             {idx < activeOrder.orderDetails.length - 1
                               ? ", "
