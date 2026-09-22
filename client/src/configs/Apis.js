@@ -144,6 +144,7 @@ export const DISH_ENDPOINTS = {
   DISH: (id) => `/dishes/${id}/public`,
   REVIEWS: (id) => `/dishes/${id}/reviews`,
   FAVORITES: (id) => `/dishes/${id}/favorites`,
+  DISCOUNT: (id) => `/dishes/${id}/discount`,
 };
 
 export const CATE_ENDPOINTS = {
@@ -161,6 +162,7 @@ export const CART_ENDPOINTS = {
 
 export const ORDER_ENDPOINTS = {
   ORDER: "/orders",
+  TRACKING: (id) => `/orders/${id}/tracking`,
   DETAIL: (id) => `/orders/${id}`,
   CANCEL: (id) => `/orders/${id}/cancel`,
   UPDATE_STATUS: (id) => `/orders/${id}`,
@@ -204,6 +206,7 @@ export const REVIEW_ENDPOINTS = {
 
 export const CUSTOMER_ENDPOINTS = {
   FAVORITE_DISHES: (id) => `/customers/${id}/favorite-dishes`,
+  VOUCHERS: (id) => `/customers/${id}/vouchers`,
 };
 
 export const PAYMENT_ENDPOINTS = {

@@ -24,11 +24,19 @@ function DishCard({
   onClick,
   isFavorite,
   onFavoriteToggle,
+  mobileHorizontal = false,
 }) {
   const navigate = useNavigate();
   const [internalQuantity, setInternalQuantity] = useState(0);
   const quantity =
     controlledQuantity !== undefined ? controlledQuantity : internalQuantity;
+  const price = Number(dish?.price) || 0;
+  const discountAmount = Number(dish?.discountAmount) || 0;
+  const hasDiscount =
+    Boolean(dish?.isDishcount || dish?.isDiscount) && discountAmount > 0;
+  const discountedPrice = hasDiscount
+    ? Math.max(price - discountAmount, 0)
+    : price;
 
   const handleDecrease = (e) => {
     e.stopPropagation();
@@ -76,7 +84,7 @@ function DishCard({
 
   return (
     <Card
-      className="w-100 h-100 d-flex flex-column dish-card"
+      className={`w-100 h-100 d-flex flex-column dish-card ${mobileHorizontal ? "dish-card-mobile-horizontal" : ""}`}
       onClick={handleClick}
       style={{
         cursor: isClickable ? "pointer" : "default",
@@ -97,7 +105,7 @@ function DishCard({
             onToggle={onFavoriteToggle}
           />
         </div>
-        {(dish?.isDishcount || dish?.isDiscount) && (
+        {hasDiscount && (
           <Badge
             bg="danger"
             className="position-absolute top-0 end-0 m-2 px-2 py-1 dish-badge-discount"
@@ -130,8 +138,13 @@ function DishCard({
       </Card.Body>
       <Card.Footer className="bg-transparent border-0 pt-0 px-3 pb-3">
         <div className="d-flex justify-content-between align-items-center pt-2 border-top border-light-subtle">
-          <div>
-            <span className="dish-card-price">{formatVND(dish?.price)}</span>
+          <div className="dish-card-price-group">
+            <span className="dish-card-price">{formatVND(discountedPrice)}</span>
+            {hasDiscount && (
+              <span className="dish-card-original-price">
+                {formatVND(price)}
+              </span>
+            )}
           </div>
           {isOrderable && (
             <div

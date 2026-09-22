@@ -299,7 +299,7 @@ function OrderHistory() {
                   const orderDetails = order.orderDetails || [];
                   const orderFeeNum = Number(order.orderFee || 0);
                   const deliveryFeeNum = Number(order.deliveryFee || 0);
-                  const totalAmount = orderFeeNum + deliveryFeeNum;
+                  const totalAmount = Number(order.totalAmount ?? (orderFeeNum + deliveryFeeNum));
                   const isSelected = selectedOrder?.id === order.id;
 
                   return (
@@ -386,6 +386,14 @@ function OrderHistory() {
                       <div className="order-card-footer">
                         <div className="order-footer-summary">
                           <div className="order-footer-meta">
+                            {order.voucher && (
+                              <div className="text-success">
+                                Voucher: <strong>{order.voucher.code}</strong>
+                                {order.discountAmount != null && (
+                                  <> · Giảm <strong>{Number(order.discountAmount).toLocaleString("vi-VN")} đ</strong></>
+                                )}
+                              </div>
+                            )}
                             {order.shipperName && (
                               <div className="d-inline-flex align-items-center gap-1 text-dark">
                                 <MotorcycleIcon
@@ -550,15 +558,15 @@ function OrderHistory() {
             onHide={() => setSelectedOrder(null)}
             placement="bottom"
             className="order-detail-offcanvas"
+            aria-labelledby="order-detail-title"
           >
-            <div className="offcanvas-drag-indicator" />
-            <Offcanvas.Header closeButton className="pb-2">
-              <Offcanvas.Title className="fs-6 fw-bold text-dark d-flex align-items-center gap-2">
+            <Offcanvas.Header closeButton closeLabel="Đóng chi tiết đơn hàng">
+              <Offcanvas.Title id="order-detail-title" className="fs-6 fw-bold text-dark d-flex align-items-center gap-2">
                 <ReceiptIcon size={20} weight="bold" className="text-success" />
                 <span>Chi tiết đơn #{selectedOrder?.id}</span>
               </Offcanvas.Title>
             </Offcanvas.Header>
-            <Offcanvas.Body className="p-2">
+            <Offcanvas.Body>
               {selectedOrder && (
                 <OrderDetailPanel
                   order={selectedOrder}

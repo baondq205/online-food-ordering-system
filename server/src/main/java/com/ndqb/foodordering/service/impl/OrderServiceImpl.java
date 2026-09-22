@@ -61,17 +61,8 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(readOnly = true)
     public Page<OrderResponse> getOrders(Map<String, String> params, Pageable pageable) {
         Specification<Order> spec = OrderSpecification.getOrders(params);
-        return orderRepository.findAll(spec, pageable).map(order -> {
-            OrderResponse resp = orderMapper.toResponse(order);
-            if (order.getOrderDetails() != null) {
-                resp.setOrderFee(calculateOrderFee(order.getOrderDetails()));
-            }
-            invoiceRepository.findByOrderId(order.getId()).ifPresent(invoice -> {
-                resp.setInvoiceId(invoice.getId());
-                resp.setPaymentMethod(invoice.getPaymentMethod());
-            });
-            return resp;
-        });
+        return orderRepository.findAll(spec, pageable)
+                .map(order -> getOrderResponse(order.getId(), order));
     }
 
     @Override
@@ -88,6 +79,9 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = new Order();
         order.setCustomer(customer);
+        order.setDeliveryAddress(request.getDeliveryAddress());
+        order.setDeliveryLatitude(request.getDeliveryLatitude());
+        order.setDeliveryLongitude(request.getDeliveryLongitude());
 
         if (request.getNote() != null && !request.getNote().trim().isEmpty()) {
             order.setNote(request.getNote());
@@ -117,11 +111,14 @@ public class OrderServiceImpl implements OrderService {
         }
 
         BigDecimal orderFee = this.calculateOrderFee(orderDetails);
+        order.setDiscountAmount(BigDecimal.ZERO);
 
         if (request.getVoucherId() != null) {
             Voucher voucher = voucherService.getVoucherById(request.getVoucherId());
             orderFee = voucherService.applyVoucher(order, voucher, orderFee);
         }
+
+        order.setOrderFee(orderFee);
 
         OrderResponse orderResponse = orderMapper.toResponse(order);
         orderResponse.setOrderFee(orderFee);
@@ -159,7 +156,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         order.setStatus(OrderStatus.CANCELLED);
-        return orderMapper.toResponse(orderRepository.save(order));
+        return getOrderResponse(orderId, orderRepository.save(order));
     }
 
     private void assignShipperAndNotifyForMerchat(Order order) {
@@ -275,13 +272,24 @@ public class OrderServiceImpl implements OrderService {
 
     private OrderResponse getOrderResponse(Long orderId, Order savedOrder) {
         OrderResponse response = orderMapper.toResponse(savedOrder);
-        if (savedOrder.getOrderDetails() != null) {
-            response.setOrderFee(calculateOrderFee(savedOrder.getOrderDetails()));
-        }
         invoiceRepository.findByOrderId(orderId).ifPresent(invoice -> {
             response.setInvoiceId(invoice.getId());
             response.setPaymentMethod(invoice.getPaymentMethod());
+            // Older orders have no checkout snapshot; the invoice preserves the charged total.
+            if (response.getOrderFee() == null && invoice.getAmount() != null) {
+                response.setOrderFee(invoice.getAmount().subtract(savedOrder.getDeliveryFee()));
+            }
         });
+
+        if (response.getOrderFee() == null && savedOrder.getOrderDetails() != null) {
+            response.setOrderFee(calculateOrderFee(savedOrder.getOrderDetails()));
+        }
+        if (response.getOrderFee() != null) {
+            response.setTotalAmount(response.getOrderFee().add(savedOrder.getDeliveryFee()));
+            if (response.getDiscountAmount() != null) {
+                response.setSubtotal(response.getOrderFee().add(response.getDiscountAmount()));
+            }
+        }
 
         return response;
     }

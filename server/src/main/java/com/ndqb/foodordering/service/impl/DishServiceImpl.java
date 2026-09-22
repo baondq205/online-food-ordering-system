@@ -1,5 +1,6 @@
 package com.ndqb.foodordering.service.impl;
 
+import com.ndqb.foodordering.dto.request.DiscountRequest;
 import com.ndqb.foodordering.dto.request.DishRequest;
 import com.ndqb.foodordering.dto.response.DishResponse;
 import com.ndqb.foodordering.exception.DishNotFoundException;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -136,6 +138,22 @@ public class DishServiceImpl implements DishService {
     public void updateQuantitySold(Long dishId, Integer quantity) {
         Dish dish = getDishById(dishId);
         dish.setQuantitySold(dish.getQuantitySold() + quantity);
+    }
+
+    @Override
+    @Transactional
+    public DishResponse discountDish(Long dishId, DiscountRequest request) {
+        Dish dish = getDishById(dishId);
+        if(!request.getIsDiscount()) {
+            dish.setIsDiscount(false);
+            dish.setDiscountAmount(BigDecimal.ZERO);
+        } else {
+            dish.setIsDiscount(true);
+            if (dish.getPrice().compareTo(request.getDiscountAmount()) < 0)
+                throw new IllegalArgumentException("Giá khuyến mãi không thể lớn hơn giá món ăn");
+            dish.setDiscountAmount(request.getDiscountAmount());
+        }
+        return dishMapper.toResponse(dish);
     }
 
     @Override

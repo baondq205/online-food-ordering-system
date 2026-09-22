@@ -1,5 +1,5 @@
 import { Table, Button } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
+import OrderDeliveryMap from "./OrderDeliveryMap";
 import {
   XIcon,
   ReceiptIcon,
@@ -14,7 +14,6 @@ import {
   CalendarBlankIcon,
   ChatCircleDotsIcon,
   StarIcon,
-  NavigationArrowIcon,
 } from "@phosphor-icons/react";
 
 const ORDER_STEPS = [
@@ -73,7 +72,6 @@ function OrderDetailPanel({
   onOpenDishRating,
   isOffcanvas = false,
 }) {
-  const navigate = useNavigate();
   if (!order) return null;
 
   const statusBadge = getStatusBadge(order.status);
@@ -82,8 +80,9 @@ function OrderDetailPanel({
   const isCompleted = order.status === "COMPLETED";
   const orderDetails = order.orderDetails || [];
   const orderFeeNum = Number(order.orderFee || 0);
+  const subtotalNum = Number(order.subtotal ?? orderFeeNum);
   const deliveryFeeNum = Number(order.deliveryFee || 0);
-  const totalAmount = orderFeeNum + deliveryFeeNum;
+  const totalAmount = Number(order.totalAmount ?? (orderFeeNum + deliveryFeeNum));
 
   return (
     <div
@@ -200,21 +199,14 @@ function OrderDetailPanel({
             </div>
             {["CONFIRMED", "PREPARING", "PICKED_UP", "DELIVERING"].includes(order.status) && (
               <span className="badge bg-success rounded-pill px-2 py-0.5" style={{ fontSize: "0.68rem" }}>
-                Thời gian thực
+                GPS
               </span>
             )}
           </div>
           <p className="text-muted small mb-2.5" style={{ fontSize: "0.78rem", lineHeight: "1.35" }}>
-            Theo dõi vị trí tài xế, quán ăn và đường đi trực tiếp trên bản đồ vệ tinh.
+            Vị trí nhà hàng, tài xế và đường đi được cập nhật tự động.
           </p>
-          <Button
-            variant="success"
-            className="w-100 py-2 fw-bold rounded-pill d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
-            onClick={() => navigate(`/orders/${order.id}/track`)}
-          >
-            <NavigationArrowIcon size={16} weight="fill" />
-            <span>Xem lộ trình di chuyển</span>
-          </Button>
+          <OrderDeliveryMap key={order.id} order={order} />
         </div>
       )}
 
@@ -273,17 +265,7 @@ function OrderDetailPanel({
               )}
             </div>
 
-            {["CONFIRMED", "PREPARING", "PICKED_UP", "DELIVERING"].includes(order.status) && (
-              <Button
-                variant="primary"
-                size="sm"
-                className="w-100 rounded-pill py-2 fw-semibold d-flex align-items-center justify-content-center gap-1.5 shadow-sm mt-2"
-                onClick={() => navigate(`/orders/${order.id}/track`)}
-              >
-                <NavigationArrowIcon size={16} weight="fill" />
-                <span>Theo dõi lộ trình trên bản đồ</span>
-              </Button>
-            )}
+
           </div>
         )}
 
@@ -373,8 +355,18 @@ function OrderDetailPanel({
       <div className="bg-light rounded-3 p-3 mb-3 border">
         <div className="d-flex justify-content-between align-items-center text-secondary small mb-1.5">
           <span>Tiền món:</span>
-          <span className="fw-semibold text-dark">{orderFeeNum.toLocaleString("vi-VN")} đ</span>
+          <span className="fw-semibold text-dark">{subtotalNum.toLocaleString("vi-VN")} đ</span>
         </div>
+        {order.voucher && (
+          <div className="d-flex justify-content-between align-items-center text-success small mb-1.5 gap-2">
+            <span title={order.voucher.title}>Voucher: <strong>{order.voucher.code}</strong></span>
+            <span className="fw-semibold text-nowrap">
+              {order.discountAmount != null
+                ? `-${Number(order.discountAmount).toLocaleString("vi-VN")} đ`
+                : "Chưa có dữ liệu mức giảm"}
+            </span>
+          </div>
+        )}
         <div className="d-flex justify-content-between align-items-center text-secondary small mb-2 pb-2 border-bottom border-light-subtle">
           <span>Phí giao hàng:</span>
           <span className="fw-semibold text-dark">{deliveryFeeNum.toLocaleString("vi-VN")} đ</span>

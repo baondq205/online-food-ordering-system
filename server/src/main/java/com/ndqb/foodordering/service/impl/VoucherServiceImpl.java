@@ -151,6 +151,8 @@ public class VoucherServiceImpl implements VoucherService {
     public BigDecimal applyVoucher(Order order, Voucher voucher, BigDecimal orderFee) {
         BigDecimal discountAmount = this.calculateDiscountAmount(voucher, orderFee);
         customerVoucherService.updateVoucherHistory(order.getCustomer(), voucher, discountAmount);
+        order.setVoucher(voucher);
+        order.setDiscountAmount(discountAmount);
         return orderFee.subtract(discountAmount);
     }
 

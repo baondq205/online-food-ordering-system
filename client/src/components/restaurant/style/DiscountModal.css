@@ -1,0 +1,244 @@
+.discount-modal-dialog .modal-content {
+  overflow: hidden;
+  border: 1px solid var(--admin-line, #e2e8f0);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.16);
+}
+
+.discount-modal-header {
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--admin-line, #f1f5f9);
+}
+
+.discount-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--admin-ink, #0f172a);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.discount-modal-title-icon {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--color-primary-light, #dcfce7);
+  color: var(--color-primary, #16a34a);
+}
+
+.discount-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+}
+
+.discount-dish-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.discount-dish-icon {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--color-primary, #16a34a);
+  border: 1px solid #e2e8f0;
+}
+
+.discount-dish-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.discount-dish-name {
+  overflow: hidden;
+  color: var(--admin-ink, #0f172a);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discount-dish-price,
+.discount-helper,
+.discount-field-help {
+  color: #64748b;
+  font-size: 12.5px;
+}
+
+.discount-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.discount-toggle-row .form-label,
+.discount-field-group .form-label {
+  color: var(--admin-ink, #1e293b);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.discount-switch.form-check {
+  min-height: 0;
+  margin: 0;
+  padding-left: 0;
+}
+
+.discount-switch .form-check-input {
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.discount-switch .form-check-input:checked {
+  border-color: var(--color-primary, #16a34a);
+  background-color: var(--color-primary, #16a34a);
+}
+
+.discount-switch .form-check-input:focus {
+  border-color: var(--color-primary, #16a34a);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.discount-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.discount-input-wrap {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  overflow: hidden;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.discount-input-wrap:focus-within {
+  border-color: var(--color-primary, #16a34a);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+
+.discount-input-wrap.is-invalid {
+  border-color: #dc2626;
+}
+
+.discount-input-wrap.is-invalid:focus-within {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.discount-input-wrap.is-disabled {
+  border-color: #e2e8f0;
+  background: #f1f5f9;
+}
+
+.discount-input-icon {
+  display: inline-flex;
+  width: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary, #16a34a);
+}
+
+.discount-input-wrap .form-control {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #1e293b;
+  font-size: 16px;
+  font-weight: 650;
+  box-shadow: none;
+}
+
+.discount-input-wrap .form-control:disabled {
+  background: transparent;
+  color: #94a3b8;
+}
+
+.discount-input-suffix {
+  display: inline-flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  padding: 0 15px;
+  border-left: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.discount-error-text {
+  color: #b91c1c;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.discount-modal-footer {
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--admin-line, #f1f5f9);
+}
+
+.discount-modal-footer .custom-btn:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 767.98px) {
+  .discount-modal-dialog {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .discount-modal-dialog .modal-content {
+    max-height: 90dvh;
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .discount-modal-header,
+  .discount-modal-body {
+    padding: 16px;
+  }
+
+  .discount-modal-footer {
+    padding: 12px 16px;
+  }
+
+  .discount-modal-footer .custom-btn {
+    flex: 1;
+    min-height: 46px;
+    padding-inline: 10px !important;
+    white-space: nowrap;
+  }
+}

@@ -10,7 +10,7 @@ import com.ndqb.foodordering.pojo.Order;
 import com.ndqb.foodordering.pojo.OrderDetail;
 import com.ndqb.foodordering.pojo.Restaurant;
 
-@Mapper(componentModel = "spring", uses = OrderDetailMapper.class)
+@Mapper(componentModel = "spring", uses = {OrderDetailMapper.class, VoucherMapper.class})
 public interface OrderMapper {
     @Mapping(source = "customer.id", target = "customerId")
     @Mapping(source = "customer.user.fullName", target = "customerName")
@@ -21,7 +21,8 @@ public interface OrderMapper {
     @Mapping(source = "shipper.user.fullName", target = "shipperName")
     @Mapping(source = "shipper.user.phone", target = "shipperPhone")
     @Mapping(source = "shipper.user.avatar", target = "shipperAvatar")
-    @Mapping(target = "orderFee", ignore = true)
+    @Mapping(target = "subtotal", ignore = true)
+    @Mapping(target = "totalAmount", ignore = true)
     @Mapping(target = "isRated", ignore = true)
     @Mapping(target = "shipperRating", ignore = true)
     @Mapping(target = "invoiceId", ignore = true)
@@ -31,7 +32,20 @@ public interface OrderMapper {
     @Mapping(target = "restaurantAddress", ignore = true)
     @Mapping(target = "restaurantLatitude", ignore = true)
     @Mapping(target = "restaurantLongitude", ignore = true)
+    @Mapping(target = "shipperLatitude", ignore = true)
+    @Mapping(target = "shipperLongitude", ignore = true)
+    @Mapping(target = "shipperLocationUpdatedAt", ignore = true)
     OrderResponse toResponse(Order order);
+
+    @AfterMapping
+    default void mapTotals(Order order, @MappingTarget OrderResponse response) {
+        if (order.getOrderFee() != null) {
+            if (order.getDiscountAmount() != null) {
+                response.setSubtotal(order.getOrderFee().add(order.getDiscountAmount()));
+            }
+            response.setTotalAmount(order.getOrderFee().add(order.getDeliveryFee()));
+        }
+    }
 
     @AfterMapping
     default void mapRestaurant(Order order, @MappingTarget OrderResponse response) {

@@ -5,6 +5,7 @@ import {
   PencilSimpleIcon,
   TrashIcon,
   BowlFoodIcon,
+  PercentIcon,
 } from "@phosphor-icons/react";
 
 const formatPrice = (price) => {
@@ -29,6 +30,7 @@ function DishViewTable({
   dishes = [],
   onClickView,
   onClickEdit,
+  onClickDiscount,
   onClickDelete,
   onToggleStatus,
 }) {
@@ -47,8 +49,9 @@ function DishViewTable({
             <th>Tên món ăn</th>
             <th>Danh mục</th>
             <th>Giá bán</th>
+            <th>Giảm giá</th>
             <th>Trạng thái</th>
-            <th className="text-end" style={{ width: "130px" }}>
+            <th className="text-end" style={{ width: "160px" }}>
               Thao tác
             </th>
           </tr>
@@ -57,6 +60,11 @@ function DishViewTable({
           {dishes.map((dish) => {
             const hasImgError = imageErrors[dish.id];
             const isAvailable = dish.isAvailable !== false;
+            const hasDiscount =
+              Boolean(dish.isDiscount) && Number(dish.discountAmount) > 0;
+            const finalPrice = hasDiscount
+              ? Math.max(Number(dish.price) - Number(dish.discountAmount), 0)
+              : Number(dish.price);
 
             return (
               <tr key={dish.id}>
@@ -98,9 +106,25 @@ function DishViewTable({
                   </Badge>
                 </td>
                 <td>
-                  <span className="fw-bold text-success">
-                    {formatPrice(dish.price)}
-                  </span>
+                  <div className="dish-table-price-cell">
+                    <span className="fw-bold text-success">
+                      {formatPrice(hasDiscount ? finalPrice : dish.price)}
+                    </span>
+                    {hasDiscount && (
+                      <span className="dish-table-original-price">
+                        {formatPrice(dish.price)}
+                      </span>
+                    )}
+                  </div>
+                </td>
+                <td>
+                  {hasDiscount ? (
+                    <span className="dish-table-discount-value">
+                      -{formatPrice(dish.discountAmount)}
+                    </span>
+                  ) : (
+                    <span className="text-muted small">Chưa áp dụng</span>
+                  )}
                 </td>
                 <td>
                   <Form.Check
@@ -124,6 +148,16 @@ function DishViewTable({
                 </td>
                 <td className="text-end">
                   <div className="d-inline-flex gap-1">
+                    <Button
+                      variant="light"
+                      size="sm"
+                      className={`p-1 ${hasDiscount ? "text-success" : "text-secondary"}`}
+                      title="Cập nhật giảm giá"
+                      aria-label="Cập nhật giảm giá"
+                      onClick={() => onClickDiscount?.(dish)}
+                    >
+                      <PercentIcon size={18} weight="bold" />
+                    </Button>
                     <Button
                       variant="light"
                       size="sm"

@@ -34,6 +34,10 @@ public class OrderResponse {
     private String note;
     private BigDecimal deliveryFee;
     private BigDecimal orderFee;
+    private VoucherResponse voucher;
+    private BigDecimal discountAmount;
+    private BigDecimal subtotal;
+    private BigDecimal totalAmount;
     private OrderStatus status;
     private List<OrderDetailResponse> orderDetails;
     private Boolean isRated;
@@ -46,4 +50,10 @@ public class OrderResponse {
     private BigDecimal restaurantLatitude;
     private BigDecimal restaurantLongitude;
     private String customerAddress;
+    private String deliveryAddress;
+    private BigDecimal deliveryLatitude;
+    private BigDecimal deliveryLongitude;
+    private Double shipperLatitude;
+    private Double shipperLongitude;
+    private Long shipperLocationUpdatedAt;
 }

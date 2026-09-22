@@ -1,7 +1,6 @@
 package com.ndqb.foodordering.mapper;
 
 import com.ndqb.foodordering.dto.response.DishResponse;
-import com.ndqb.foodordering.dto.response.MenuCategoryResponse;
 import com.ndqb.foodordering.pojo.Dish;
 import com.ndqb.foodordering.pojo.FoodReview;
 import com.ndqb.foodordering.pojo.OrderDetail;

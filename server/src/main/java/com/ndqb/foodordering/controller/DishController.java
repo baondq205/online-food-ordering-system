@@ -1,5 +1,6 @@
 package com.ndqb.foodordering.controller;
 
+import com.ndqb.foodordering.dto.request.DiscountRequest;
 import com.ndqb.foodordering.dto.request.DishRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.DishResponse;
@@ -95,5 +96,11 @@ public class DishController {
     public ApiResponse<Void> removeFavorite(@PathVariable Long id, Principal principal) {
         favoriteDishService.deleteFavoriteDishByDishId(principal.getName(), id);
         return ApiResponse.success(null);
+    }
+
+    @PatchMapping("/{id}/discount")
+    public ApiResponse<DishResponse> discount(@PathVariable Long id, @RequestBody DiscountRequest request) {
+        DishResponse response = dishService.discountDish(id, request);
+        return ApiResponse.success(response);
     }
 }

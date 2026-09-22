@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Container,
@@ -9,7 +9,7 @@ import {
   Badge,
   Spinner,
   Modal,
-  Table,
+  Alert,
 } from "react-bootstrap";
 import {
   ArrowLeftIcon,
@@ -22,13 +22,12 @@ import {
   CheckCircleIcon,
   CookingPotIcon,
   PackageIcon,
-  ShieldCheckIcon,
   StarIcon,
   ArrowClockwiseIcon,
 } from "@phosphor-icons/react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
-import DeliveryRouteMap from "../../components/customer/DeliveryRouteMap";
+import OrderDeliveryMap from "../../components/customer/OrderDeliveryMap";
 import OrderChatModal from "../../components/chat/OrderChatModal";
 import { useMyUser } from "../../contexts/MyUserContext";
 import { useWebSocket } from "../../hooks/useWebSocket";
@@ -74,12 +73,6 @@ export default function OrderTracking() {
   const [phoneCallModal, setPhoneCallModal] = useState(false);
 
   
-  const [liveMetrics, setLiveMetrics] = useState({
-    remainingKm: 2.6,
-    remainingMin: 9,
-    progressPercent: 35,
-  });
-
   const [refreshKey, setRefreshKey] = useState(0);
 
   
@@ -181,32 +174,6 @@ export default function OrderTracking() {
     setIsLoading(true);
     setRefreshKey((k) => k + 1);
   };
-
-  const handleProgressUpdate = useCallback((metrics) => {
-    setLiveMetrics(metrics);
-  }, []);
-
-  const restaurantCoord = useMemo(() => {
-    if (order?.restaurantLatitude && order?.restaurantLongitude) {
-      const lat = Number(order.restaurantLatitude);
-      const lng = Number(order.restaurantLongitude);
-      if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
-        return [lat, lng];
-      }
-    }
-    return [10.7715, 106.6946];
-  }, [order?.restaurantLatitude, order?.restaurantLongitude]);
-
-  const customerCoord = useMemo(() => {
-    if (order?.customerLatitude && order?.customerLongitude) {
-      const lat = Number(order.customerLatitude);
-      const lng = Number(order.customerLongitude);
-      if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
-        return [lat, lng];
-      }
-    }
-    return [10.7788, 106.6908];
-  }, [order?.customerLatitude, order?.customerLongitude]);
 
   if (isLoading) {
     return (
@@ -338,23 +305,7 @@ export default function OrderTracking() {
         <Row className="g-4 align-items-start">
           
           <Col lg={7} xl={8} className="d-flex flex-column gap-3">
-            <div style={{ height: "480px", width: "100%" }}>
-              <DeliveryRouteMap
-                restaurantCoord={restaurantCoord}
-                restaurantName={currentOrder.restaurantName || "Quán ăn đối tác"}
-                restaurantAddress={currentOrder.restaurantAddress || "Địa chỉ quán ăn"}
-                customerCoord={customerCoord}
-                customerName={currentOrder.customerName || currentUser?.fullName || "Khách hàng"}
-                customerAddress={currentOrder.customerAddress || currentUser?.address || "Địa chỉ nhận hàng"}
-                shipperName={shipperName}
-                shipperPlate={shipperPlate}
-                shipperPhone={shipperPhone}
-                hasShipper={hasShipper}
-                deliveryStatus={currentOrder.status}
-                initialDistanceKm={Number(currentOrder.deliveryDistance || 2.6)}
-                onProgressUpdate={handleProgressUpdate}
-              />
-            </div>
+            <OrderDeliveryMap key={currentOrder.id} order={currentOrder} />
 
             
             <Card className="tracking-stepper-card p-3 p-sm-4 border-0">

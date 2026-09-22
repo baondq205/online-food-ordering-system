@@ -12,6 +12,7 @@ public interface ShipperService {
     List<ShipperResponse> getShippers();
     ShipperResponse updateApproval(Long id);
     void updateLocation(Long shipperId, double latitude, double longitude);
+    com.ndqb.foodordering.dto.response.ShipperLocationResponse getLocation(Long shipperId);
     List<Long> findNearByAvailableShippers(double restaurantLatitude, double restaurantLongitude, double radiusKm);
     ShipperResponse updateStatus(Long shipperId, String status);
     ShipperIncomeResponse getIncome(String username);

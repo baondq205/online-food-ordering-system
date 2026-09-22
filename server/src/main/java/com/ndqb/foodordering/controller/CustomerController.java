@@ -19,6 +19,12 @@ public class CustomerController {
     private final FavoriteDishService favoriteDishService;
     private final CustomerVoucherService customerVoucherService;
 
+    @GetMapping("/{id}/vouchers")
+    public ApiResponse<List<CustomerVoucherResponse>> listVouchers(@PathVariable Long id) {
+        return ApiResponse.success("Tải danh sách voucher thành công",
+                customerVoucherService.getVouchersByCustomerId(id));
+    }
+
     @GetMapping("/{id}/favorite-dishes")
     public ApiResponse<List<FavoriteDishResponse>> listFavoriteDish(@PathVariable Long id) {
         return ApiResponse.success("Tải danh sách món yêu thích thành công",

@@ -177,37 +177,39 @@
   transform: scale(0.97);
 }
 
-/* Mobile Detail Bottom Sheet (Offcanvas) */
-.order-detail-offcanvas {
-  border-top-left-radius: 1.5rem !important;
-  border-top-right-radius: 1.5rem !important;
-  max-height: 88vh !important;
-  border: none !important;
-  box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.15) !important;
+/* Fullscreen order details on mobile and tablet. */
+.offcanvas.order-detail-offcanvas.offcanvas-bottom {
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
 }
 
 .order-detail-offcanvas .offcanvas-header {
-  padding: 0.75rem 1.25rem;
+  flex-shrink: 0;
+  padding: calc(0.75rem + env(safe-area-inset-top, 0px))
+    calc(1.25rem + env(safe-area-inset-right, 0px)) 0.75rem
+    calc(1.25rem + env(safe-area-inset-left, 0px));
   border-bottom: 1px solid #e2e8f0;
   background-color: #ffffff;
-  position: relative;
 }
 
-.offcanvas-drag-indicator {
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 38px;
-  height: 4px;
-  background-color: #cbd5e1;
-  border-radius: 9999px;
+.order-detail-offcanvas .offcanvas-header .btn-close {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
 }
 
 .order-detail-offcanvas .offcanvas-body {
-  padding: 1rem;
+  min-height: 0;
+  padding: 0.5rem calc(0.5rem + env(safe-area-inset-right, 0px))
+    calc(0.5rem + env(safe-area-inset-bottom, 0px))
+    calc(0.5rem + env(safe-area-inset-left, 0px));
   background-color: #f8fafc;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
 }
 

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Button,
   Form,
@@ -18,7 +18,7 @@ import {
   PlusCircleIcon,
 } from "@phosphor-icons/react";
 import CustomButton from "../../components/CustomButton";
-import { PageHeader, AddButton, EmptyState } from "../admin/AdminComponents";
+import { PageHeader, EmptyState } from "../admin/AdminComponents";
 import { useToast } from "../../contexts/ToastContext";
 import { useConfirm } from "../../contexts/ConfirmContext";
 import {
@@ -34,6 +34,7 @@ import DishViewCard from "../../components/restaurant/DishViewCard";
 import DishViewTable from "../../components/restaurant/DishViewTable";
 import ViewModal from "../../components/restaurant/ViewModal";
 import EditModal from "../../components/restaurant/EditModal";
+import DiscountModal from "../../components/restaurant/DiscountModal";
 import Pagination from "../../components/Pagination";
 import MySpinner from "../../components/MySpinner";
 import SelectFilter from "../../components/admin/SelectFilter";
@@ -57,11 +58,10 @@ export default function MenuManagement() {
   const [viewMode, setViewMode] = useState("grid");
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const [sortConfig, setSortConfig] = useState({
+  const [sortConfig] = useState({
     sortBy: "id",
     sortDir: "desc",
   });
-  const [selectedDish, setSelectedDish] = useState({});
   const [detailModal, setDetailModal] = useState({
     show: false,
     dish: null,
@@ -82,6 +82,16 @@ export default function MenuManagement() {
     isAvailable: true,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [discountModal, setDiscountModal] = useState({
+    show: false,
+    dish: null,
+  });
+  const [discountForm, setDiscountForm] = useState({
+    isDiscount: false,
+    discountAmount: "",
+  });
+  const [discountError, setDiscountError] = useState("");
+  const [isDiscountSubmitting, setIsDiscountSubmitting] = useState(false);
 
   useEffect(() => {
     const loadCategories = async () => {
@@ -403,6 +413,89 @@ export default function MenuManagement() {
     }
   };
 
+  const handleOpenDiscount = (dish) => {
+    const hasDiscount = Boolean(dish.isDiscount);
+    setDiscountForm({
+      isDiscount: hasDiscount,
+      discountAmount: hasDiscount ? String(dish.discountAmount || "") : "",
+    });
+    setDiscountError("");
+    setDiscountModal({ show: true, dish });
+  };
+
+  const handleCloseDiscount = () => {
+    if (isDiscountSubmitting) return;
+    setDiscountModal({ show: false, dish: null });
+    setDiscountError("");
+  };
+
+  const handleSaveDiscount = async (event) => {
+    event.preventDefault();
+    const dish = discountModal.dish;
+    if (!dish) return;
+
+    const discountAmount = Number(discountForm.discountAmount);
+    const dishPrice = Number(dish.price) || 0;
+
+    if (
+      discountForm.isDiscount &&
+      (!Number.isFinite(discountAmount) || discountAmount <= 0)
+    ) {
+      setDiscountError("Số tiền giảm phải lớn hơn 0.");
+      return;
+    }
+
+    if (discountForm.isDiscount && discountAmount > dishPrice) {
+      setDiscountError("Số tiền giảm không được lớn hơn giá món ăn.");
+      return;
+    }
+
+    const payload = {
+      isDiscount: discountForm.isDiscount,
+      discountAmount: discountForm.isDiscount ? discountAmount : 0,
+    };
+
+    setDiscountError("");
+    setIsDiscountSubmitting(true);
+    try {
+      const response = await authApis.patch(
+        DISH_ENDPOINTS.DISCOUNT(dish.id),
+        payload,
+      );
+      const updatedDish = response?.data || response || {};
+
+      setDishes((prev) =>
+        prev.map((item) =>
+          item.id === dish.id
+            ? {
+                ...item,
+                ...updatedDish,
+                isDiscount: payload.isDiscount,
+                discountAmount: payload.discountAmount,
+              }
+            : item,
+        ),
+      );
+
+      showToast(
+        payload.isDiscount
+          ? `Đã cập nhật giảm giá cho "${dish.name}".`
+          : `Đã tắt giảm giá cho "${dish.name}".`,
+        "success",
+        "Giảm giá món ăn",
+      );
+      setDiscountModal({ show: false, dish: null });
+    } catch (error) {
+      setDiscountError(
+        error?.customMessage ||
+          error?.response?.data?.error ||
+          "Không thể cập nhật giảm giá. Vui lòng thử lại.",
+      );
+    } finally {
+      setIsDiscountSubmitting(false);
+    }
+  };
+
   return (
     <div className="menu-management admin-container">
       <PageHeader
@@ -505,6 +598,7 @@ export default function MenuManagement() {
                       dish={dish}
                       onClickView={() => setDetailModal({ show: true, dish })}
                       onClickEdit={() => handleOpenEditDish(dish)}
+                      onClickDiscount={() => handleOpenDiscount(dish)}
                       onClickDelete={() => handleDeleteDish(dish)}
                       onToggleStatus={() => handleToggleAvailability(dish.id)}
                     />
@@ -525,6 +619,7 @@ export default function MenuManagement() {
                 dishes={dishes}
                 onClickView={(dish) => setDetailModal({ show: true, dish })}
                 onClickEdit={(dish) => handleOpenEditDish(dish)}
+                onClickDiscount={(dish) => handleOpenDiscount(dish)}
                 onClickDelete={(dish) => handleDeleteDish(dish)}
                 onToggleStatus={(dishId) => handleToggleAvailability(dishId)}
               />
@@ -735,6 +830,20 @@ export default function MenuManagement() {
         data={detailModal.dish}
         onEdit={(dish) => handleOpenEditDish(dish)}
         editLabel="Chỉnh sửa món này"
+      />
+
+      <DiscountModal
+        show={discountModal.show}
+        dish={discountModal.dish}
+        form={discountForm}
+        error={discountError}
+        loading={isDiscountSubmitting}
+        onChange={(nextForm) => {
+          setDiscountForm(nextForm);
+          setDiscountError("");
+        }}
+        onHide={handleCloseDiscount}
+        onSubmit={handleSaveDiscount}
       />
 
       <button

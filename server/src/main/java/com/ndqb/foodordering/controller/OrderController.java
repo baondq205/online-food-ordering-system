@@ -36,6 +36,7 @@ public class OrderController {
     private final OrderAssignmentService orderAssignmentService;
     private final UserService userService;
     private final ShipperRatingService shipperRatingService;
+    private final ShipperService shipperService;
 
     @GetMapping
     public ApiResponse<Page<OrderResponse>> list(@RequestParam Map<String, String> params, @RequestParam(defaultValue = "0") int page,
@@ -49,6 +50,25 @@ public class OrderController {
     @GetMapping("/{id}")
     public ApiResponse<OrderResponse> getOrderById(@PathVariable Long id) {
         return ApiResponse.success("Tải chi tiết đơn hàng thành công", orderService.getOrderById(id));
+    }
+
+    @GetMapping("/{id}/tracking")
+    public ApiResponse<OrderResponse> getTracking(@PathVariable Long id, Principal principal) {
+        OrderResponse order = orderService.getOrderById(id);
+        if (principal == null || !java.util.Objects.equals(order.getCustomerId(),
+                userService.getUserByUsername(principal.getName()).getId())) {
+            throw new com.ndqb.foodordering.exception.ForbiddenExcepition("Bạn không có quyền theo dõi đơn hàng này");
+        }
+        if (order.getShipperId() != null && order.getStatus() != OrderStatus.COMPLETED
+                && order.getStatus() != OrderStatus.CANCELLED) {
+            var location = shipperService.getLocation(order.getShipperId());
+            if (location != null) {
+                order.setShipperLatitude(location.latitude());
+                order.setShipperLongitude(location.longitude());
+                order.setShipperLocationUpdatedAt(location.updatedAt());
+            }
+        }
+        return ApiResponse.success("Tải vị trí giao hàng thành công", order);
     }
 
     @PostMapping

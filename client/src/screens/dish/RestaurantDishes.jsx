@@ -254,6 +254,7 @@ function RestaurantDishes() {
                         dish={dish}
                         isClickable={true}
                         isOrderable={true}
+                        mobileHorizontal={true}
                         quantity={getCartQuantity(dish.id)}
                         onQuantityChange={handleQuantityChange}
                         onClick={(selectedDish) =>

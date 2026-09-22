@@ -13,7 +13,6 @@ import {
   ShoppingBagIcon,
   ArrowLeftIcon,
   CheckCircleIcon,
-  MotorcycleIcon,
   ReceiptIcon,
   StorefrontIcon,
 } from "@phosphor-icons/react";
@@ -96,6 +95,7 @@ function Cart() {
         note: orderPayload.note || "",
         deliveryDistance: orderPayload.deliveryDistance || 0,
         paymentMethod: chosenPaymentMethod,
+        voucherId: orderPayload.voucherId ?? null,
         deliveryLatitude: orderPayload.deliveryLatitude,
         deliveryLongitude: orderPayload.deliveryLongitude,
         deliveryAddress: orderPayload.deliveryAddress,
@@ -105,6 +105,9 @@ function Cart() {
       const orderData = response?.data?.data || response?.data || response;
       const orderId = orderData?.id || "Mới";
       const invoiceId = orderData?.invoiceId;
+      const confirmedTotal = orderData?.orderFee != null && orderData?.deliveryFee != null
+        ? Number(orderData.orderFee) + Number(orderData.deliveryFee)
+        : orderPayload.grandTotal;
       const clearOrderedCart = async () => {
         await authApis.delete(CART_ENDPOINTS.DELETE_CART(orderPayload.cartId));
         setCarts((prev) =>
@@ -136,7 +139,7 @@ function Cart() {
             WALLET_ENDPOINTS.PAY_INVOICE(invoiceId),
             {
               params: {
-                amount: orderPayload.grandTotal,
+                amount: confirmedTotal,
               },
             },
           );
@@ -151,7 +154,7 @@ function Cart() {
       setOrderSuccess({
         orderId: orderId,
         restaurantName: orderPayload.cart?.restaurantName || "Quán ăn",
-        grandTotal: orderPayload.grandTotal,
+        grandTotal: confirmedTotal,
         paymentMethod: chosenPaymentMethod,
       });
       showToast("Đặt hàng thành công!", "success", "Thông báo");
@@ -160,7 +163,7 @@ function Cart() {
       await loadCarts();
     } catch (err) {
       console.error("Đặt hàng thất bại:", err);
-      showToast(err?.response?.data?.message || "Đặt hàng thất bại. Vui lòng kiểm tra lại thông tin!", 
+      showToast(err?.response?.data?.error || "Đặt hàng thất bại. Vui lòng kiểm tra lại thông tin!", 
       "danger", 
       "Thông báo");
     } finally {
