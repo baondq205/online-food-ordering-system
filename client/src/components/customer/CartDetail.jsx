@@ -14,7 +14,8 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
   const totalPrice =
     cart?.totalPrice ??
     cartItems.reduce((sum, item) => {
-      const price = Number(item.dish?.price || item.price || 0);
+      const orderableItem = item.combo || item.dish || item;
+      const price = Number(item.unitPrice || orderableItem.price || 0);
       const qty = Number(item.quantity || 1);
       return sum + price * qty;
     }, 0);
@@ -86,19 +87,20 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
         ) : (
           cartItems.map((item, index) => {
             const id = item.id;
-            const dish = item.dish || item;
-            const dishId = dish.id || item.id;
-            const itemPrice = Number(dish.price || 0);
+            const orderableItem = item.combo || item.dish || item;
+            const itemId = orderableItem.id || item.id;
+            const itemType = item.itemType || (item.combo ? "COMBO" : "DISH");
+            const itemPrice = Number(item.unitPrice || orderableItem.price || 0);
             const quantity = item.quantity || 1;
             const subTotal = itemPrice * quantity;
 
             return (
-              <div key={dishId || index} className="cart-mobile-item">
+              <div key={item.id || itemId || index} className="cart-mobile-item">
                 <div className="d-flex gap-3 align-items-start">
                   <div className="cart-item-img-wrapper flex-shrink-0">
                     <Image
-                      src={dish.imageUrl || "https://placehold.co/120x120?text=Food"}
-                      alt={dish.name}
+                      src={orderableItem.imageUrl || "https://placehold.co/120x120?text=Food"}
+                      alt={orderableItem.name}
                       className="cart-item-img"
                     />
                   </div>
@@ -107,7 +109,12 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
                     <div>
                       <div className="d-flex justify-content-between align-items-start gap-2">
                         <div className="cart-dish-name">
-                          {dish.name}
+                          {orderableItem.name}
+                          {itemType === "COMBO" && (
+                            <Badge bg="warning-subtle" className="text-warning-emphasis ms-2">
+                              Combo
+                            </Badge>
+                          )}
                         </div>
                         <button
                           type="button"
@@ -138,7 +145,12 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
                           disabled={quantity <= 1}
                           onClick={() =>
                             onUpdateQuantity &&
-                            onUpdateQuantity(cart?.restaurantId, dishId, quantity - 1)
+                            onUpdateQuantity(
+                              cart?.restaurantId,
+                              itemId,
+                              quantity - 1,
+                              itemType,
+                            )
                           }
                         >
                           <MinusIcon size={12} weight="bold" />
@@ -149,7 +161,12 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
                           className="cart-stepper-btn"
                           onClick={() =>
                             onUpdateQuantity &&
-                            onUpdateQuantity(cart?.restaurantId, dishId, quantity + 1)
+                            onUpdateQuantity(
+                              cart?.restaurantId,
+                              itemId,
+                              quantity + 1,
+                              itemType,
+                            )
                           }
                         >
                           <PlusIcon size={12} weight="bold" />
@@ -196,29 +213,37 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
             ) : (
               cartItems.map((item, index) => {
                 const id = item.id;
-                const dish = item.dish || item;
-                const dishId = dish.id || item.id;
-                const itemPrice = Number(dish.price || 0);
+                const orderableItem = item.combo || item.dish || item;
+                const itemId = orderableItem.id || item.id;
+                const itemType = item.itemType || (item.combo ? "COMBO" : "DISH");
+                const itemPrice = Number(item.unitPrice || orderableItem.price || 0);
                 const quantity = item.quantity || 1;
                 const subTotal = itemPrice * quantity;
 
                 return (
-                  <tr key={dishId || index}>
+                  <tr key={item.id || itemId || index}>
                     <td>
                       <Image
                         src={
-                          dish.imageUrl ||
+                          orderableItem.imageUrl ||
                           "https://placehold.co/100x100?text=Food"
                         }
-                        alt={dish.name}
+                        alt={orderableItem.name}
                         className="cart-dish-thumb"
                       />
                     </td>
 
                     <td>
-                      <div className="cart-dish-title">{dish.name}</div>
-                      {dish.description && (
-                        <div className="cart-dish-desc">{dish.description}</div>
+                      <div className="cart-dish-title">
+                        {orderableItem.name}
+                        {itemType === "COMBO" && (
+                          <Badge bg="warning-subtle" className="text-warning-emphasis ms-2">
+                            Combo
+                          </Badge>
+                        )}
+                      </div>
+                      {orderableItem.description && (
+                        <div className="cart-dish-desc">{orderableItem.description}</div>
                       )}
                     </td>
 
@@ -233,7 +258,12 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
                           disabled={quantity <= 1}
                           onClick={() =>
                             onUpdateQuantity &&
-                            onUpdateQuantity(cart?.restaurantId, dishId, quantity - 1)
+                            onUpdateQuantity(
+                              cart?.restaurantId,
+                              itemId,
+                              quantity - 1,
+                              itemType,
+                            )
                           }
                         >
                           <MinusIcon size={14} weight="bold" />
@@ -244,7 +274,12 @@ function CartDetail({ cart, isSelected = false, onSelectCart, onUpdateQuantity, 
                           className="cart-stepper-btn"
                           onClick={() =>
                             onUpdateQuantity &&
-                            onUpdateQuantity(cart?.restaurantId, dishId, quantity + 1)
+                            onUpdateQuantity(
+                              cart?.restaurantId,
+                              itemId,
+                              quantity + 1,
+                              itemType,
+                            )
                           }
                         >
                           <PlusIcon size={14} weight="bold" />

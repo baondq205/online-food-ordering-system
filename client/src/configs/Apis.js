@@ -147,6 +147,13 @@ export const DISH_ENDPOINTS = {
   DISCOUNT: (id) => `/dishes/${id}/discount`,
 };
 
+export const COMBO_ENDPOINTS = {
+  PUBLIC: "/combos/public",
+  CREATE: "/combos",
+  UPDATE: (id) => `/combos/${id}`,
+  DELETE: (id) => `/combos/${id}`,
+};
+
 export const CATE_ENDPOINTS = {
   CATEGORIES: "/categories",
   GET_DISHES: (id) => `/categories/${id}/dishes`,

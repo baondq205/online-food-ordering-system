@@ -9,6 +9,7 @@ import com.ndqb.foodordering.mapper.DishMapper;
 import com.ndqb.foodordering.pojo.Dish;
 import com.ndqb.foodordering.pojo.MenuCategory;
 import com.ndqb.foodordering.repository.DishRepository;
+import com.ndqb.foodordering.repository.ComboRepository;
 import com.ndqb.foodordering.repository.OrderDetailRepository;
 import com.ndqb.foodordering.repository.specification.DishSpecification;
 import com.ndqb.foodordering.service.CloudinaryService;
@@ -38,6 +39,7 @@ public class DishServiceImpl implements DishService {
     private final DishMapper dishMapper;
     private final CloudinaryService cloudinaryService;
     private final OrderDetailRepository orderDetailRepository;
+    private final ComboRepository comboRepository;
 
     @Override
     public Dish getDishById(Long dishId) {
@@ -126,7 +128,11 @@ public class DishServiceImpl implements DishService {
     @Transactional
     public void deleteDishById(Long id) {
         Dish dish = getDishById(id);
-        if (!orderDetailRepository.existsByDish(dish)) {
+        if (comboRepository.existsByComboItems_Dish_IdAndIsActiveTrue(id)) {
+            throw new IllegalStateException("Không thể xóa món đang được sử dụng trong combo");
+        }
+        if (!orderDetailRepository.existsByDish(dish)
+                && !comboRepository.existsByComboItems_Dish_Id(id)) {
             dishRepository.hardDelete(dish.getId());
         } else {
             dishRepository.delete(dish);

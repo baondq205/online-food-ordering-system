@@ -70,7 +70,8 @@ function CartSummaryCard({
   const orderFee = Number(
     selectedCart?.totalPrice ??
     cartItems.reduce((sum, item) => {
-      const price = Number(item.dish?.price || item.price || 0);
+      const orderableItem = item.combo || item.dish || item;
+      const price = Number(item.unitPrice || orderableItem.price || 0);
       const qty = Number(item.quantity || 1);
       return sum + price * qty;
     }, 0));
@@ -231,8 +232,8 @@ function CartSummaryCard({
           {showDishesList && (
             <div className="summary-dishes-list border-top bg-white d-flex flex-column gap-2">
               {cartItems.map((item, idx) => {
-                const dish = item.dish || item;
-                const price = Number(dish.price || item.price || 0);
+                const orderableItem = item.combo || item.dish || item;
+                const price = Number(item.unitPrice || orderableItem.price || 0);
                 const qty = item.quantity || 1;
                 return (
                   <div
@@ -240,15 +241,15 @@ function CartSummaryCard({
                     className="summary-dish-row d-flex justify-content-between align-items-center"
                   >
                     <div className="d-flex align-items-center text-truncate me-2 min-w-0">
-                      {dish.imageUrl && (
+                      {orderableItem.imageUrl && (
                         <img
-                          src={dish.imageUrl}
-                          alt={dish.name}
+                          src={orderableItem.imageUrl}
+                          alt={orderableItem.name}
                           className="summary-dish-thumb rounded-2 object-fit-cover me-2 flex-shrink-0"
                         />
                       )}
-                      <span className="summary-dish-name fw-semibold text-dark text-truncate" title={dish.name}>
-                        {dish.name}
+                      <span className="summary-dish-name fw-semibold text-dark text-truncate" title={orderableItem.name}>
+                        {orderableItem.name}
                       </span>
                       <span className="badge bg-secondary-subtle text-secondary-emphasis rounded-pill ms-1.5 px-2 py-0.5 fw-semibold flex-shrink-0" style={{ fontSize: "0.72rem" }}>
                         x{qty}

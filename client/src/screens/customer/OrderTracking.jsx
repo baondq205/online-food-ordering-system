@@ -531,8 +531,13 @@ export default function OrderTracking() {
 
               <div className="order-items-list mb-3 d-flex flex-column">
                 {orderDetails.map((item) => {
-                  const dish = item.dish || {};
-                  const lineTotal = item.price ? Number(item.price) : ((dish.price || 0) * (item.quantity || 1));
+                  const orderableItem = item.combo || item.dish || {};
+                  const unitPrice = Number(
+                    item.unitPrice || orderableItem.price || 0,
+                  );
+                  const lineTotal = item.price
+                    ? Number(item.price)
+                    : unitPrice * (item.quantity || 1);
                   return (
                     <div
                       key={item.id}
@@ -541,16 +546,16 @@ export default function OrderTracking() {
                       <div className="d-flex align-items-center gap-2.5" style={{ minWidth: 0 }}>
                         <img
                           src={
-                            dish.imageUrl ||
+                            orderableItem.imageUrl ||
                             "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&auto=format&fit=crop&q=80"
                           }
-                          alt={dish.name || "Món ăn"}
+                          alt={orderableItem.name || "Món ăn"}
                           className="rounded-2 border object-fit-cover flex-shrink-0"
                           style={{ width: "38px", height: "38px" }}
                         />
                         <div className="text-truncate">
                           <div className="fw-semibold text-dark text-truncate" style={{ fontSize: "0.85rem" }}>
-                            {dish.name || "Món ăn"}
+                            {orderableItem.name || "Món ăn"}
                           </div>
                           <div className="text-muted" style={{ fontSize: "0.75rem" }}>
                             x{item.quantity || 1}

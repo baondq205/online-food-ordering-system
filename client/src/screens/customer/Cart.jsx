@@ -75,8 +75,13 @@ function Cart() {
     }
   };
 
-  const handleUpdateQuantity = async (restaurantId, dishId, newQuantity) => {
-    await addToCart(restaurantId, dishId, newQuantity);
+  const handleUpdateQuantity = async (
+    restaurantId,
+    itemId,
+    newQuantity,
+    itemType = "DISH",
+  ) => {
+    await addToCart(restaurantId, itemId, newQuantity, itemType);
   };
 
   const handleRemoveItem = async (cartId, itemId) => {

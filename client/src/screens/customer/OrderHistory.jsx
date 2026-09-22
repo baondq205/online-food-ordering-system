@@ -333,8 +333,10 @@ function OrderHistory() {
 
                       <div className="order-dishes-list">
                         {orderDetails.slice(0, selectedOrder && !isMobile ? 2 : 4).map((detail) => {
-                          const dish = detail.dish || {};
-                          const itemPrice = Number(dish.price || 0);
+                          const orderableItem = detail.combo || detail.dish || {};
+                          const itemPrice = Number(
+                            detail.unitPrice || orderableItem.price || 0,
+                          );
                           const itemTotal = Number(
                             detail.price || itemPrice * (detail.quantity || 1),
                           );
@@ -343,19 +345,19 @@ function OrderHistory() {
                             <div key={detail.id} className="order-dish-item">
                               <img
                                 src={
-                                  dish.imageUrl ||
+                                  orderableItem.imageUrl ||
                                   "https://placehold.co/60x60?text=Food"
                                 }
-                                alt={dish.name || "Món ăn"}
+                                alt={orderableItem.name || "Món ăn"}
                                 className="order-dish-thumb"
                               />
                               <div className="order-dish-info">
                                 <div className="order-dish-name">
-                                  {dish.name || "Món ăn"}
+                                  {orderableItem.name || "Món ăn"}
                                 </div>
-                                {!selectedOrder && dish.description && (
+                                {!selectedOrder && orderableItem.description && (
                                   <div className="order-dish-desc">
-                                    {dish.description}
+                                    {orderableItem.description}
                                   </div>
                                 )}
                                 <div className="order-dish-meta">

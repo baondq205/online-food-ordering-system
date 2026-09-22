@@ -16,6 +16,7 @@ import {
   SquaresFourIcon,
   PlusIcon,
   PlusCircleIcon,
+  PackageIcon,
 } from "@phosphor-icons/react";
 import CustomButton from "../../components/CustomButton";
 import { PageHeader, EmptyState } from "../admin/AdminComponents";
@@ -24,6 +25,7 @@ import { useConfirm } from "../../contexts/ConfirmContext";
 import {
   authApis,
   CATE_ENDPOINTS,
+  COMBO_ENDPOINTS,
   DISH_ENDPOINTS,
   RESTAURANT_ENDPOINTS,
 } from "../../configs/Apis";
@@ -39,6 +41,9 @@ import Pagination from "../../components/Pagination";
 import MySpinner from "../../components/MySpinner";
 import SelectFilter from "../../components/admin/SelectFilter";
 import SearchInput from "../../components/admin/SearchInput";
+import ComboModal from "../../components/restaurant/ComboModal";
+import ComboManagementCard from "../../components/restaurant/ComboManagementCard";
+import "../../components/restaurant/style/ComboManagement.css";
 
 const AVAILABILITY_OPTIONS = [
   { id: "true", name: "Đang bán" },
@@ -52,6 +57,10 @@ export default function MenuManagement() {
   const [isLoading, setIsLoading] = useState(false);
   const [categories, setCategories] = useState([]);
   const [dishes, setDishes] = useState([]);
+  const [comboDishes, setComboDishes] = useState([]);
+  const [combos, setCombos] = useState([]);
+  const [comboModal, setComboModal] = useState({ show: false, combo: null });
+  const [isComboSubmitting, setIsComboSubmitting] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [searchName, setSearchName] = useState("");
   const [availabilityFilter, setAvailabilityFilter] = useState("");
@@ -113,6 +122,32 @@ export default function MenuManagement() {
     };
 
     loadCategories();
+  }, [restaurant?.id, showToast]);
+
+  useEffect(() => {
+    const loadComboData = async () => {
+      if (!restaurant?.id) return;
+      try {
+        const [comboResponse, dishResponse] = await Promise.all([
+          authApis.get(COMBO_ENDPOINTS.PUBLIC, {
+            params: { restaurantId: restaurant.id },
+          }),
+          authApis.get(DISH_ENDPOINTS.DISHES, {
+            params: { restaurantId: restaurant.id, size: 200, sortBy: "name" },
+          }),
+        ]);
+        setCombos(comboResponse?.data || []);
+        setComboDishes(dishResponse?.data?.content || []);
+      } catch (error) {
+        showToast(
+          error?.customMessage || "Không thể tải danh sách combo.",
+          "danger",
+          "Lỗi tải dữ liệu",
+        );
+      }
+    };
+
+    loadComboData();
   }, [restaurant?.id, showToast]);
 
   useEffect(() => {
@@ -496,22 +531,119 @@ export default function MenuManagement() {
     }
   };
 
+  const handleSaveCombo = async (form) => {
+    if (!restaurant?.id) return;
+    const payload = { ...form, restaurantId: restaurant.id };
+    setIsComboSubmitting(true);
+    try {
+      if (comboModal.combo) {
+        const response = await authApis.put(
+          COMBO_ENDPOINTS.UPDATE(comboModal.combo.id),
+          payload,
+        );
+        const updatedCombo = response?.data || response;
+        setCombos((current) =>
+          current.map((combo) =>
+            combo.id === updatedCombo.id ? updatedCombo : combo,
+          ),
+        );
+        showToast("Cập nhật combo thành công", "success", "Thông báo");
+      } else {
+        const response = await authApis.post(COMBO_ENDPOINTS.CREATE, payload);
+        const newCombo = response?.data || response;
+        setCombos((current) => [newCombo, ...current]);
+        showToast("Tạo combo thành công", "success", "Thông báo");
+      }
+      setComboModal({ show: false, combo: null });
+    } catch (error) {
+      showToast(
+        error?.customMessage || "Không thể lưu combo. Vui lòng thử lại.",
+        "danger",
+        "Lỗi combo",
+      );
+    } finally {
+      setIsComboSubmitting(false);
+    }
+  };
+
+  const handleDeleteCombo = async (combo) => {
+    const isConfirmed = await confirm({
+      title: "Xác nhận xóa combo",
+      message: `Bạn có chắc muốn xóa combo "${combo.name}" không?`,
+      confirmText: "Xóa",
+      cancelText: "Hủy",
+      variant: "danger",
+    });
+    if (!isConfirmed) return;
+
+    try {
+      await authApis.delete(COMBO_ENDPOINTS.DELETE(combo.id));
+      setCombos((current) => current.filter((item) => item.id !== combo.id));
+      showToast("Đã xóa combo", "success", "Thông báo");
+    } catch (error) {
+      showToast(
+        error?.customMessage || "Không thể xóa combo.",
+        "danger",
+        "Lỗi combo",
+      );
+    }
+  };
+
   return (
     <div className="menu-management admin-container">
       <PageHeader
         title="Quản lý thực đơn"
         actions={
-          <CustomButton
-            variant="primary"
-            size="md"
-            icon={PlusCircleIcon}
-            onClick={handleOpenCreateDish}
-            className="menu-header-add-btn"
-          >
-            Thêm món mới
-          </CustomButton>
+          <div className="d-flex flex-wrap gap-2">
+            <CustomButton
+              variant="secondary"
+              size="md"
+              icon={PackageIcon}
+              onClick={() => setComboModal({ show: true, combo: null })}
+              className="menu-header-add-btn"
+            >
+              Thêm combo
+            </CustomButton>
+            <CustomButton
+              variant="primary"
+              size="md"
+              icon={PlusCircleIcon}
+              onClick={handleOpenCreateDish}
+              className="menu-header-add-btn"
+            >
+              Thêm món mới
+            </CustomButton>
+          </div>
         }
       />
+
+      <section className="combo-management-section" aria-label="Danh sách combo">
+        <div className="combo-management-heading">
+          <div>
+            <h2>Combo của quán</h2>
+            <span>Kết hợp nhiều món thành một lựa chọn tiết kiệm</span>
+          </div>
+          <span>{combos.length} combo</span>
+        </div>
+        {combos.length > 0 ? (
+          <div className="combo-management-grid">
+            {combos.map((combo) => (
+              <ComboManagementCard
+                key={combo.id}
+                combo={combo}
+                onEdit={(selectedCombo) =>
+                  setComboModal({ show: true, combo: selectedCombo })
+                }
+                onDelete={handleDeleteCombo}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="combo-management-empty">
+            Chưa có combo. Chọn “Thêm combo” để kết hợp các món của quán.
+          </div>
+        )}
+      </section>
 
       <div className="menu-layout">
         <CategoryPanel
@@ -845,6 +977,17 @@ export default function MenuManagement() {
         onHide={handleCloseDiscount}
         onSubmit={handleSaveDiscount}
       />
+
+      {comboModal.show && (
+        <ComboModal
+          show={true}
+          combo={comboModal.combo}
+          dishes={comboDishes}
+          loading={isComboSubmitting}
+          onHide={() => setComboModal({ show: false, combo: null })}
+          onSubmit={handleSaveCombo}
+        />
+      )}
 
       <button
         type="button"

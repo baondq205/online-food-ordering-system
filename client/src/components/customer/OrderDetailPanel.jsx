@@ -304,8 +304,10 @@ function OrderDetailPanel({
             </thead>
             <tbody>
               {orderDetails.map((detail) => {
-                const dish = detail.dish || {};
-                const itemPrice = Number(dish.price || 0);
+                const orderableItem = detail.combo || detail.dish || {};
+                const itemPrice = Number(
+                  detail.unitPrice || orderableItem.price || 0,
+                );
                 const itemTotal = Number(detail.price || itemPrice * (detail.quantity || 1));
 
                 return (
@@ -313,14 +315,14 @@ function OrderDetailPanel({
                     <td>
                       <div className="d-flex align-items-center gap-2">
                         <img
-                          src={dish.imageUrl || "https://placehold.co/40x40?text=Food"}
-                          alt={dish.name || "Món ăn"}
+                          src={orderableItem.imageUrl || "https://placehold.co/40x40?text=Food"}
+                          alt={orderableItem.name || "Món ăn"}
                           className="rounded-2 border object-fit-cover flex-shrink-0"
                           style={{ width: "38px", height: "38px" }}
                         />
                         <div className="min-w-0">
                           <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: "140px" }}>
-                            {dish.name || "Món ăn"}
+                            {orderableItem.name || "Món ăn"}
                           </div>
                           <div className="text-muted" style={{ fontSize: "0.72rem" }}>
                             {itemPrice.toLocaleString("vi-VN")} đ

@@ -3,13 +3,23 @@ package com.ndqb.foodordering.controller;
 import com.ndqb.foodordering.dto.request.CartRequest;
 import com.ndqb.foodordering.dto.response.ApiResponse;
 import com.ndqb.foodordering.dto.response.CartResponse;
+import com.ndqb.foodordering.enums.ItemType;
 import com.ndqb.foodordering.pojo.Customer;
 import com.ndqb.foodordering.service.CartService;
 import com.ndqb.foodordering.service.CustomerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.security.Principal;
 import java.util.List;
@@ -30,25 +40,40 @@ public class CartController {
     }
 
     @PostMapping
-    public ApiResponse<CartResponse> addToCart(Principal principal,
-                                               @Valid @RequestBody CartRequest request) {
+    public ApiResponse<CartResponse> addToCart(
+            Principal principal,
+            @Valid @RequestBody CartRequest request
+    ) {
         return ApiResponse.success(
-                "Thêm món vào giỏ thành công",
+                "Thêm sản phẩm vào giỏ thành công",
                 cartService.addOrUpdateCart(
                         principal.getName(),
                         request.getRestaurantId(),
-                        request.getDishId(),
+                        request.getItemType(),
+                        request.getItemId(),
                         request.getQuantity()
                 )
         );
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<CartResponse> updateCart(Principal principal, @PathVariable Long id,
-                                                @RequestParam Integer quantity,
-                                                @RequestParam Long dishId) {
-        return ApiResponse.success("Cập nhật giỏ hàng thành công",
-                cartService.updateCart(principal.getName(), id, dishId, quantity));
+    public ApiResponse<CartResponse> updateCart(
+            Principal principal,
+            @PathVariable Long id,
+            @RequestParam Integer quantity,
+            @RequestParam(required = false) Long itemId,
+            @RequestParam(required = false) Long dishId,
+            @RequestParam(defaultValue = "DISH") ItemType itemType
+    ) {
+        Long resolvedItemId = itemId != null ? itemId : dishId;
+        if (resolvedItemId == null) {
+            throw new IllegalArgumentException("Item id must not be null");
+        }
+
+        return ApiResponse.success(
+                "Cập nhật giỏ hàng thành công",
+                cartService.updateCart(principal.getName(), id, itemType, resolvedItemId, quantity)
+        );
     }
 
     @DeleteMapping("/{id}/items/{itemId}")

@@ -57,8 +57,12 @@ class OrderVoucherTest {
         VoucherService voucherService = new VoucherServiceImpl(
                 Mappers.getMapper(VoucherMapper.class), vouchers, mock(RestaurantRepository.class),
                 mock(CustomerVoucherRepository.class), customerVouchers);
+        OrderItemStrategyRegistry strategyRegistry = new OrderItemStrategyRegistry(
+                List.of(new DishOrderItemStrategy(mock(DishService.class)))
+        );
         service = new OrderServiceImpl(orders, pricing, invoices, details, customers, carts, mapper,
-                null, null, voucherService, invoiceService, null, null, null, mapbox, restaurants, null, null);
+                null, null, voucherService, invoiceService, null, null, null, mapbox, restaurants,
+                strategyRegistry);
 
         Customer customer = new Customer();
         customer.setId(1L);

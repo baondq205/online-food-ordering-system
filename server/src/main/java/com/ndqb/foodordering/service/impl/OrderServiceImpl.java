@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.ndqb.foodordering.dto.response.RouteResult;
+import com.ndqb.foodordering.enums.ItemType;
 import com.ndqb.foodordering.enums.PaymentMethod;
 import com.ndqb.foodordering.enums.PaymentStatus;
 import com.ndqb.foodordering.enums.TransactionType;
@@ -54,8 +55,7 @@ public class OrderServiceImpl implements OrderService {
     private final WalletTransactionService walletTransactionService;
     private final MapboxService mapboxService;
     private final RestaurantService restaurantService;
-    private final SimpMessagingTemplate simpMessagingTemplate;
-    private final DishService dishService;
+    private final OrderItemStrategyRegistry orderItemStrategyRegistry;
 
     @Override
     @Transactional(readOnly = true)
@@ -166,7 +166,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private Long getMerchantId(Order order) {
-        return order.getOrderDetails().getFirst().getDish().getCategory().getRestaurant().getOwner().getId();
+        return getOrderRestaurant(order).getOwner().getId();
     }
 
     private void validateDeliveryDistance(OrderRequest request, Cart cart) {
@@ -183,7 +183,9 @@ public class OrderServiceImpl implements OrderService {
 
     private BigDecimal calculateOrderFee(List<OrderDetail> orderDetails) {
         return orderDetails.stream()
-                .map(item -> item.getDish().getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
+                .map(orderDetail -> getStrategy(orderDetail)
+                        .getOrderDetailPrice(orderDetail)
+                        .multiply(BigDecimal.valueOf(orderDetail.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
@@ -313,27 +315,16 @@ public class OrderServiceImpl implements OrderService {
             return;
         }
 
-        if (order.getOrderDetails() != null && !order.getOrderDetails().isEmpty()) {
-            OrderDetail firstDetail = order.getOrderDetails().getFirst();
+        Restaurant restaurant = getOrderRestaurant(order);
+        double lat = restaurant.getLatitude().doubleValue();
+        double lng = restaurant.getLongitude().doubleValue();
 
-            if (firstDetail.getDish() != null && firstDetail.getDish().getCategory() != null) {
-                Restaurant restaurant = firstDetail.getDish().getCategory().getRestaurant();
-                if (restaurant != null) {
-                    double lat = restaurant.getLatitude().doubleValue();
-                    double lng = restaurant.getLongitude().doubleValue();
-
-                    List<Long> nearbyShipperIds = shipperService.findNearByAvailableShippers(lat, lng, 2.0);
-                    if (nearbyShipperIds.isEmpty()) {
-                        nearbyShipperIds = shipperService.findNearByAvailableShippers(lat, lng, 5.0);
-                    }
-
-                    orderAssignmentService.initiateShipperAssignment(order.getId(), nearbyShipperIds);
-                    return;
-                }
-            }
+        List<Long> nearbyShipperIds = shipperService.findNearByAvailableShippers(lat, lng, 2.0);
+        if (nearbyShipperIds.isEmpty()) {
+            nearbyShipperIds = shipperService.findNearByAvailableShippers(lat, lng, 5.0);
         }
 
-        orderAssignmentService.initiateShipperAssignment(order.getId(), List.of());
+        orderAssignmentService.initiateShipperAssignment(order.getId(), nearbyShipperIds);
     }
 
     private void notifyNewOrderForMerchant(Long merchantId, Long orderId) {
@@ -348,9 +339,25 @@ public class OrderServiceImpl implements OrderService {
 
     private void updateQuantitySold(List<OrderDetail> orderDetails) {
         for (OrderDetail orderDetail : orderDetails) {
-            Dish dish = orderDetail.getDish();
-            dishService.updateQuantitySold(dish.getId(), orderDetail.getQuantity());
+            getStrategy(orderDetail).updateQuantitySold(orderDetail);
         }
+    }
+
+    private Restaurant getOrderRestaurant(Order order) {
+        if (order.getOrderDetails() == null || order.getOrderDetails().isEmpty()) {
+            throw new IllegalStateException("Đơn hàng không có sản phẩm");
+        }
+
+        OrderDetail firstDetail = order.getOrderDetails().getFirst();
+        return getStrategy(firstDetail).getRestaurant(firstDetail);
+    }
+
+    private OrderItemStrategy getStrategy(OrderDetail orderDetail) {
+        ItemType itemType = orderDetail.getItemType();
+        if (itemType == null && orderDetail.getDish() != null) {
+            itemType = ItemType.DISH;
+        }
+        return orderItemStrategyRegistry.get(itemType);
     }
 
 }

@@ -1,6 +1,7 @@
 package com.ndqb.foodordering.service;
 
 import com.ndqb.foodordering.dto.response.CartResponse;
+import com.ndqb.foodordering.enums.ItemType;
 import com.ndqb.foodordering.pojo.Cart;
 import com.ndqb.foodordering.pojo.Customer;
 
@@ -14,9 +15,23 @@ public interface CartService {
 
     Cart getCartById(Long cartId);
 
-    CartResponse updateCart(String username, Long cartId, Long dishId,  Integer quantity);
+    CartResponse updateCart(String username, Long cartId, ItemType itemType, Long itemId, Integer quantity);
 
-    CartResponse addOrUpdateCart(String username, Long restaurantId, Long dishId, Integer quantity);
+    CartResponse addOrUpdateCart(
+            String username,
+            Long restaurantId,
+            ItemType itemType,
+            Long itemId,
+            Integer quantity
+    );
+
+    default CartResponse updateCart(String username, Long cartId, Long dishId, Integer quantity) {
+        return updateCart(username, cartId, ItemType.DISH, dishId, quantity);
+    }
+
+    default CartResponse addOrUpdateCart(String username, Long restaurantId, Long dishId, Integer quantity) {
+        return addOrUpdateCart(username, restaurantId, ItemType.DISH, dishId, quantity);
+    }
 
     void deleteCartItem(Long cartId, Long cartItemId);
 

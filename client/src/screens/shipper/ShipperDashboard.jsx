@@ -626,7 +626,8 @@ export default function ShipperDashboard() {
     orderFoodFee > 0
       ? orderFoodFee
       : (activeOrder?.orderDetails || []).reduce((sum, item) => {
-          const price = item.dish?.price || item.price || 0;
+          const orderableItem = item.combo || item.dish || {};
+          const price = item.unitPrice || orderableItem.price || item.price || 0;
           return sum + Number(price) * (item.quantity || 1);
         }, 0);
   const totalCodAmount = isCod ? computedFoodFee + deliveryFee : 0;
@@ -860,7 +861,7 @@ export default function ShipperDashboard() {
                       <span className="delivery-dishes-list">
                         {activeOrder.orderDetails.map((item, idx) => (
                           <span key={item.id || idx}>
-                            {item.dishName || item.dish?.name || "Món ăn"} ×
+                            {item.combo?.name || item.dishName || item.dish?.name || "Món ăn"} ×
                             {item.quantity}
                             {idx < activeOrder.orderDetails.length - 1
                               ? ", "
