@@ -49,6 +49,10 @@ export default function Home() {
   
   const [dealDishes, setDealDishes] = useState([]);
   const [bestSellerDishes, setBestSellerDishes] = useState([]);
+  const [loadingDealDishes, setLoadingDealDishes] = useState(true);
+  const [loadingBestSellerDishes, setLoadingBestSellerDishes] = useState(true);
+  const [dealDishesError, setDealDishesError] = useState(false);
+  const [bestSellerDishesError, setBestSellerDishesError] = useState(false);
 
   
   const [searchKeyword, setSearchKeyword] = useState("");
@@ -64,6 +68,8 @@ export default function Home() {
 
   
   const loadDealDish = async () => {
+    setLoadingDealDishes(true);
+    setDealDishesError(false);
     try {
       const response = await authApis.get(DISH_ENDPOINTS.DISHES, {
         params: {
@@ -78,11 +84,17 @@ export default function Home() {
       });
       setDealDishes(response?.data?.content || response?.content || []);
     } catch (error) {
-      console.error(error?.response?.data?.error);
+      console.error("Lỗi khi tải món đang giảm giá:", error);
+      setDealDishes([]);
+      setDealDishesError(true);
+    } finally {
+      setLoadingDealDishes(false);
     }
   };
 
   const loadBestSellerDishes = async () => {
+    setLoadingBestSellerDishes(true);
+    setBestSellerDishesError(false);
     try {
       const response = await authApis.get(DISH_ENDPOINTS.DISHES, {
         params: {
@@ -96,7 +108,11 @@ export default function Home() {
       });
       setBestSellerDishes(response?.data?.content || response?.content || []);
     } catch (error) {
-      console.error(error?.response?.data?.error);
+      console.error("Lỗi khi tải món bán chạy:", error);
+      setBestSellerDishes([]);
+      setBestSellerDishesError(true);
+    } finally {
+      setLoadingBestSellerDishes(false);
     }
   };
 
@@ -228,6 +244,12 @@ export default function Home() {
       id: "deals",
       icon: FireIcon,
       dishes: dealDishes,
+      isLoading: loadingDealDishes,
+      hasError: dealDishesError,
+      emptyTitle: "Chưa có món đang giảm giá",
+      emptyMessage: "Các ưu đãi mới sẽ được cập nhật tại đây.",
+      loadingMessage: "Đang tải món đang giảm giá...",
+      onRetry: loadDealDish,
       viewAllPath: "/dishes?filter=deals",
     },
     {
@@ -236,6 +258,12 @@ export default function Home() {
       id: "best-seller",
       icon: StarIcon,
       dishes: bestSellerDishes,
+      isLoading: loadingBestSellerDishes,
+      hasError: bestSellerDishesError,
+      emptyTitle: "Chưa có dữ liệu món bán chạy",
+      emptyMessage: "Các món được đặt nhiều sẽ xuất hiện tại đây.",
+      loadingMessage: "Đang tải món bán chạy...",
+      onRetry: loadBestSellerDishes,
       viewAllPath: "/dishes?filter=best-seller",
     },
   ];
@@ -663,6 +691,12 @@ export default function Home() {
             sectionId={dishSection.id}
             icon={dishSection.icon}
             dishes={dishSection.dishes}
+            isLoading={dishSection.isLoading}
+            hasError={dishSection.hasError}
+            emptyTitle={dishSection.emptyTitle}
+            emptyMessage={dishSection.emptyMessage}
+            loadingMessage={dishSection.loadingMessage}
+            onRetry={dishSection.onRetry}
             viewAllPath={dishSection.viewAllPath}
           />
         ))}

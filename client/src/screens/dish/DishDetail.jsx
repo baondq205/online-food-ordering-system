@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Container, Image } from "react-bootstrap";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import {
   PlusIcon,
   MinusIcon,
@@ -15,11 +15,14 @@ import FavoriteButton from "../../components/dish/FavoriteButton";
 import OptionModal from "../../components/restaurant/OptionModal";
 import { useCart } from "../../contexts/CartContext";
 import { useMyUser } from "../../contexts/MyUserContext";
+import { useConfirm } from "../../contexts/ConfirmContext";
 
 function DishDetail() {
   const { restaurantId, id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useMyUser();
+  const showConfirm = useConfirm();
   const { carts, addToCart } = useCart();
 
   const [dish, setDish] = useState({});
@@ -27,6 +30,22 @@ function DishDetail() {
   const [reviews, setReviews] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [isUpdatingCart, setIsUpdatingCart] = useState(false);
+
+  const promptLogin = async () => {
+    setShowModal(false);
+
+    const shouldLogin = await showConfirm({
+      title: "Bạn chưa đăng nhập",
+      message: "Vui lòng đăng nhập để thêm món vào giỏ hàng.",
+      confirmText: "Đăng nhập",
+      cancelText: "Để sau",
+      variant: "primary",
+    });
+
+    if (shouldLogin) {
+      navigate("/login", { state: { from: location.pathname } });
+    }
+  };
 
   const effectiveRestaurantId = restaurantId || dish?.category?.restaurantId;
 
@@ -88,7 +107,7 @@ function DishDetail() {
   const handleIncrease = async () => {
     if (!effectiveRestaurantId || !dish?.id || isUpdatingCart) return;
     if (!user) {
-      navigate("/login");
+      await promptLogin();
       return;
     }
     if (cartQuantity === 0) {
@@ -103,21 +122,25 @@ function DishDetail() {
     }
   };
 
-  const handleOpenOptionModal = () => {
+  const handleOpenOptionModal = async () => {
     if (!user) {
-      navigate("/login");
+      await promptLogin();
       return;
     }
     setShowModal(true);
   };
 
   const handleConfirmAddToCart = async (selectedDish, addQuantity) => {
-    if (!effectiveRestaurantId || !dish?.id) return;
+    if (!effectiveRestaurantId || !selectedDish?.id) return;
+    if (!user) {
+      await promptLogin();
+      return;
+    }
     setIsUpdatingCart(true);
     try {
       await addToCart(
         effectiveRestaurantId,
-        dish.id,
+        selectedDish.id,
         cartQuantity + addQuantity,
       );
       setShowModal(false);

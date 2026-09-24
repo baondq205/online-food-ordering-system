@@ -60,11 +60,6 @@ const normalizeOrder = (order) => ({
 
 const ORDER_COLUMNS = [
   {
-    key: "id",
-    label: "Mã đơn",
-    render: (value) => <strong className="mono">{value}</strong>,
-  },
-  {
     key: "customer",
     label: "Khách hàng",
     render: (value, order) => (
@@ -221,7 +216,7 @@ function OrderManagement() {
       <DetailDrawer
         show={Boolean(selectedOrder)}
         onHide={() => setSelectedOrder(null)}
-        title={`Đơn ${selectedOrder?.id ?? ""}`}
+        title="Chi tiết đơn hàng"
       >
         <OrderSummary order={selectedOrder} />
       </DetailDrawer>

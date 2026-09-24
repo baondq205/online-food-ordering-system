@@ -15,12 +15,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import "./style/RestaurantDishes.css";
 import OptionModal from "../../components/restaurant/OptionModal";
 import { useCart } from "../../contexts/CartContext";
+import { useMyUser } from "../../contexts/MyUserContext";
+import { useConfirm } from "../../contexts/ConfirmContext";
 
 function RestaurantDishes() {
   const { id } = useParams();
   const location = useLocation();
   const targetCategoryId = location.state?.categoryId;
 
+  const { user } = useMyUser();
+  const showConfirm = useConfirm();
   const { carts, addToCart } = useCart();
   const currentCart = useMemo(
     () => carts.find((c) => String(c.restaurantId) === String(id)),
@@ -42,6 +46,27 @@ function RestaurantDishes() {
   const [showModal, setShowModal] = useState(false);
   const navigate = useNavigate();
 
+  const requireLogin = async () => {
+    if (user) return false;
+
+    setShowModal(false);
+    setSelectedDish(null);
+
+    const shouldLogin = await showConfirm({
+      title: "Bạn chưa đăng nhập",
+      message: "Vui lòng đăng nhập để thêm món vào giỏ hàng.",
+      confirmText: "Đăng nhập",
+      cancelText: "Để sau",
+      variant: "primary",
+    });
+
+    if (shouldLogin) {
+      navigate("/login", { state: { from: location.pathname } });
+    }
+
+    return true;
+  };
+
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [id]);
@@ -56,6 +81,8 @@ function RestaurantDishes() {
   };
 
   const handleQuantityChange = async (newQuantity, dish) => {
+    if (await requireLogin()) return;
+
     const currentQuantity = getCartQuantity(dish.id);
     if (currentQuantity === 0 && newQuantity > 0) {
       setSelectedDish(dish);
@@ -66,6 +93,8 @@ function RestaurantDishes() {
   };
 
   const handleConfirmAddToCart = async (dish, quantity) => {
+    if (await requireLogin()) return;
+
     const currentQuantity = getCartQuantity(dish.id);
     await addToCart(id, dish.id, currentQuantity + quantity);
     setShowModal(false);
@@ -73,6 +102,8 @@ function RestaurantDishes() {
   };
 
   const handleComboQuantityChange = async (newQuantity, combo) => {
+    if (await requireLogin()) return;
+
     await addToCart(id, combo.id, newQuantity, "COMBO");
   };
 

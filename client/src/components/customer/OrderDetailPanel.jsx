@@ -101,7 +101,7 @@ function OrderDetailPanel({
         <div>
           <div className="d-flex align-items-center gap-2 mb-1">
             <ReceiptIcon size={22} weight="bold" className="text-success" />
-            <h5 className="fw-bold text-dark mb-0">Chi tiết đơn #{order.id}</h5>
+            <h5 className="fw-bold text-dark mb-0">Chi tiết đơn hàng</h5>
           </div>
           <div className="text-muted small d-flex align-items-center gap-1">
             <CalendarBlankIcon size={14} />
@@ -126,7 +126,7 @@ function OrderDetailPanel({
       </div>
 
      
-      {!isCancelled ? (
+      {!isCancelled && (
         <div className="order-stepper-box bg-light rounded-3 p-3 mb-3 border">
           <div className="d-flex justify-content-between position-relative">
             <div
@@ -182,11 +182,6 @@ function OrderDetailPanel({
               );
             })}
           </div>
-        </div>
-      ) : (
-        <div className="p-3 mb-3 rounded-3 bg-danger-subtle border border-danger-subtle text-danger d-flex align-items-center gap-2 small">
-          <XCircleIcon size={20} weight="fill" />
-          <span>Đơn hàng đã được hủy bỏ thành công.</span>
         </div>
       )}
 

@@ -232,7 +232,7 @@ export default function OrderManagement() {
         params: { status: newStatus },
       });
 
-      showToast(`Đã chuyển đơn hàng #${orderId} sang "Đang chuẩn bị"`, "success");
+      showToast('Đã chuyển đơn hàng sang "Đang chuẩn bị"', "success");
       await Promise.all([loadOrders(), loadOrderSummary()]);
     } catch (error) {
       console.error("Lỗi cập nhật trạng thái đơn hàng:", error);
@@ -258,11 +258,6 @@ export default function OrderManagement() {
 
   const columns = useMemo(
     () => [
-      {
-        key: "id",
-        label: "Mã đơn",
-        render: (value) => <strong className="order-code-badge">#{value}</strong>,
-      },
       {
         key: "customerName",
         label: "Khách hàng",
@@ -434,7 +429,7 @@ export default function OrderManagement() {
             <SearchInput
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Tìm theo mã đơn...."
+              placeholder="Tìm theo tên khách hàng..."
             />
             <SelectFilter
               value={statusFilter}
@@ -472,7 +467,7 @@ export default function OrderManagement() {
       <DetailDrawer
         show={showDrawer}
         onHide={handleCloseDrawer}
-        title={`Chi tiết đơn hàng #${selectedOrder?.id || ""}`}
+        title="Chi tiết đơn hàng"
       >
         {selectedOrder && (
           <div className="d-flex flex-column gap-3">

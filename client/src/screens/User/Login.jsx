@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { Eye, EyeIcon, EyeSlash, EyeSlashIcon } from "@phosphor-icons/react";
 import { Alert, Button, Form, Image, Spinner } from "react-bootstrap";
 import Cookies from "js-cookie";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -91,13 +91,13 @@ function Login() {
         >
           <Form.Group className="mb-3" controlId="username">
             <Form.Label className="form-label">
-              Tên đăng nhập / Email
+              Tên đăng nhập
             </Form.Label>
             <Form.Control
               name="username"
               type="text"
               autoComplete="username"
-              placeholder="Nhập tên đăng nhập hoặc email"
+              placeholder="Nhập tên đăng nhập"
               disabled={isSubmitting}
               required
               className="custom-input"
@@ -126,27 +126,13 @@ function Login() {
                 tabIndex={-1}
               >
                 {showPassword ? (
-                  <EyeSlash size={20} weight="regular" aria-hidden="true" />
+                  <EyeSlashIcon size={20} weight="regular" aria-hidden="true" />
                 ) : (
-                  <Eye size={20} weight="regular" aria-hidden="true" />
+                  <EyeIcon size={20} weight="regular" aria-hidden="true" />
                 )}
               </button>
             </div>
           </Form.Group>
-
-          <div className="d-flex align-items-center justify-content-between mb-4 remember-forgot-row">
-            <Form.Check
-              id="remember"
-              name="remember"
-              type="checkbox"
-              label="Ghi nhớ đăng nhập"
-              disabled={isSubmitting}
-              className="remember-checkbox"
-            />
-            <Link to="/forgot-password" className="forgot-password-link">
-              Quên mật khẩu?
-            </Link>
-          </div>
 
           {error && (
             <Alert className="form-error mb-3" variant="danger" role="alert">

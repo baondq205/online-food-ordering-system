@@ -32,6 +32,7 @@ import OrderChatModal from "../../components/chat/OrderChatModal";
 import ShipperRatingModal from "../../components/customer/ShipperRatingModal";
 import OrderDishRatingModal from "../../components/customer/OrderDishRatingModal";
 import { useMyUser } from "../../contexts/MyUserContext";
+import { useToast } from "../../contexts/ToastContext";
 import { authApis, ORDER_ENDPOINTS } from "../../configs/Apis";
 import "./style/OrderHistory.css";
 
@@ -92,6 +93,7 @@ const getStatusBadge = (status) => {
 
 function OrderHistory() {
   const navigate = useNavigate();
+  const showToast = useToast();
   const { user: currentUser } = useMyUser();
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -141,12 +143,10 @@ function OrderHistory() {
       setOrders(content);
       setTotalPages(pageData?.totalPages || 1);
 
-      if (selectedOrder) {
-        const updatedSelected = content.find((o) => o.id === selectedOrder.id);
-        if (updatedSelected) {
-          setSelectedOrder(updatedSelected);
-        }
-      }
+      setSelectedOrder((currentSelected) => {
+        if (!currentSelected) return null;
+        return content.find((order) => order.id === currentSelected.id) || null;
+      });
     } catch (error) {
       console.error("Lỗi tải danh sách đơn hàng:", error);
       setOrders([]);
@@ -167,12 +167,18 @@ function OrderHistory() {
 
   const handleConfirmCancel = async () => {
     if (!cancelModal.orderId) return;
+    const cancelledOrderId = cancelModal.orderId;
+
     try {
       setIsCancelling(true);
-      await authApis.put(ORDER_ENDPOINTS.CANCEL(cancelModal.orderId));
-      showToast("success", `Bạn đã hủy đơn hàng thành công!`);
+      await authApis.put(ORDER_ENDPOINTS.CANCEL(cancelledOrderId));
       setCancelModal({ show: false, orderId: null });
-      loadOrders();
+      setSelectedOrder((currentSelected) =>
+        currentSelected?.id === cancelledOrderId ? null : currentSelected,
+      );
+      setActionMessage(null);
+      showToast("Bạn đã hủy đơn hàng thành công!", "success", "Thông báo");
+      await loadOrders();
     } catch (error) {
       console.error("Lỗi khi hủy đơn hàng:", error);
       setActionMessage({
@@ -565,7 +571,7 @@ function OrderHistory() {
             <Offcanvas.Header closeButton closeLabel="Đóng chi tiết đơn hàng">
               <Offcanvas.Title id="order-detail-title" className="fs-6 fw-bold text-dark d-flex align-items-center gap-2">
                 <ReceiptIcon size={20} weight="bold" className="text-success" />
-                <span>Chi tiết đơn #{selectedOrder?.id}</span>
+                <span>Chi tiết đơn hàng</span>
               </Offcanvas.Title>
             </Offcanvas.Header>
             <Offcanvas.Body>

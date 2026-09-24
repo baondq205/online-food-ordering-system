@@ -38,6 +38,10 @@ export const CartProvider = ({ children }) => {
     quantity,
     itemType = "DISH",
   ) => {
+    if (!user) {
+      return { success: false, requiresLogin: true };
+    }
+
     try {
       const response = await authApis.post(CART_ENDPOINTS.CARTS, {
         restaurantId,

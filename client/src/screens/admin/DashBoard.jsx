@@ -25,11 +25,6 @@ import { formatVND } from "../../utils/formatUtils";
 export default function DashBoard() {
   const [range, setRange] = useState("7 ngày");
   const columns = [
-    {
-      key: "id",
-      label: "Mã đơn",
-      render: (v) => <strong className="mono">{v}</strong>,
-    },
     { key: "customer", label: "Khách hàng" },
     { key: "restaurant", label: "Nhà hàng" },
     { key: "total", label: "Tổng tiền", render: formatVND },

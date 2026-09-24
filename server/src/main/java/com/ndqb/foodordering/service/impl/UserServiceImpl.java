@@ -118,6 +118,9 @@ public class UserServiceImpl implements UserService {
         if (request.getPhone() != null) {
             user.setPhone(request.getPhone());
         }
+        if (request.getAddress() != null) {
+            user.setAddress(request.getAddress());
+        }
 
         User savedUser = userRepo.save(user);
         return userMapper.toResponse(savedUser);
