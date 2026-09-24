@@ -1,10 +1,25 @@
-import { Button, Col, Container, Row } from "react-bootstrap";
+import { Button, Col, Container, Row, Spinner } from "react-bootstrap";
+import { ForkKnifeIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 import DishCard from "./DishCard";
 import "./style/DishSection.css";
 
-function DishSection({ title, subTitle, sectionId, icon: Icon, dishes, viewAllPath }) {
+function DishSection({
+  title,
+  subTitle,
+  sectionId,
+  icon: Icon,
+  dishes,
+  viewAllPath,
+  isLoading = false,
+  hasError = false,
+  loadingMessage = "Đang tải danh sách món ăn...",
+  emptyTitle = "Chưa có món ăn",
+  emptyMessage = "Danh sách món ăn sẽ được cập nhật sớm.",
+  onRetry,
+}) {
   const navigate = useNavigate();
+  const hasDishes = Array.isArray(dishes) && dishes.length > 0;
 
   const handleViewAll = () => {
     if (viewAllPath) {
@@ -34,27 +49,55 @@ function DishSection({ title, subTitle, sectionId, icon: Icon, dishes, viewAllPa
             </div>
           </div>
 
-          <div>
-            <Button
-              className="dish-section-btn-all"
-              onClick={handleViewAll}
-            >
-              Xem tất cả
-            </Button>
-          </div>
+          {hasDishes && !isLoading && !hasError && (
+            <div>
+              <Button
+                className="dish-section-btn-all"
+                onClick={handleViewAll}
+              >
+                Xem tất cả
+              </Button>
+            </div>
+          )}
         </div>
 
-        <Row lg={4} md={3} sm={1} xs={1} className="g-2 g-md-4">
-          {dishes?.map((dish, index) => (
-            <Col key={dish?.id || index} className="d-flex">
-              <DishCard
-                dish={dish}
-                isClickable={true}
-                mobileHorizontal={true}
-              />
-            </Col>
-          ))}
-        </Row>
+        {isLoading ? (
+          <div className="dish-section-state dish-section-loading" role="status" aria-live="polite">
+            <Spinner animation="border" variant="success" />
+            <div className="dish-section-state-title">{loadingMessage}</div>
+          </div>
+        ) : hasError ? (
+          <div className="dish-section-state dish-section-error" role="alert">
+            <WarningCircleIcon size={42} weight="duotone" />
+            <div className="dish-section-state-title">Không thể tải danh sách món ăn</div>
+            <div className="dish-section-state-message">
+              Vui lòng kiểm tra kết nối và thử lại.
+            </div>
+            {onRetry && (
+              <Button variant="outline-success" size="sm" onClick={onRetry}>
+                Thử lại
+              </Button>
+            )}
+          </div>
+        ) : !hasDishes ? (
+          <div className="dish-section-state dish-section-empty">
+            <ForkKnifeIcon size={42} weight="duotone" />
+            <div className="dish-section-state-title">{emptyTitle}</div>
+            <div className="dish-section-state-message">{emptyMessage}</div>
+          </div>
+        ) : (
+          <Row lg={4} md={3} sm={1} xs={1} className="g-2 g-md-4">
+            {dishes.map((dish, index) => (
+              <Col key={dish?.id || index} className="d-flex">
+                <DishCard
+                  dish={dish}
+                  isClickable={true}
+                  mobileHorizontal={true}
+                />
+              </Col>
+            ))}
+          </Row>
+        )}
       </Container>
     </section>
   );

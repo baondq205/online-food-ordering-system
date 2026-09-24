@@ -177,9 +177,7 @@ export default function ShipperRatingModal({
         </div>
 
         <div className="rating-modal-title">Đánh giá tài xế</div>
-        <div className="rating-modal-sub">
-          {shipperName} · Đơn hàng #{orderId}
-        </div>
+        <div className="rating-modal-sub">{shipperName}</div>
       </div>
 
       <div className="rating-modal-body">

@@ -51,11 +51,6 @@ import "./style/ShipperDashboard.css";
 
 const TIMER_SECONDS = 30;
 
-const TOA_DO_DEMO = {
-  latitude: 10.762622,
-  longitude: 106.660172,
-}
-
 export default function ShipperDashboard() {
   const navigate = useNavigate();
   const { user: contextUser, dispatch } = useMyUser();
@@ -143,16 +138,16 @@ export default function ShipperDashboard() {
           id: ord.id,
           orderId: ord.id,
           restaurantId: ord.restaurantId,
-          restaurantName: ord.restaurantName || "Quán ăn đối tác",
-          restaurantAddress: ord.restaurantAddress || "Địa chỉ quán ăn",
+          restaurantName: ord.restaurantName || "Chưa cập nhật tên quán",
+          restaurantAddress: ord.restaurantAddress || "Chưa cập nhật địa chỉ quán",
           customerName: ord.customerName || "Khách hàng",
           customerPhone: ord.customerPhone || "",
-          customerAddress: ord.customerAddress || "Địa chỉ nhận hàng",
+          customerAddress: ord.customerAddress || "Chưa cập nhật địa chỉ giao hàng",
           status: ord.status,
-          fee: ord.deliveryFee || 25000,
-          deliveryFee: ord.deliveryFee || 25000,
+          fee: Number(ord.deliveryFee ?? 0),
+          deliveryFee: Number(ord.deliveryFee ?? 0),
           orderFee: ord.orderFee || 0,
-          paymentMethod: ord.paymentMethod || "COD",
+          paymentMethod: ord.paymentMethod || "",
           invoiceId: ord.invoiceId,
           orderDetails: ord.orderDetails || [],
         });
@@ -199,37 +194,45 @@ export default function ShipperDashboard() {
 
   const loadProfile = useCallback(async () => {
     try {
-      const userRes = await authApis.get(USER_ENDPOINTS.PROFILE);
-      const userData = userRes?.data || userRes;
+      const shipperRes = await authApis.get(SHIPPER_ENDPOINTS.ME);
+      const shipperData = shipperRes?.data || shipperRes;
+      const userData = shipperData?.user;
+
+      if (!userData?.id) {
+        throw new Error("Không tìm thấy thông tin tài xế hiện tại");
+      }
+
       setProfile(userData);
+      setShipperDetails(shipperData);
       setUserId(userData.id);
-      loadRatings(userData.id);
-      loadActiveOrder(userData.id);
-      loadIncome();
       setProfileForm({
         fullName: userData.fullName || "",
         email: userData.email || "",
         phone: userData.phone || "",
-        address: userData.address || "TP. Hồ Chí Minh",
+        address: userData.address || "",
       });
 
-      try {
-        const shipperRes = await authApis.get(SHIPPER_ENDPOINTS.ME);
-        const shipperResponse = shipperRes?.data || shipperRes;
-        if (shipperResponse) {
-          setShipperDetails(shipperResponse);
-          const shipperAverageRating = Number(shipperResponse.averageRating);
-          if (Number.isFinite(shipperAverageRating)) {
-            setRatingSummary((current) => ({
-              ...current,
-              averageRating: shipperAverageRating,
-            }));
-          }
-          const wasOnline = shipperResponse.status === "ONLINE";
-          setIsOnline(wasOnline);
-        }
-      } catch {}
-    } catch {}
+      const shipperAverageRating = Number(shipperData.averageRating);
+      if (Number.isFinite(shipperAverageRating)) {
+        setRatingSummary((current) => ({
+          ...current,
+          averageRating: shipperAverageRating,
+        }));
+      }
+      setIsOnline(shipperData.status === "ONLINE");
+
+      await Promise.all([
+        loadRatings(userData.id),
+        loadActiveOrder(userData.id),
+        loadIncome(),
+      ]);
+    } catch (error) {
+      console.error("Lỗi khi tải hồ sơ tài xế:", error);
+      setProfileMsg({
+        type: "error",
+        text: "Không thể tải thông tin tài xế. Vui lòng thử lại.",
+      });
+    }
   }, [loadRatings, loadActiveOrder, loadIncome]);
 
   useEffect(() => {
@@ -284,7 +287,7 @@ export default function ShipperDashboard() {
           orderId: body.orderId,
           message: body.message || "Đơn hàng mới trong khu vực của bạn",
         });
-        addActivity(`Nhận thông báo đơn #${body.orderId}`, "info");
+        addActivity("Nhận thông báo đơn hàng mới", "info");
       } else if (
         body.type === "ORDER_STATUS_UPDATED" ||
         body.type === "ORDER_UPDATED" ||
@@ -394,11 +397,11 @@ export default function ShipperDashboard() {
     setLoading(true);
     try {
       await authApis.post(ORDER_ENDPOINTS.SHIPPER_ACCEPT(orderId));
-      addActivity(`Đã nhận giao đơn #${orderId}`, "accept");
+      addActivity("Đã nhận giao đơn hàng", "accept");
 
       await loadActiveOrder(userId || profile?.id);
     } catch (e) {
-      addActivity(`Lỗi khi nhận đơn #${orderId}`, "error");
+      addActivity("Lỗi khi nhận đơn hàng", "error");
     } finally {
       setLoading(false);
     }
@@ -414,7 +417,7 @@ export default function ShipperDashboard() {
       setActiveOrder((prev) =>
         prev ? { ...prev, status: "DELIVERING" } : null,
       );
-      addActivity(`Bắt đầu đi giao đơn #${activeOrder.orderId}`, "accept");
+      addActivity("Bắt đầu đi giao đơn hàng", "accept");
     } catch (e) {
       alert(
         "Không thể cập nhật trạng thái đơn: " +
@@ -428,7 +431,7 @@ export default function ShipperDashboard() {
   const handleCompleteDelivery = async () => {
     if (!activeOrder?.orderId) return;
     const completedId = activeOrder.orderId;
-    const earnedFee = Number(activeOrder.fee) || 25000;
+    const earnedFee = Number(activeOrder.fee ?? 0);
     setLoading(true);
     try {
       await authApis.put(
@@ -441,7 +444,7 @@ export default function ShipperDashboard() {
         deliveries: s.deliveries + 1,
         earned: s.earned + earnedFee,
       }));
-      addActivity(`Đã hoàn tất giao đơn #${completedId} thành công`, "accept");
+      addActivity("Đã hoàn tất giao đơn hàng", "accept");
       if (userId) loadRatings(userId);
     } catch (e) {
       alert(
@@ -456,7 +459,7 @@ export default function ShipperDashboard() {
     setCodCollected(true);
     const codSum = isCod ? computedFoodFee + deliveryFee : 0;
     addActivity(
-      `Đã thu ${codSum.toLocaleString("vi-VN")}₫ tiền mặt (COD) đơn #${activeOrder?.orderId}`,
+      `Đã thu ${codSum.toLocaleString("vi-VN")}₫ tiền mặt (COD)`,
       "accept",
     );
     playNotificationSound();
@@ -475,8 +478,8 @@ export default function ShipperDashboard() {
       setStats((s) => ({ ...s, declined: s.declined + 1 }));
       addActivity(
         timeout
-          ? `Đơn #${orderId} tự động từ chối (hết 30s)`
-          : `Đã từ chối đơn #${orderId}`,
+          ? "Đơn hàng tự động từ chối (hết 30s)"
+          : "Đã từ chối đơn hàng",
         "decline",
       );
     } catch (_) {}
@@ -487,17 +490,21 @@ export default function ShipperDashboard() {
     setSavingProfile(true);
     try {
       if (profile?.id) {
-        await authApis.put(USER_ENDPOINTS.UPDATE(profile.id), {
+        const response = await authApis.put(USER_ENDPOINTS.UPDATE(profile.id), {
           fullName: profileForm.fullName,
           email: profileForm.email,
           phone: profileForm.phone,
+          address: profileForm.address,
         });
+        const savedProfile = response?.data || response;
 
-        const updatedProfile = { ...profile, ...profileForm };
+        const updatedProfile = savedProfile?.id
+          ? savedProfile
+          : { ...profile, ...profileForm };
         setProfile(updatedProfile);
 
         if (contextUser) {
-          const updatedUser = { ...contextUser, ...profileForm };
+          const updatedUser = { ...contextUser, ...updatedProfile };
           Cookies.set("user", JSON.stringify(updatedUser), { path: "/" });
           dispatch({ type: "LOGIN", payload: updatedUser });
         }
@@ -512,6 +519,7 @@ export default function ShipperDashboard() {
       setProfileMsg({
         type: "danger",
         text:
+          err?.customMessage ||
           err?.response?.data?.message ||
           "Cập nhật thất bại. Vui lòng thử lại!",
       });
@@ -609,18 +617,19 @@ export default function ShipperDashboard() {
       .toUpperCase();
   };
 
-  const displayName =
-    profile?.fullName || contextUser?.fullName || "Tài xế BUFU";
-  const displayUsername =
-    profile?.username || contextUser?.username || "shipper";
-  const displayPlate = shipperDetails?.vehicleNumber || "59-X1 999.99";
-  const displayCccd = shipperDetails?.identityCardNumber || "079090000123";
+  const displayUser = profile || shipperDetails?.user || contextUser;
+  const displayName = displayUser?.fullName || "Chưa cập nhật";
+  const displayUsername = displayUser?.username || "";
+  const displayPlate = shipperDetails?.plateNumber || "Chưa cập nhật";
+  const displayCccd = shipperDetails?.cccd || "";
+  const maskedCccd = displayCccd
+    ? `${displayCccd.slice(0, 3)}••••••${displayCccd.slice(-3)}`
+    : "Chưa cập nhật";
 
-  const isCod =
-    activeOrder?.paymentMethod === "COD" || !activeOrder?.paymentMethod;
+  const isCod = activeOrder?.paymentMethod === "COD";
   const orderFoodFee = Number(activeOrder?.orderFee || 0);
   const deliveryFee = Number(
-    activeOrder?.deliveryFee || activeOrder?.fee || 25000,
+    activeOrder?.deliveryFee ?? activeOrder?.fee ?? 0,
   );
   const computedFoodFee =
     orderFoodFee > 0
@@ -720,8 +729,8 @@ export default function ShipperDashboard() {
                 aria-label="Tùy chọn tài khoản"
               >
                 <UserAvatar
-                  key={contextUser?.avatar || displayName}
-                  user={contextUser}
+                  key={displayUser?.avatar || displayName}
+                  user={displayUser}
                   fallback={getInitials(displayName)}
                   className="user-avatar-circle"
                 />
@@ -741,7 +750,7 @@ export default function ShipperDashboard() {
                   <div className="dropdown-user-header">
                     <div className="dropdown-user-name">{displayName}</div>
                     <div className="dropdown-user-handle">
-                      @{displayUsername} · Xe {displayPlate}
+                      {displayUsername ? `@${displayUsername} · ` : ""}Xe {displayPlate}
                     </div>
                   </div>
                   <div style={{ padding: "4px 0" }}>
@@ -805,7 +814,7 @@ export default function ShipperDashboard() {
                       </div>
                       <div className="delivery-fee-badge">
                         Cước phí:{" "}
-                        {Number(activeOrder.fee || 25000).toLocaleString(
+                        {Number(activeOrder.fee ?? 0).toLocaleString(
                           "vi-VN",
                         )}
                         ₫
@@ -826,10 +835,10 @@ export default function ShipperDashboard() {
                       1. Lấy món tại quán ăn
                     </div>
                     <div className="route-info-name">
-                      {activeOrder.restaurantName || "Quán ăn đối tác"}
+                      {activeOrder.restaurantName || "Chưa cập nhật tên quán"}
                     </div>
                     <div className="route-info-addr">
-                      {activeOrder.restaurantAddress || "Địa chỉ quán ăn"}
+                      {activeOrder.restaurantAddress || "Chưa cập nhật địa chỉ quán"}
                     </div>
                   </div>
 
@@ -847,7 +856,7 @@ export default function ShipperDashboard() {
                         : ""}
                     </div>
                     <div className="route-info-addr">
-                      {activeOrder.customerAddress || "Địa chỉ giao tận nơi"}
+                      {activeOrder.customerAddress || "Chưa cập nhật địa chỉ giao hàng"}
                     </div>
                   </div>
                 </div>
@@ -1211,12 +1220,17 @@ export default function ShipperDashboard() {
           <>
             <div className="profile-hero-card">
               <div className="profile-identity-group">
-                <div className="hero-avatar-box">
-                  {getInitials(displayName)}
-                </div>
+                <UserAvatar
+                  key={displayUser?.avatar || displayName}
+                  user={displayUser}
+                  fallback={getInitials(displayName)}
+                  className="hero-avatar-box"
+                />
                 <div>
                   <div className="hero-name">{displayName}</div>
-                  <div className="hero-username">@{displayUsername}</div>
+                  {displayUsername && (
+                    <div className="hero-username">@{displayUsername}</div>
+                  )}
                   <div className="hero-tags-row">
                     <span className="hero-tag verified">
                       <ShieldCheckIcon size={14} weight="fill" />
@@ -1350,9 +1364,23 @@ export default function ShipperDashboard() {
                     <span className="field-label">
                       <MapPinIcon size={14} /> Khu vực hoạt động
                     </span>
-                    <div className="field-value">
-                      {profileForm.address || "TP. Hồ Chí Minh"}
-                    </div>
+                    {isEditingProfile ? (
+                      <input
+                        className="field-input"
+                        value={profileForm.address}
+                        onChange={(e) =>
+                          setProfileForm({
+                            ...profileForm,
+                            address: e.target.value,
+                          })
+                        }
+                        placeholder="Nhập khu vực hoạt động"
+                      />
+                    ) : (
+                      <div className="field-value">
+                        {profile?.address || "Chưa cập nhật"}
+                      </div>
+                    )}
                   </div>
 
                   {isEditingProfile && (
@@ -1410,21 +1438,23 @@ export default function ShipperDashboard() {
                       <div className="cccd-box">
                         <span className="field-value mono-num">
                           {showCccd
-                            ? displayCccd
-                            : `${displayCccd.slice(0, 3)}••••••${displayCccd.slice(-3)}`}
+                            ? displayCccd || "Chưa cập nhật"
+                            : maskedCccd}
                         </span>
-                        <button
-                          type="button"
-                          className="btn-icon-toggle"
-                          onClick={() => setShowCccd((prev) => !prev)}
-                          title={showCccd ? "Ẩn số CCCD" : "Xem đầy đủ"}
-                        >
-                          {showCccd ? (
-                            <EyeSlashIcon size={16} />
-                          ) : (
-                            <EyeIcon size={16} />
-                          )}
-                        </button>
+                        {displayCccd && (
+                          <button
+                            type="button"
+                            className="btn-icon-toggle"
+                            onClick={() => setShowCccd((prev) => !prev)}
+                            title={showCccd ? "Ẩn số CCCD" : "Xem đầy đủ"}
+                          >
+                            {showCccd ? (
+                              <EyeSlashIcon size={16} />
+                            ) : (
+                              <EyeIcon size={16} />
+                            )}
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -1433,7 +1463,7 @@ export default function ShipperDashboard() {
                         <CalendarBlankIcon size={14} /> Ngày tham gia
                       </span>
                       <div className="field-value mono-num">
-                        {profile?.createdAt || "01/01/2026"}
+                        {profile?.createdAt || "Chưa cập nhật"}
                       </div>
                     </div>
                   </div>
@@ -1482,9 +1512,7 @@ export default function ShipperDashboard() {
               </div>
               <div>
                 <div className="request-title">Đơn hàng mới!</div>
-                <div className="request-sub">
-                  Mã đơn · Thu nhập: 25.000₫
-                </div>
+                <div className="request-sub">Yêu cầu giao hàng mới</div>
               </div>
             </div>
 
@@ -1509,9 +1537,6 @@ export default function ShipperDashboard() {
               <div>
                 <div style={{ fontWeight: 700, marginBottom: 2 }}>
                   {pendingRequest.message}
-                </div>
-                <div style={{ fontSize: 12, color: "var(--sp-text-muted)" }}>
-                  Khoảng cách: ~1.2 km · Dự kiến lấy món: 5 phút
                 </div>
               </div>
             </div>

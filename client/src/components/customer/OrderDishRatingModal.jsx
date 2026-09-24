@@ -50,7 +50,6 @@ export default function OrderDishRatingModal({
   const [errorMsg, setErrorMsg] = useState("");
   const [reviewsMap, setReviewsMap] = useState({});
 
-  const orderId = order?.id;
   const orderDetails = (order?.orderDetails || []).filter(
     (detail) => detail.dish,
   );
@@ -273,9 +272,9 @@ export default function OrderDishRatingModal({
         <div className="dish-rating-modal-title">
           {view === "list" ? "Đánh giá món ăn" : "Viết nhận xét món ăn"}
         </div>
-        <div className="dish-rating-modal-sub">
-          Đơn hàng #{orderId} {order?.restaurantName ? `· ${order.restaurantName}` : ""}
-        </div>
+        {order?.restaurantName && (
+          <div className="dish-rating-modal-sub">{order.restaurantName}</div>
+        )}
       </div>
 
      

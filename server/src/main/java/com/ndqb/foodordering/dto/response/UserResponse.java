@@ -21,6 +21,7 @@ public class UserResponse {
     private String email;
     private String phone;
     private String avatar;
+    private String address;
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm:ss")
     private LocalDateTime createdAt;
     private Set<String> roles;

@@ -27,7 +27,7 @@ export default function CustomerOrderNotifications() {
       handledOrderIds.current.add(orderId);
 
       showToast(
-        `Đơn hàng #${orderId} đã được giao thành công. Hãy đánh giá tài xế.`,
+        "Đơn hàng đã được giao thành công. Hãy đánh giá tài xế.",
         "success",
         "Giao hàng hoàn tất",
       );

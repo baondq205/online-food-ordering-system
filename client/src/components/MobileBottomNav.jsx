@@ -92,7 +92,7 @@ function MobileBottomNav() {
           <div className="mobile-nav-icon-wrap">
             <WalletIcon size={22} weight="bold" />
           </div>
-          <span className="mobile-nav-label">Ví BUFU</span>
+          <span className="mobile-nav-label">Ví BF</span>
         </NavLink>
       </div>
     </nav>

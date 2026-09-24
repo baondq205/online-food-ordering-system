@@ -78,7 +78,7 @@ export default function MerchantLayout() {
           id: Date.now(),
           orderId: body.orderId,
           type: body.type,
-          title: `Đơn hàng mới #${body.orderId}`,
+          title: "Đơn hàng mới",
           message: body.message || "Bạn có một đơn hàng mới, chuẩn bị món ngay!",
           createdAt: new Date().toISOString(),
           isRead: false,

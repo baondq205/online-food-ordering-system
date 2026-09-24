@@ -209,9 +209,7 @@ export default function OrderChatModal({
       </div>
 
       <div className="chat-order-banner">
-        <span>
-          Đơn hàng: <strong>#{orderId}</strong>
-        </span>
+        <span>Trao đổi về đơn hàng</span>
         <span className="d-flex align-items-center gap-1 text-success">
           <CheckCircleIcon size={14} weight="fill" />
           {order?.status === "DELIVERING"
