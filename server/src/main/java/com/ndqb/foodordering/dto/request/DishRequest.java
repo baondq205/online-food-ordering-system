@@ -16,4 +16,5 @@ public class DishRequest {
     private String description;
     private BigDecimal price;
     private Long categoryId;
+    private Boolean isAvailable;
 }

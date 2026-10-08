@@ -156,6 +156,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         order.setStatus(OrderStatus.CANCELLED);
+
         return getOrderResponse(orderId, orderRepository.save(order));
     }
 
@@ -232,6 +233,11 @@ public class OrderServiceImpl implements OrderService {
             updateIncomeMerchant(order);
             updateIncomeShipper(order);
             updateQuantitySold(order.getOrderDetails());
+            Invoice invoice = invoiceService.getInvoiceByOrderId(orderId);
+            if (invoice.getPaymentMethod().equals(PaymentMethod.COD)) {
+                invoiceService.payInvoice(invoice.getId());
+            }
+
         }
 
         Order savedOrder = orderRepository.save(order);
@@ -277,7 +283,6 @@ public class OrderServiceImpl implements OrderService {
         invoiceRepository.findByOrderId(orderId).ifPresent(invoice -> {
             response.setInvoiceId(invoice.getId());
             response.setPaymentMethod(invoice.getPaymentMethod());
-            // Older orders have no checkout snapshot; the invoice preserves the charged total.
             if (response.getOrderFee() == null && invoice.getAmount() != null) {
                 response.setOrderFee(invoice.getAmount().subtract(savedOrder.getDeliveryFee()));
             }
@@ -359,5 +364,7 @@ public class OrderServiceImpl implements OrderService {
         }
         return orderItemStrategyRegistry.get(itemType);
     }
+
+
 
 }

@@ -36,7 +36,7 @@ export default function OrderDeliveryMap({ order }) {
     };
   }, [order?.id]);
 
-  const current = tracking?.id === order.id ? { ...order, ...tracking } : order;
+  const current = String(tracking?.id) === String(order.id) ? { ...order, ...tracking } : order;
   const locationFresh = !error && current.shipperLocationUpdatedAt;
   return (
     <div>
@@ -48,7 +48,7 @@ export default function OrderDeliveryMap({ order }) {
         restaurantAddress={current.restaurantAddress}
         customerCoord={toCoordinate(current.deliveryLatitude, current.deliveryLongitude)}
         customerName={current.customerName}
-        customerAddress={current.deliveryAddress}
+        customerAddress={current.deliveryAddress || current.customerAddress}
         shipperCoord={locationFresh ? toCoordinate(current.shipperLatitude, current.shipperLongitude) : null}
         shipperName={current.shipperName}
         hasShipper={Boolean(current.shipperId)}

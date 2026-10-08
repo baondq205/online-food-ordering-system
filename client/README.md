@@ -1,3 +1,18 @@
+# Online Food Ordering System - Client
+
+## Environment variables
+
+Create `client/.env.local` and add a public Mapbox token:
+
+```env
+VITE_MAPBOX_ACCESS_TOKEN=pk.your_public_mapbox_token
+# Optional; defaults to Mapbox Streets v12
+VITE_MAPBOX_STYLE_URL=mapbox://styles/mapbox/streets-v12
+```
+
+Only use a public, URL-restricted token (`pk...`) in the client. Keep the backend
+`MAPBOX_ACCESS_TOKEN` separate and never expose a secret token through a `VITE_` variable.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

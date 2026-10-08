@@ -22,7 +22,7 @@ public class PaymentTransaction {
     private Long id;
 
     @Column(name = "txn_ref", nullable = false, unique = true, length = 64)
-    private String txnRef; // truyền cho vnp_TxnRef
+    private String txnRef;
 
     @Column(nullable = false, length = 20)
     private String provider = "VNPAY";

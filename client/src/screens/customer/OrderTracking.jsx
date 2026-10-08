@@ -69,6 +69,7 @@ export default function OrderTracking() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
   const [chatOrder, setChatOrder] = useState(null);
+  const [hasUnreadChat, setHasUnreadChat] = useState(false);
   const [completionNotice, setCompletionNotice] = useState(false);
   const [phoneCallModal, setPhoneCallModal] = useState(false);
 
@@ -78,6 +79,14 @@ export default function OrderTracking() {
   
   const handleWebSocketMessage = useCallback((topic, message) => {
     if (!message) return;
+
+    if (topic?.endsWith("/chat")) {
+      if (!chatOrder && message.senderRole !== "CUSTOMER") {
+        setHasUnreadChat(true);
+      }
+      return;
+    }
+
     const completed = message.order?.status === "COMPLETED" ||
       (message.type === "ORDER_STATUS_UPDATED" && message.status === "COMPLETED");
 
@@ -96,11 +105,13 @@ export default function OrderTracking() {
         setRefreshKey((k) => k + 1);
       }
     }
-  }, []);
+  }, [chatOrder]);
 
   const orderId = order?.id || (id && id !== "demo" ? id : null);
-  const wsTopic = orderId ? `/topic/order/${orderId}` : null;
-  useWebSocket(wsTopic ? [wsTopic] : [], handleWebSocketMessage, Boolean(wsTopic));
+  const wsTopics = orderId
+    ? [`/topic/order/${orderId}`, `/topic/order/${orderId}/chat`]
+    : [];
+  useWebSocket(wsTopics, handleWebSocketMessage, Boolean(orderId));
 
   
   useEffect(() => {
@@ -411,11 +422,16 @@ export default function OrderTracking() {
                 <div className="d-flex gap-2">
                   <Button
                     variant="primary"
-                    className="flex-grow-1 rounded-pill py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-1.5 shadow-xs"
-                    onClick={() => setChatOrder(currentOrder)}
+                    className="position-relative flex-grow-1 rounded-pill py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-1.5 shadow-xs"
+                    aria-label={hasUnreadChat ? "Nhắn tin, có tin nhắn mới" : "Nhắn tin"}
+                    onClick={() => {
+                      setHasUnreadChat(false);
+                      setChatOrder(currentOrder);
+                    }}
                   >
                     <ChatCircleDotsIcon size={18} weight="fill" />
                     <span>Nhắn tin</span>
+                    {hasUnreadChat && <span className="chat-unread-dot" aria-hidden="true" />}
                   </Button>
                 </div>
               </Card>

@@ -65,7 +65,6 @@ public class ChatMessageServiceImpl implements ChatMessageService {
         ChatMessage saved = chatMessageRepository.save(chatMessage);
         ChatMessageResponse response = toResponse(saved, order);
 
-        // Broadcast thời gian thực qua WebSocket đến tất cả người theo dõi đơn hàng
         try {
             messagingTemplate.convertAndSend("/topic/order/" + orderId + "/chat", response);
         } catch (Exception e) {

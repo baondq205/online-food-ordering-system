@@ -53,7 +53,6 @@ public class Order {
     @Column(name = "delivery_fee", nullable = false)
     private BigDecimal deliveryFee;
 
-    // Food total after voucher discount, captured at checkout.
     @Column(name = "order_fee", precision = 38, scale = 2)
     private BigDecimal orderFee;
 

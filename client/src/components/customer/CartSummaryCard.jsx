@@ -47,10 +47,10 @@ function CartSummaryCard({
     authApis.get(CUSTOMER_ENDPOINTS.VOUCHERS(user.id))
       .then((response) => {
         if (!active) return;
-        const savedVouchers = Array.isArray(response?.data) ? response.data : [];
+        const availableVouchers = Array.isArray(response?.data) ? response.data : [];
         setVoucherResult({
           scope: voucherScope,
-          vouchers: savedVouchers.filter((entry) => !entry.usedAt && entry.voucher?.id != null)
+          vouchers: availableVouchers.filter((entry) => !entry.usedAt && entry.voucher?.id != null)
             .map((entry) => entry.voucher),
           error: "",
         });
@@ -368,7 +368,7 @@ function CartSummaryCard({
           ) : selectedVoucher ? null : selectedVoucherOption?.reason ? (
             <div className="text-warning">Voucher đã chọn không còn phù hợp: {selectedVoucherOption.reason}. Vui lòng chọn lại.</div>
           ) : !vouchersLoading && !vouchers.length ? (
-            <div className="text-muted">Bạn chưa có voucher đã lưu.</div>
+            <div className="text-muted">Hiện chưa có voucher nào.</div>
           ) : (
             <div className="text-muted">Chọn một voucher phù hợp với quán và giá trị đơn hàng.</div>
           )}

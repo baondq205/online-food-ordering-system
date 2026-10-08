@@ -101,6 +101,10 @@ public class DishServiceImpl implements DishService {
         if (request.getPrice() != null) {
             dish.setPrice(request.getPrice());
         }
+
+        if (request.getIsAvailable() != null) {
+            dish.setIsAvailable(request.getIsAvailable());
+        }
         if (request.getCategoryId() != null &&
                 !request.getCategoryId().equals(dish.getCategory().getId())) {
             MenuCategory cate = menuCategoryService.getCategoryById(request.getCategoryId());

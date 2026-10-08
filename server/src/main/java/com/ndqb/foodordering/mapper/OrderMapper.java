@@ -49,17 +49,29 @@ public interface OrderMapper {
 
     @AfterMapping
     default void mapRestaurant(Order order, @MappingTarget OrderResponse response) {
-        if (order.getOrderDetails() != null && !order.getOrderDetails().isEmpty()) {
-            OrderDetail firstDetail = order.getOrderDetails().get(0);
-            if (firstDetail.getDish() != null && firstDetail.getDish().getCategory() != null) {
-                Restaurant res = firstDetail.getDish().getCategory().getRestaurant();
-                if (res != null) {
-                    response.setRestaurantId(res.getId());
-                    response.setRestaurantName(res.getName());
-                    response.setRestaurantAddress(res.getAddress());
-                    response.setRestaurantLatitude(res.getLatitude());
-                    response.setRestaurantLongitude(res.getLongitude());
-                }
+        if (order.getOrderDetails() == null) {
+            return;
+        }
+
+        for (OrderDetail detail : order.getOrderDetails()) {
+            if (detail == null) {
+                continue;
+            }
+
+            Restaurant restaurant = null;
+            if (detail.getDish() != null && detail.getDish().getCategory() != null) {
+                restaurant = detail.getDish().getCategory().getRestaurant();
+            } else if (detail.getCombo() != null) {
+                restaurant = detail.getCombo().getRestaurant();
+            }
+
+            if (restaurant != null) {
+                response.setRestaurantId(restaurant.getId());
+                response.setRestaurantName(restaurant.getName());
+                response.setRestaurantAddress(restaurant.getAddress());
+                response.setRestaurantLatitude(restaurant.getLatitude());
+                response.setRestaurantLongitude(restaurant.getLongitude());
+                return;
             }
         }
     }

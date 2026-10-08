@@ -1,9 +1,7 @@
--- Nullable snapshots preserve the distinction between legacy orders and new orders without a voucher.
 ALTER TABLE customer_orders ADD COLUMN IF NOT EXISTS voucher_id BIGINT;
 ALTER TABLE customer_orders ADD COLUMN IF NOT EXISTS order_fee NUMERIC(38,2);
 ALTER TABLE customer_orders ADD COLUMN IF NOT EXISTS discount_amount NUMERIC(38,2);
 
--- Hibernate may already have created the voucher relation on existing installations.
 DO $$
 BEGIN
     IF NOT EXISTS (

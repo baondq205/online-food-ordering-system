@@ -1543,8 +1543,8 @@ export default function VoucherManagement() {
                           className="flex-shrink-0 text-info"
                         />
                         <div>
-                          Voucher sẽ được hiển thị cho khách hàng lưu và sử dụng
-                          trong suốt thời gian hiệu lực.
+                          Voucher sẽ tự động có trong danh sách của mọi khách hàng
+                          và có thể sử dụng trong suốt thời gian hiệu lực.
                         </div>
                       </div>
                     </Alert>

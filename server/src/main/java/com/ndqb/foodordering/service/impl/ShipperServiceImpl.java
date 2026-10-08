@@ -1,6 +1,7 @@
 package com.ndqb.foodordering.service.impl;
 
 import java.util.List;
+import java.util.Set;
 import com.ndqb.foodordering.dto.response.ShipperLocationResponse;
 import org.springframework.dao.DataAccessException;
 import java.math.BigDecimal;
@@ -115,7 +116,6 @@ public class ShipperServiceImpl implements ShipperService {
             Point point = positions.get(0);
             return new ShipperLocationResponse(point.getY(), point.getX(), updatedAt.longValue());
         } catch (DataAccessException unavailable) {
-            // A temporary GPS-store outage must not hide restaurant/order information.
             return null;
         }
     }
@@ -193,6 +193,37 @@ public class ShipperServiceImpl implements ShipperService {
         }
         ShipperResponse response = new ShipperResponse();
         response.setUser(userService.getUserByUsername(username));
+        return response;
+    }
+
+    @Override
+    @Transactional
+    public ShipperResponse updateAvatar(String username, MultipartFile avatar) {
+        if (avatar == null || avatar.isEmpty()) {
+            throw new IllegalArgumentException("Vui lòng chọn ảnh đại diện");
+        }
+
+        String contentType = avatar.getContentType();
+        Set<String> allowedTypes = Set.of("image/jpeg", "image/png", "image/webp");
+        if (contentType == null || !allowedTypes.contains(contentType.toLowerCase())) {
+            throw new IllegalArgumentException("Ảnh đại diện phải có định dạng JPG, PNG hoặc WebP");
+        }
+        if (avatar.getSize() > 5L * 1024 * 1024) {
+            throw new IllegalArgumentException("Ảnh đại diện không được vượt quá 5 MB");
+        }
+
+        User user = userService.getUserEntityByUsername(username);
+        Shipper shipper = shipperRepository.findById(user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Tài xế không tồn tại"));
+        try {
+            user.setAvatar(cloudinaryService.upLoadImage(avatar));
+        } catch (Exception exception) {
+            throw new RuntimeException("Không thể tải ảnh đại diện", exception);
+        }
+
+        ShipperResponse response = shipperMapper.toResponse(shipper);
+        Double avg = shipperRatingRepository.getAverageRatingByShipperId(shipper.getId());
+        response.setAverageRating(avg == null ? null : Math.round(avg * 10.0) / 10.0);
         return response;
     }
 

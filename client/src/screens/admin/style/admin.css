@@ -1302,6 +1302,58 @@
   font-size: 13px;
 }
 
+.shipper-identity-cell,
+.shipper-profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.shipper-identity-cell {
+  min-width: 190px;
+}
+
+.shipper-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  overflow: hidden;
+  color: #166534;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.shipper-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.shipper-avatar--large {
+  width: 72px;
+  height: 72px;
+  flex-basis: 72px;
+  font-size: 20px;
+}
+
+.shipper-profile-summary {
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid var(--admin-line, #e2e8f0);
+  border-radius: 12px;
+}
+
+.shipper-profile-summary strong {
+  font-size: 16px;
+}
+
 .table-action {
   text-align: right;
 }

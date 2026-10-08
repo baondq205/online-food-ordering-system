@@ -14,12 +14,16 @@ import com.ndqb.foodordering.repository.VoucherRepository;
 import com.ndqb.foodordering.service.CustomerService;
 import com.ndqb.foodordering.service.CustomerVoucherService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -32,18 +36,46 @@ public class CustomerVoucherImpl implements CustomerVoucherService {
     @Override
     @Transactional(readOnly = true)
     public List<CustomerVoucherResponse> getVouchersByCustomerId(Long customerId) {
-        customerService.getCustomerById(customerId);
-
-        return customerVoucherRepository.findByCustomerIdOrderBySavedAtDesc(customerId)
+        Customer customer = customerService.getCustomerById(customerId);
+        Map<Long, CustomerVoucher> historyByVoucherId = customerVoucherRepository
+                .findByCustomerIdOrderBySavedAtDesc(customerId)
                 .stream()
-                .map(customerVoucherMapper::toResponse)
+                .collect(Collectors.toMap(
+                        customerVoucher -> customerVoucher.getVoucher().getId(),
+                        Function.identity()
+                ));
+
+        return voucherRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"))
+                .stream()
+                .map(voucher -> {
+                    CustomerVoucher customerVoucher = historyByVoucherId.get(voucher.getId());
+                    if (customerVoucher == null) {
+                        customerVoucher = new CustomerVoucher();
+                        customerVoucher.setCustomer(customer);
+                        customerVoucher.setVoucher(voucher);
+                        customerVoucher.setSavedAt(
+                                voucher.getCreatedAt() != null
+                                        ? voucher.getCreatedAt()
+                                        : LocalDateTime.now()
+                        );
+                    }
+                    return customerVoucherMapper.toResponse(customerVoucher);
+                })
                 .toList();
     }
 
     @Override
     @Transactional
     public void updateVoucherHistory(Customer customer, Voucher voucher, BigDecimal discountAmount) {
-        CustomerVoucher customerVoucher = getByCustomerAndVoucher(customer,voucher);
+        CustomerVoucher customerVoucher = customerVoucherRepository
+                .findByCustomerAndVoucher(customer, voucher)
+                .orElseGet(() -> {
+                    CustomerVoucher history = new CustomerVoucher();
+                    history.setCustomer(customer);
+                    history.setVoucher(voucher);
+                    history.setSavedAt(LocalDateTime.now());
+                    return history;
+                });
 
         if (isVoucherHasBeenUsed(customerVoucher)) {
             throw new VoucherHasBeenUsedException("Bạn đã sử dụng voucher này rồi");
@@ -52,6 +84,8 @@ public class CustomerVoucherImpl implements CustomerVoucherService {
         customerVoucher.setUsedAt(LocalDateTime.now());
         customerVoucher.setDiscountAmount(discountAmount);
         customerVoucherRepository.save(customerVoucher);
+        voucher.setUsedCount((voucher.getUsedCount() == null ? 0 : voucher.getUsedCount()) + 1);
+        voucherRepository.save(voucher);
     }
 
     @Override

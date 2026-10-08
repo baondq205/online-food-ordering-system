@@ -186,21 +186,7 @@ function OrderDetailPanel({
       )}
 
       {!isCancelled && !isCompleted && (
-        <div className="mb-3 p-3 rounded-3 bg-success-subtle border border-success-subtle">
-          <div className="d-flex align-items-center justify-content-between mb-1.5">
-            <div className="d-flex align-items-center gap-1.5 fw-bold text-success small">
-              <MotorcycleIcon size={18} weight="fill" />
-              <span>Bản đồ lộ trình shipper</span>
-            </div>
-            {["CONFIRMED", "PREPARING", "PICKED_UP", "DELIVERING"].includes(order.status) && (
-              <span className="badge bg-success rounded-pill px-2 py-0.5" style={{ fontSize: "0.68rem" }}>
-                GPS
-              </span>
-            )}
-          </div>
-          <p className="text-muted small mb-2.5" style={{ fontSize: "0.78rem", lineHeight: "1.35" }}>
-            Vị trí nhà hàng, tài xế và đường đi được cập nhật tự động.
-          </p>
+        <div className="mb-3">
           <OrderDeliveryMap key={order.id} order={order} />
         </div>
       )}
@@ -209,6 +195,36 @@ function OrderDetailPanel({
         <div className="d-flex align-items-center justify-content-between mb-2">
           <span className="text-muted">Người đặt:</span>
           <strong className="text-dark">{order.customerName || "Khách hàng"}</strong>
+        </div>
+
+        <div className="mb-2 pb-2 border-bottom border-light-subtle">
+          <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
+            <span className="text-muted">Nhà hàng:</span>
+            <strong className="text-dark text-end">
+              {order.restaurantName || "Chưa cập nhật"}
+            </strong>
+          </div>
+          <div className="text-muted text-end" style={{ fontSize: "0.78rem" }}>
+            {order.restaurantAddress || "Chưa cập nhật địa chỉ quán"}
+          </div>
+        </div>
+
+        <div className="mb-2 pb-2 border-bottom border-light-subtle">
+          <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
+            <span className="text-muted">Nơi nhận:</span>
+            <strong className="text-dark text-end">
+              {order.deliveryAddress || order.customerAddress || "Chưa cập nhật"}
+            </strong>
+          </div>
+          {order.deliveryDistance != null && (
+            <div className="text-muted text-end" style={{ fontSize: "0.78rem" }}>
+              Khoảng cách giao hàng:{" "}
+              {Number(order.deliveryDistance).toLocaleString("vi-VN", {
+                maximumFractionDigits: 1,
+              })}{" "}
+              km
+            </div>
+          )}
         </div>
 
         {order.shipperName && (

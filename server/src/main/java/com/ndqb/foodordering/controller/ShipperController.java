@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/shippers")
@@ -53,10 +54,11 @@ public class ShipperController {
     }
 
     @PutMapping("/location")
-    public ApiResponse<Void> updateLocation(Principal principal, @Valid @RequestBody ShipperLocationRequest request) {
+    public ApiResponse<?> updateLocation(Principal principal, @Valid @RequestBody ShipperLocationRequest request) {
         UserResponse user = userService.getUserByUsername(principal.getName());
         shipperService.updateLocation(user.getId(), request.getLatitude(), request.getLongitude());
-        return ApiResponse.success("Cập nhật vị trí thành công", null);
+        return ApiResponse.success("Cập nhật vị trí thành công", Map.of("latitude", request.getLatitude(),
+                "longitude",request.getLongitude() ));
     }
 
     @PatchMapping("/status")
@@ -70,6 +72,13 @@ public class ShipperController {
     public ApiResponse<ShipperResponse> getMyProfile(Principal principal) {
         return ApiResponse.success("Lấy thông tin shipper thành công",
                 shipperService.getCurrentShipper(principal.getName()));
+    }
+
+    @PatchMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<ShipperResponse> updateMyAvatar(Principal principal,
+                                                       @RequestParam("avatar") MultipartFile avatar) {
+        return ApiResponse.success("Cập nhật ảnh đại diện thành công",
+                shipperService.updateAvatar(principal.getName(), avatar));
     }
 
     @GetMapping("/me/income")
