@@ -35,8 +35,8 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
     public VnPayUrlResponse createInvoicPayment(Long invoiceId, String username, String bankCode, HttpServletRequest request) {
         Invoice invoice = invoiceService.getInvoiceById(invoiceId);
 
-        if (invoice.getPaymentStatus() == PaymentStatus.PAID) {
-            throw new IllegalArgumentException("Hóa đơn đã được thanh toán");
+        if (invoice.getPaymentStatus() != PaymentStatus.UNPAID) {
+            throw new IllegalArgumentException("Hóa đơn không còn ở trạng thái chờ thanh toán");
         }
 
         PaymentTransaction payment = new PaymentTransaction();

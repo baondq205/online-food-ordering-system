@@ -63,8 +63,8 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional
     public InvoiceResponse changePaymentMethod(Long invoiceId, String paymentMethod) {
         Invoice invoice = this.getInvoiceById(invoiceId);
-        if (invoice.getPaymentStatus().equals(PaymentStatus.PAID)){
-            throw new IllegalArgumentException("Hóa đơn đã thanh toán không thể đổi phương thức");
+        if (!invoice.getPaymentStatus().equals(PaymentStatus.UNPAID)){
+            throw new IllegalArgumentException("Chỉ hóa đơn chưa thanh toán mới được đổi phương thức");
         }
         invoice.setPaymentMethod(PaymentMethod.valueOf(paymentMethod));
         return invoiceMapper.toResponse(invoice);
@@ -74,8 +74,8 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional
     public void payInvoice(Long invoiceId) {
         Invoice invoice = this.getInvoiceById(invoiceId);
-        if (invoice.getPaymentStatus().equals(PaymentStatus.PAID)){
-            throw new IllegalArgumentException("Hóa được đã thanh toán rồi");
+        if (!invoice.getPaymentStatus().equals(PaymentStatus.UNPAID)){
+            throw new IllegalArgumentException("Hóa đơn không còn ở trạng thái chờ thanh toán");
         }
         invoice.setPaymentStatus(PaymentStatus.PAID);
         invoice.setPaidAt(LocalDateTime.now());
@@ -83,8 +83,12 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     @Transactional
-    public void deleteInvoice(Long invoiceId) {
-        invoiceRepository.deleteById(invoiceId);
+    public void refundInvoice(Long invoiceId) {
+        Invoice invoice = this.getInvoiceById(invoiceId);
+        if (!invoice.getPaymentStatus().equals(PaymentStatus.PAID)) {
+            throw new IllegalArgumentException("Chỉ hóa đơn đã thanh toán mới có thể hoàn tiền");
+        }
+        invoice.setPaymentStatus(PaymentStatus.REFUNDED);
     }
 
     @Override

@@ -205,7 +205,7 @@ public class OrderServiceImpl implements OrderService {
         Wallet wallet = walletService.getWalletByUserId(customerId);
         walletTransactionService.createWalletTransaction(wallet.getId(), invoice.getAmount(),
                 TransactionType.TRANSFER_IN);
-        invoiceService.deleteInvoice(invoice.getId());
+        invoiceService.refundInvoice(invoice.getId());
     }
 
     private Boolean validateOrder(Long customerId, Order order) {

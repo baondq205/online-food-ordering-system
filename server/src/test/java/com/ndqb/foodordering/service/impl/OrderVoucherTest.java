@@ -7,6 +7,7 @@ import com.ndqb.foodordering.enums.DiscountType;
 import com.ndqb.foodordering.enums.OrderStatus;
 import com.ndqb.foodordering.enums.PaymentMethod;
 import com.ndqb.foodordering.enums.PaymentStatus;
+import com.ndqb.foodordering.enums.TransactionType;
 import com.ndqb.foodordering.enums.VoucherStatus;
 import com.ndqb.foodordering.mapper.OrderDetailMapper;
 import com.ndqb.foodordering.mapper.OrderMapper;
@@ -44,6 +45,8 @@ class OrderVoucherTest {
     private final RestaurantService restaurants = mock(RestaurantService.class);
     private final VoucherRepository vouchers = mock(VoucherRepository.class);
     private final CustomerVoucherService customerVouchers = mock(CustomerVoucherService.class);
+    private final WalletService wallets = mock(WalletService.class);
+    private final WalletTransactionService walletTransactions = mock(WalletTransactionService.class);
     private OrderServiceImpl service;
     private Order order;
     private Voucher voucher;
@@ -61,7 +64,7 @@ class OrderVoucherTest {
                 List.of(new DishOrderItemStrategy(mock(DishService.class)))
         );
         service = new OrderServiceImpl(orders, pricing, invoices, details, customers, carts, mapper,
-                null, null, voucherService, invoiceService, null, null, null, mapbox, restaurants,
+                null, null, voucherService, invoiceService, null, wallets, walletTransactions, mapbox, restaurants,
                 strategyRegistry);
 
         Customer customer = new Customer();
@@ -182,6 +185,28 @@ class OrderVoucherTest {
 
         assertThat(response.getStatus()).isEqualTo(OrderStatus.CANCELLED);
         assertVoucherTotals(response);
+    }
+
+    @Test
+    void paidCancellationRefundsWalletAndKeepsInvoiceHistory() {
+        savedVoucherOrder();
+        Invoice invoice = new Invoice();
+        invoice.setId(51L);
+        invoice.setAmount(new BigDecimal("95000"));
+        invoice.setPaymentStatus(PaymentStatus.PAID);
+        Wallet wallet = new Wallet();
+        wallet.setId(7L);
+        when(customers.getCustomerById(1L)).thenReturn(order.getCustomer());
+        when(invoiceService.getInvoiceByOrderId(10L)).thenReturn(invoice);
+        when(wallets.getWalletByUserId(1L)).thenReturn(wallet);
+        when(orders.save(order)).thenReturn(order);
+
+        OrderResponse response = service.cancelOrder(1L, 10L);
+
+        assertThat(response.getStatus()).isEqualTo(OrderStatus.CANCELLED);
+        verify(walletTransactions).createWalletTransaction(
+                7L, new BigDecimal("95000"), TransactionType.TRANSFER_IN);
+        verify(invoiceService).refundInvoice(51L);
     }
 
     private void savedVoucherOrder() {

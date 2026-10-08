@@ -19,7 +19,7 @@ public interface InvoiceService {
 
     void payInvoice(Long invoiceId);
 
-    void deleteInvoice(Long invoiceId);
+    void refundInvoice(Long invoiceId);
 
     BigDecimal calTotalRevenue(Map<String, String> params);
 }
