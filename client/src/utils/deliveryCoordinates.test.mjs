@@ -19,7 +19,7 @@ test("routes the driver to restaurant before pickup and to recipient after picku
   assert.deepEqual(getRouteEndpoints(restaurant, recipient, null, "CONFIRMED"), [restaurant, recipient]);
 });
 
-test("converts GeoJSON longitude/latitude into Leaflet latitude/longitude", () => {
+test("converts GeoJSON longitude/latitude into application latitude/longitude", () => {
   assert.deepEqual(getRouteCoordinates({ type: "LineString", coordinates: [[106.6, 10.7], [106.7, 10.8]] }), [[10.7, 106.6], [10.8, 106.7]]);
   assert.deepEqual(getRouteCoordinates(null), []);
   assert.deepEqual(getRouteCoordinates({ type: "LineString", coordinates: [null, [106, 10]] }), []);

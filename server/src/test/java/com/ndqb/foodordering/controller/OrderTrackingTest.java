@@ -35,6 +35,19 @@ class OrderTrackingTest {
         assertThat(order.getShipperLongitude()).isEqualTo(106.65);
     }
 
+    @Test void allowsAssignedShipperToViewTracking() {
+        OrderResponse order = setup(OrderStatus.DELIVERING);
+        UserResponse shipper = new UserResponse();
+        shipper.setId(20L);
+        when(users.getUserByUsername("shipper")).thenReturn(shipper);
+        when(shippers.getLocation(20L)).thenReturn(new ShipperLocationResponse(10.114214, 106.698590, 123L));
+
+        controller.getTracking(1L, () -> "shipper");
+
+        assertThat(order.getShipperLatitude()).isEqualTo(10.114214);
+        assertThat(order.getShipperLongitude()).isEqualTo(106.698590);
+    }
+
     @Test void deniesAnotherCustomerBeforeReadingGps() {
         setup(OrderStatus.CONFIRMED).setCustomerId(99L);
         assertThatThrownBy(() -> controller.getTracking(1L, () -> "customer"))

@@ -600,7 +600,7 @@ export default function MenuManagement() {
               size="md"
               icon={PackageIcon}
               onClick={() => setComboModal({ show: true, combo: null })}
-              className="menu-header-add-btn"
+              className="menu-header-add-btn menu-header-add-combo-btn"
             >
               Thêm combo
             </CustomButton>

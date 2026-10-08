@@ -187,7 +187,8 @@ public class VoucherServiceImpl implements VoucherService {
     }
 
     private void validateVoucher(Voucher voucher) {
-        if (voucher.getUsageLimit().compareTo(voucher.getUsedCount()) == 0) {
+        if (voucher.getUsedCount() != null
+                && voucher.getUsageLimit().compareTo(voucher.getUsedCount()) <= 0) {
             throw new VoucherUsageLimitExceededException("Voucher đã đạt số lượt sử dụng tối đa");
         }
 

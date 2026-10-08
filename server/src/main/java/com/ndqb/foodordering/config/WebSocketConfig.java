@@ -32,18 +32,14 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        // Prefix cho topic server -> client
         config.enableSimpleBroker("/topic");
-        // Prefix cho message client -> server
         config.setApplicationDestinationPrefixes("/app");
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        // Native WebSocket (nhanh hơn, không cần SockJS)
         registry.addEndpoint("/ws")
                 .setAllowedOriginPatterns("*");
-        // Fallback với SockJS
         registry.addEndpoint("/ws")
                 .setAllowedOriginPatterns("*")
                 .withSockJS();
@@ -80,7 +76,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                                 }
                             }
                         } catch (Exception ignored) {
-                            // Token không hợp lệ, kết nối sẽ không có auth
                         }
                     }
                 }

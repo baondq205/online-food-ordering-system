@@ -715,6 +715,10 @@
     display: none !important;
   }
 
+  .menu-header-add-combo-btn {
+    display: inline-flex !important;
+  }
+
   /* Category Panel Mobile */
   .category-panel {
     position: static;

@@ -17,4 +17,5 @@ public interface ShipperService {
     ShipperResponse updateStatus(Long shipperId, String status);
     ShipperIncomeResponse getIncome(String username);
     ShipperResponse getCurrentShipper(String username);
+    ShipperResponse updateAvatar(String username, MultipartFile avatar);
 }

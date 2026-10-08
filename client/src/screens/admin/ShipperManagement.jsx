@@ -15,14 +15,53 @@ import {
 
 const approvalLabel = (isActive) => (isActive ? "Đã duyệt" : "Chờ duyệt");
 
+const getInitials = (name) => {
+  const parts = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return parts.length > 0
+    ? parts
+        .slice(-2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase()
+    : "S";
+};
+
+function ShipperAvatar({ src, name, large = false }) {
+  const [imageError, setImageError] = useState(false);
+
+  return (
+    <span
+      className={`shipper-avatar${large ? " shipper-avatar--large" : ""}`}
+      aria-hidden="true"
+    >
+      {src && !imageError ? (
+        <img src={src} alt="" onError={() => setImageError(true)} />
+      ) : (
+        getInitials(name)
+      )}
+    </span>
+  );
+}
+
 const SHIPPER_COLUMNS = [
   {
     key: "name",
     label: "Shipper",
     render: (value, shipper) => (
-      <span className="stacked-cell">
-        <strong>{value || "Chưa cập nhật"}</strong>
-        <small>{shipper.phone || "Chưa có số điện thoại"}</small>
+      <span className="shipper-identity-cell">
+        <ShipperAvatar
+          key={shipper.avatar || shipper.id}
+          src={shipper.avatar}
+          name={value}
+        />
+        <span className="stacked-cell">
+          <strong>{value || "Chưa cập nhật"}</strong>
+          <small>{shipper.phone || "Chưa có số điện thoại"}</small>
+        </span>
       </span>
     ),
   },
@@ -46,6 +85,7 @@ const normalizeShipper = (shipper) => ({
   ...shipper,
   name: shipper.user?.fullName || shipper.fullName,
   phone: shipper.user?.phone || shipper.phone,
+  avatar: shipper.user?.avatar || shipper.avatar || "",
   address: shipper.user?.address || shipper.address || "Chưa cập nhật",
   approval: approvalLabel(shipper.isActive),
   status: shipper.status
@@ -185,13 +225,19 @@ function ShipperManagement() {
       >
         {selectedShipper && (
           <div className="d-grid gap-3">
-            <div>
-              <strong>Họ tên</strong>
-              <p className="mb-0">{selectedShipper.name || "Chưa cập nhật"}</p>
-            </div>
-            <div>
-              <strong>Số điện thoại</strong>
-              <p className="mb-0">{selectedShipper.phone || "Chưa cập nhật"}</p>
+            <div className="shipper-profile-summary">
+              <ShipperAvatar
+                key={selectedShipper.avatar || selectedShipper.id}
+                src={selectedShipper.avatar}
+                name={selectedShipper.name}
+                large
+              />
+              <div className="stacked-cell">
+                <strong>{selectedShipper.name || "Chưa cập nhật"}</strong>
+                <small>
+                  {selectedShipper.phone || "Chưa có số điện thoại"}
+                </small>
+              </div>
             </div>
             <div>
               <strong>Địa chỉ</strong>

@@ -45,7 +45,6 @@ const USER_COLUMNS = [
 ];
 
 function UserManagement() {
-  const [role, setRole] = useState("");
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
   const [selectedRoleId, setSelectedRoleId] = useState("");
@@ -57,7 +56,7 @@ function UserManagement() {
   const confirm = useConfirm();
   const [selectedUser, setSelectedUser] = useState(null);
   const [formErrors, setFormErrors] = useState({});
-  const [sortConfig, setSortConfig] = useState({
+  const [sortConfig] = useState({
     sortBy: "id",
     sortDir: "asc",
   });
@@ -86,10 +85,6 @@ function UserManagement() {
     };
     loadRoles();
   }, []);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, selectedRoleId]);
 
   const loadUsers = useCallback(async () => {
     try {
@@ -157,22 +152,42 @@ function UserManagement() {
         phone: values.phone,
       };
 
-      const response = await authApis.put(
+      const previousRoleIds = new Set(selectedUser?.roleIds || []);
+      const nextRoleIds = new Set(values.roleIds || []);
+      const roleIdsToAdd = [...nextRoleIds].filter(
+        (roleId) => !previousRoleIds.has(roleId),
+      );
+      const roleIdsToRemove = [...previousRoleIds].filter(
+        (roleId) => !nextRoleIds.has(roleId),
+      );
+
+      await authApis.put(
         USER_ENDPOINTS.UPDATE(values.id),
         payload,
       );
-      if (response.status === 200 || response.data.success === true) {
-        showToast("Cập nhật người dùng thành công", "success", "Thông báo");
-        setUsers((current) =>
-          current.map((user) =>
-            user.id === values.id ? { ...user, ...values } : user,
-          ),
-        );
-        setSelectedUser(null);
+
+      if (roleIdsToAdd.length > 0) {
+        await authApis.post(USER_ENDPOINTS.SET_ROLE(values.id), roleIdsToAdd);
       }
+
+      if (roleIdsToRemove.length > 0) {
+        await authApis.delete(USER_ENDPOINTS.REMOVE_ROLE(values.id), {
+          data: roleIdsToRemove,
+        });
+      }
+
+      await loadUsers();
+      showToast("Cập nhật người dùng thành công", "success", "Thông báo");
+      setSelectedUser(null);
     } catch (error) {
       console.error(error);
-      showToast(error.response?.data?.error || "Cập nhật người dùng thất bại", "danger", "Lỗi");
+      showToast(
+        error?.customMessage ||
+          error.response?.data?.error ||
+          "Cập nhật người dùng thất bại",
+        "danger",
+        "Lỗi",
+      );
     } finally {
       setLoading(false);
     }
@@ -190,7 +205,7 @@ function UserManagement() {
     if (!isConfirmed) return;
 
     try {
-      const response = await authApis.delete(USER_ENDPOINTS.DELETE(user.id));
+      await authApis.delete(USER_ENDPOINTS.DELETE(user.id));
       showToast(
         `Xóa tài khoản ${user.fullName} thành công`,
         "success",
@@ -223,7 +238,18 @@ function UserManagement() {
 
   const handleReset = () => {
     setSearch("");
-    setRole("");
+    setSelectedRoleId("");
+    setCurrentPage(1);
+  };
+
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    setCurrentPage(1);
+  };
+
+  const handleRoleFilterChange = (value) => {
+    setSelectedRoleId(value);
+    setCurrentPage(1);
   };
 
   const userInfoFields = useMemo(() => {
@@ -288,10 +314,14 @@ function UserManagement() {
         title="Quản lý người dùng"
         actions={<AddButton onClick={handleOpenCreate}>Tạo mới</AddButton>}
       />
-      <FilterBar search={search} setSearch={setSearch} onReset={handleReset}>
+      <FilterBar
+        search={search}
+        setSearch={handleSearchChange}
+        onReset={handleReset}
+      >
         <SelectFilter
           value={selectedRoleId}
-          onChange={setSelectedRoleId}
+          onChange={handleRoleFilterChange}
           placeholder={"Mọi vai trò"}
           options={roles}
         />

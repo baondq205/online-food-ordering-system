@@ -55,8 +55,12 @@ public class OrderController {
     @GetMapping("/{id}/tracking")
     public ApiResponse<OrderResponse> getTracking(@PathVariable Long id, Principal principal) {
         OrderResponse order = orderService.getOrderById(id);
-        if (principal == null || !java.util.Objects.equals(order.getCustomerId(),
-                userService.getUserByUsername(principal.getName()).getId())) {
+        Long currentUserId = principal == null
+                ? null
+                : userService.getUserByUsername(principal.getName()).getId();
+        boolean isCustomer = java.util.Objects.equals(order.getCustomerId(), currentUserId);
+        boolean isAssignedShipper = java.util.Objects.equals(order.getShipperId(), currentUserId);
+        if (!isCustomer && !isAssignedShipper) {
             throw new com.ndqb.foodordering.exception.ForbiddenExcepition("Bạn không có quyền theo dõi đơn hàng này");
         }
         if (order.getShipperId() != null && order.getStatus() != OrderStatus.COMPLETED
@@ -110,7 +114,7 @@ public class OrderController {
         return ApiResponse.success("Đã từ chối đơn", null);
     }
 
-    @PostMapping("/api/orders/{orderId}/rating")
+    @PostMapping("/{orderId}/rating")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<ShipperRatingResponse> rateShipper(
             @PathVariable Long orderId,
@@ -120,7 +124,7 @@ public class OrderController {
         return ApiResponse.created("Đánh giá tài xế thành công", response);
     }
 
-    @GetMapping("/api/orders/{orderId}/rating")
+    @GetMapping("/{orderId}/rating")
     public ApiResponse<ShipperRatingResponse> getOrderRating(@PathVariable Long orderId) {
         ShipperRatingResponse response = shipperRatingService.getRatingByOrderId(orderId);
         return ApiResponse.success("Lấy thông tin đánh giá đơn hàng thành công", response);

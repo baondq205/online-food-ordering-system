@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Cookies from "js-cookie";
 import {
@@ -11,6 +11,7 @@ import {
 import { useWebSocket } from "../../hooks/useWebSocket";
 import { useMyUser } from "../../contexts/MyUserContext";
 import OrderChatModal from "../../components/chat/OrderChatModal";
+import OrderDeliveryMap from "../../components/customer/OrderDeliveryMap";
 import { UserAvatar } from "../../components/UserMenu";
 import {
   MotorcycleIcon,
@@ -46,10 +47,15 @@ import {
   StarIcon,
   CoinsIcon,
   CreditCardIcon,
+  CameraIcon,
 } from "@phosphor-icons/react";
 import "./style/ShipperDashboard.css";
 
 const TIMER_SECONDS = 30;
+const FIXED_SHIPPER_LOCATION = Object.freeze({
+  latitude: 10.114214,
+  longitude: 106.698590,
+});
 
 export default function ShipperDashboard() {
   const navigate = useNavigate();
@@ -63,9 +69,11 @@ export default function ShipperDashboard() {
   const [activeOrder, setActiveOrder] = useState(null);
   const [codCollected, setCodCollected] = useState(false);
   const [chatOrder, setChatOrder] = useState(null);
+  const [hasUnreadChat, setHasUnreadChat] = useState(false);
 
   useEffect(() => {
     setCodCollected(false);
+    setHasUnreadChat(false);
   }, [activeOrder?.orderId]);
   const [ratingSummary, setRatingSummary] = useState({
     averageRating: 0,
@@ -77,6 +85,8 @@ export default function ShipperDashboard() {
   const [activity, setActivity] = useState([]);
   const [userId, setUserId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const notificationSoundRef = useRef(null);
+  const avatarInputRef = useRef(null);
 
   const [profile, setProfile] = useState(null);
   const [shipperDetails, setShipperDetails] = useState(null);
@@ -88,6 +98,7 @@ export default function ShipperDashboard() {
     address: "",
   });
   const [savingProfile, setSavingProfile] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
   const [profileMsg, setProfileMsg] = useState({ type: "", text: "" });
   const [showCccd, setShowCccd] = useState(false);
 
@@ -140,9 +151,19 @@ export default function ShipperDashboard() {
           restaurantId: ord.restaurantId,
           restaurantName: ord.restaurantName || "Chưa cập nhật tên quán",
           restaurantAddress: ord.restaurantAddress || "Chưa cập nhật địa chỉ quán",
+          restaurantLatitude: ord.restaurantLatitude,
+          restaurantLongitude: ord.restaurantLongitude,
           customerName: ord.customerName || "Khách hàng",
           customerPhone: ord.customerPhone || "",
-          customerAddress: ord.customerAddress || "Chưa cập nhật địa chỉ giao hàng",
+          customerAddress: ord.deliveryAddress || ord.customerAddress || "Chưa cập nhật địa chỉ giao hàng",
+          deliveryAddress: ord.deliveryAddress || ord.customerAddress,
+          deliveryLatitude: ord.deliveryLatitude,
+          deliveryLongitude: ord.deliveryLongitude,
+          shipperId: ord.shipperId,
+          shipperName: ord.shipperName,
+          shipperLatitude: ord.shipperLatitude,
+          shipperLongitude: ord.shipperLongitude,
+          shipperLocationUpdatedAt: ord.shipperLocationUpdatedAt,
           status: ord.status,
           fee: Number(ord.deliveryFee ?? 0),
           deliveryFee: Number(ord.deliveryFee ?? 0),
@@ -257,30 +278,83 @@ export default function ShipperDashboard() {
     return () => clearInterval(interval);
   }, [pendingRequest?.orderId]);
 
-  const playNotificationSound = () => {
+  const stopNotificationSound = useCallback(() => {
+    const sound = notificationSoundRef.current;
+    notificationSoundRef.current = null;
+    if (!sound) return;
+
+    sound.oscillator.onended = null;
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      sound.oscillator.stop();
+    } catch {
+      // The oscillator may already have stopped naturally.
+    }
+    sound.oscillator.disconnect();
+    sound.gain.disconnect();
+    if (sound.context.state !== "closed") {
+      void sound.context.close().catch(() => {});
+    }
+  }, []);
+
+  const playNotificationSound = useCallback(() => {
+    stopNotificationSound();
+    let ctx;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      ctx = new AudioContextClass();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
+      const stopAt = ctx.currentTime + 0.45;
+
       osc.type = "sine";
       osc.frequency.setValueAtTime(587.33, ctx.currentTime);
       osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
       gain.gain.setValueAtTime(0.3, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.45);
+      gain.gain.exponentialRampToValueAtTime(0.0001, stopAt);
       osc.connect(gain);
       gain.connect(ctx.destination);
+
+      notificationSoundRef.current = { context: ctx, oscillator: osc, gain };
+      osc.onended = () => {
+        if (notificationSoundRef.current?.oscillator === osc) {
+          notificationSoundRef.current = null;
+        }
+        osc.disconnect();
+        gain.disconnect();
+        if (ctx.state !== "closed") {
+          void ctx.close().catch(() => {});
+        }
+      };
       osc.start();
+      osc.stop(stopAt);
     } catch {
+      if (ctx?.state !== "closed") {
+        void ctx.close().catch(() => {});
+      }
       // Audio playback failed or not allowed
     }
-  };
+  }, [stopNotificationSound]);
+
+  useEffect(() => stopNotificationSound, [stopNotificationSound]);
 
   const topics = [];
   if (userId) topics.push(`/topic/shipper/${userId}`);
   if (activeOrder?.orderId) topics.push(`/topic/order/${activeOrder.orderId}`);
+  if (activeOrder?.orderId) topics.push(`/topic/order/${activeOrder.orderId}/chat`);
 
   const handleWsMessage = useCallback(
-    (_topic, body) => {
+    (topic, body) => {
+      if (!body) return;
+
+      if (topic?.endsWith("/chat")) {
+        if (!chatOrder && body.senderRole !== "SHIPPER") {
+          setHasUnreadChat(true);
+        }
+        return;
+      }
+
       if (body.type === "NEW_ORDER_REQUEST") {
         playNotificationSound();
         setPendingRequest({
@@ -296,28 +370,25 @@ export default function ShipperDashboard() {
         if (userId) loadActiveOrder(userId);
       }
     },
-    [userId, loadActiveOrder],
+    [userId, loadActiveOrder, playNotificationSound, chatOrder],
   );
 
   useWebSocket(topics, handleWsMessage, !!userId);
 
   useEffect(() => {
-    if (!isOnline || !userId || !navigator.geolocation) return;
+    if (!isOnline || !userId) return;
     let active = true;
     const controller = new AbortController();
-    const updateGps = () => navigator.geolocation.getCurrentPosition(
-      async ({ coords }) => {
-        if (!active) return;
-        try {
-          await authApis.put(SHIPPER_ENDPOINTS.UPDATE_LOCATION, {
-            latitude: coords.latitude,
-            longitude: coords.longitude,
-          }, { signal: controller.signal });
-        } catch { /* The next GPS update retries automatically. */ }
-      },
-      () => { /* Do not send an old position as a fresh GPS fix. */ },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
-    );
+    const updateGps = async () => {
+      if (!active) return;
+      try {
+        await authApis.put(
+          SHIPPER_ENDPOINTS.UPDATE_LOCATION,
+          FIXED_SHIPPER_LOCATION,
+          { signal: controller.signal },
+        );
+      } catch { /* The next location update retries automatically. */ }
+    };
     updateGps();
     const interval = setInterval(updateGps, 15000);
     return () => {
@@ -350,27 +421,10 @@ export default function ShipperDashboard() {
       }
     };
 
-    if (!navigator.geolocation) {
-      alert("Trình duyệt không hỗ trợ lấy vị trí GPS.");
-      setLoading(false);
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        await submitLocation(
-          pos.coords.latitude,
-          pos.coords.longitude,
-          "Vị trí GPS hiện tại",
-        );
-      },
-      () => {
-        alert(
-          "Không thể lấy vị trí GPS. Hãy cấp quyền truy cập vị trí và thử lại.",
-        );
-        setLoading(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    await submitLocation(
+      FIXED_SHIPPER_LOCATION.latitude,
+      FIXED_SHIPPER_LOCATION.longitude,
+      "Vị trí cố định",
     );
   };
 
@@ -383,6 +437,7 @@ export default function ShipperDashboard() {
       });
     } catch (_) {}
     if (status === "OFFLINE") {
+      stopNotificationSound();
       setIsOnline(false);
       setPendingRequest(null);
       addActivity("Đã chuyển sang chế độ Offline", "offline");
@@ -393,6 +448,7 @@ export default function ShipperDashboard() {
   };
 
   const handleAccept = async (orderId) => {
+    stopNotificationSound();
     setPendingRequest(null);
     setLoading(true);
     try {
@@ -472,6 +528,7 @@ export default function ShipperDashboard() {
   };
 
   const handleDecline = async (orderId, timeout = false) => {
+    stopNotificationSound();
     setPendingRequest(null);
     try {
       await authApis.post(ORDER_ENDPOINTS.SHIPPER_DECLINE(orderId));
@@ -483,6 +540,62 @@ export default function ShipperDashboard() {
         "decline",
       );
     } catch (_) {}
+  };
+
+  const handleAvatarChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      setProfileMsg({
+        type: "danger",
+        text: "Ảnh đại diện phải có định dạng JPG, PNG hoặc WebP.",
+      });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setProfileMsg({
+        type: "danger",
+        text: "Ảnh đại diện không được vượt quá 5 MB.",
+      });
+      return;
+    }
+
+    setAvatarUploading(true);
+    setProfileMsg({ type: "", text: "" });
+    try {
+      const formData = new FormData();
+      formData.append("avatar", file);
+      const response = await authApis.patch(SHIPPER_ENDPOINTS.AVATAR, formData);
+      const updatedShipper = response?.data || response;
+      const updatedProfile = updatedShipper?.user;
+      if (!updatedProfile?.id) {
+        throw new Error("Phản hồi cập nhật avatar không hợp lệ");
+      }
+
+      setProfile(updatedProfile);
+      setShipperDetails((current) => ({ ...current, ...updatedShipper }));
+
+      const updatedUser = { ...(contextUser || {}), ...updatedProfile };
+      Cookies.set("user", JSON.stringify(updatedUser), { path: "/" });
+      dispatch({ type: "LOGIN", payload: updatedUser });
+      setProfileMsg({
+        type: "success",
+        text: "Cập nhật ảnh đại diện thành công!",
+      });
+    } catch (err) {
+      setProfileMsg({
+        type: "danger",
+        text:
+          err?.customMessage ||
+          err?.response?.data?.message ||
+          "Không thể cập nhật ảnh đại diện. Vui lòng thử lại!",
+      });
+    } finally {
+      setAvatarUploading(false);
+    }
   };
 
   const handleSaveProfile = async () => {
@@ -861,6 +974,10 @@ export default function ShipperDashboard() {
                   </div>
                 </div>
 
+                <div className="shipper-delivery-map">
+                  <OrderDeliveryMap key={activeOrder.id} order={activeOrder} />
+                </div>
+
                 {activeOrder.orderDetails &&
                   activeOrder.orderDetails.length > 0 && (
                     <div className="delivery-dishes-box">
@@ -987,8 +1104,10 @@ export default function ShipperDashboard() {
                     )}
                     <button
                       type="button"
-                      className="btn-delivery-action btn-chat"
-                      onClick={() =>
+                      className="btn-delivery-action btn-chat position-relative"
+                      aria-label={hasUnreadChat ? "Nhắn tin, có tin nhắn mới" : "Nhắn tin"}
+                      onClick={() => {
+                        setHasUnreadChat(false);
                         setChatOrder({
                           id: activeOrder.orderId,
                           orderId: activeOrder.orderId,
@@ -996,11 +1115,12 @@ export default function ShipperDashboard() {
                             activeOrder.customerName || "Khách hàng",
                           customerPhone: activeOrder.customerPhone,
                           status: activeOrder.status,
-                        })
-                      }
+                        });
+                      }}
                     >
                       <ChatCircleDotsIcon size={18} weight="fill" />
                       <span>Nhắn tin</span>
+                      {hasUnreadChat && <span className="chat-unread-dot" aria-hidden="true" />}
                     </button>
                   </div>
 
@@ -1220,12 +1340,35 @@ export default function ShipperDashboard() {
           <>
             <div className="profile-hero-card">
               <div className="profile-identity-group">
-                <UserAvatar
-                  key={displayUser?.avatar || displayName}
-                  user={displayUser}
-                  fallback={getInitials(displayName)}
-                  className="hero-avatar-box"
-                />
+                <div className="profile-avatar-edit-wrap">
+                  <UserAvatar
+                    key={displayUser?.avatar || displayName}
+                    user={displayUser}
+                    fallback={getInitials(displayName)}
+                    className="hero-avatar-box"
+                  />
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                    onChange={handleAvatarChange}
+                  />
+                  <button
+                    type="button"
+                    className="avatar-edit-button"
+                    onClick={() => avatarInputRef.current?.click()}
+                    disabled={avatarUploading}
+                    aria-label={avatarUploading ? "Đang tải ảnh đại diện" : "Đổi ảnh đại diện"}
+                    title="Đổi ảnh đại diện"
+                  >
+                    {avatarUploading ? (
+                      <span className="spinner-border spinner-border-sm" aria-hidden="true" />
+                    ) : (
+                      <CameraIcon size={14} weight="fill" />
+                    )}
+                  </button>
+                </div>
                 <div>
                   <div className="hero-name">{displayName}</div>
                   {displayUsername && (
@@ -1362,7 +1505,7 @@ export default function ShipperDashboard() {
 
                   <div className="info-field-row">
                     <span className="field-label">
-                      <MapPinIcon size={14} /> Khu vực hoạt động
+                      <MapPinIcon size={14} /> Địa chỉ
                     </span>
                     {isEditingProfile ? (
                       <input
@@ -1422,11 +1565,8 @@ export default function ShipperDashboard() {
                       <span className="field-label">
                         <CarProfileIcon size={14} /> Biển số xe đăng ký
                       </span>
-                      <div>
-                        <div className="plate-card-box">
-                          <span className="plate-city">VIỆT NAM</span>
-                          <span className="plate-num">{displayPlate}</span>
-                        </div>
+                      <div className="field-value mono-num plate-number-value">
+                        {displayPlate}
                       </div>
                     </div>
 

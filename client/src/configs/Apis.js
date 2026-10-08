@@ -118,8 +118,8 @@ export const USER_ENDPOINTS = {
   REGISTER: "/auth/register",
   PROFILE: "users/profile",
   UPDATE: (id) => `/users/${id}`,
-  SET_ROLE: (id) => `/users/${id}/set-role`,
-  REMOVE_ROLE: (id) => `/users/${id}/remove-role`,
+  SET_ROLE: (id) => `/users/${id}/roles`,
+  REMOVE_ROLE: (id) => `/users/${id}/roles`,
   DELETE: (id) => `/users/${id}`,
 };
 
@@ -193,6 +193,7 @@ export const SHIPPER_ENDPOINTS = {
   BASE: "/shippers",
   APPROVAL: (id) => `/shippers/${id}/approval`,
   ME: "/shippers/me",
+  AVATAR: "/shippers/me/avatar",
   INCOME: "/shippers/me/income",
   UPDATE_LOCATION: "/shippers/location",
   STATUS: "/shippers/status",

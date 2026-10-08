@@ -18,7 +18,7 @@ public class ChatMessageResponse {
     private Long senderId;
     private String senderName;
     private String senderAvatar;
-    private String senderRole; // "CUSTOMER" | "SHIPPER" | "OTHER"
+    private String senderRole;
     private String message;
     @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime createdAt;
